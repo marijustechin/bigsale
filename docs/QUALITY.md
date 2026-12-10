@@ -1,7 +1,7 @@
 # QUALITY.md
 
 > **Kokybės vartai.** Biudžetai ir testai, kurių negalima apeiti.
-> **Versija:** 2.1 · **Data:** 2026-12-10
+> **Versija:** 3.0 · **Data:** 2026-12-10
 
 ---
 
@@ -9,13 +9,11 @@
 
 Kiekvienas pakeitimas turi praeiti:
 
-1. `pnpm typecheck` – 0 klaidų.
-2. `pnpm lint` – 0 klaidų.
-3. `pnpm test` – unit + integraciniai žali.
-4. `pnpm build` – produkcinis build.
-5. UI atveju – Lighthouse ir axe biudžetuose.
-6. Užduoties priėmimo kriterijai – įvykdyti.
-7. Įrodymai pateikti (komandos rezultatas, matavimas, ekranas).
+1. `pnpm check` – typecheck + lint + test + build, 0 klaidų.
+2. `pnpm test:e2e` – Playwright kritiniai srautai (kai yra UI).
+3. UI atveju – Lighthouse ir axe biudžetuose.
+4. Užduoties priėmimo kriterijai – įvykdyti.
+5. Įrodymai pateikti (komandos rezultatas, matavimas, ekranas).
 
 Nepraėjus – darbas nebaigtas. Išimtys fiksuojamos užduotyje su priežastimi ir terminu.
 
@@ -34,10 +32,11 @@ Vieno bendro „2 % klaidų“ nepakanka. Skiriame:
 
 ### 2.2 Auksinis rinkinys
 
-- 20–30 realių Eimanto prekių, 4+ kategorijos.
+- **2A kalibracija:** 3–5 realios prekės, ≥ 3 kategorijos, visi trys režimai.
+- **2B auksinis rinkinys:** 20–30 realių Eimanto prekių, 4+ kategorijos.
 - Rankiniu būdu patvirtinti: modelis, pagrindiniai atributai, būklė, orientacinė kaina.
 - Naudojamas modeliams lyginti ir regresijai.
-- Laikomas `docs/tasks/BS-001/` arba atskirame kataloge, be asmens duomenų.
+- Laikomas DB / `docs/tasks/BS-001-data/`, be asmens duomenų.
 
 ### 2.3 Metrikos
 
@@ -64,6 +63,15 @@ Vieno bendro „2 % klaidų“ nepakanka. Skiriame:
 - Nėra testo – rodoma „Fiziniai testai neatlikti“.
 - Reikšmingi defektai – virš pirkimo veiksmo, ne tik suskleistoje dalyje.
 - Demo prototipe testų įrašai aiškiai pažymėti kaip demonstraciniai.
+
+### 2.6 AI tiekėjas ir biudžetas
+
+- Pagrindinis modelis – **OpenAI `gpt-6.2-sol`**; Gemini ne pagrindinis.
+- `AI_ENABLED=false` numatytas; realūs kvietimai tik su aiškia vėliava.
+- 2A lubos – **$5**; 2B – **$30** atskirai, tik Marijui patvirtinus.
+- Kiekvienas kvietimas – `exp_costs` įrašas; prieš kvietimą – biudžeto patikra.
+- 80 % biudžeto sunaudota ir run'ai nebaigti → stop.
+- Jokių mokamų kvietimų be patvirtinto biudžeto ir OpenAI projekto / EU residency sąlygų.
 
 Žr. `docs/tasks/BS-001-AI-INTAKE-LAB.md`: 20–30 prekių, 2–3 modeliai, 4+ kategorijos, kaštų ir klaidų registravimas.
 
@@ -120,12 +128,15 @@ Vieno bendro „2 % klaidų“ nepakanka. Skiriame:
 | AI | BS-001 protokolas | Tikslumas, klaidos, kaštai, trukmė |
 
 Kritiniai E2E:
-1. Svečio pirkimas iki patvirtinimo.
-2. Mokėjimo atmetimas ir pakartotinis bandymas.
-3. Vėlyvas mokėjimas po rezervacijos.
-4. Paskutinis vienetas dviem pirkėjams.
-5. AI išimtis neblokuoja kitų prekių.
-6. Grąžinimas → nauja būklė → relist.
+1. Admin: `Pridėti prekę` → nuotraukos → įkėlimas → `Pridėti kitą`.
+2. Admin: etalonas užrakinamas prieš AI; A/B/C payload izoliacija.
+3. Admin: AI rezultatas, šaltiniai, kaštai ir vertinimas matomi.
+4. Svečio pirkimas iki patvirtinimo.
+5. Mokėjimo atmetimas ir pakartotinis bandymas.
+6. Vėlyvas mokėjimas po rezervacijos.
+7. Paskutinis vienetas dviem pirkėjams.
+8. AI išimtis neblokuoja kitų prekių.
+9. Grąžinimas → nauja būklė → relist.
 
 ## 7. Saugumas
 

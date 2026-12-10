@@ -1,7 +1,7 @@
 # DECISIONS.md
 
 > **Sprendimų žurnalas.** Fiksuoja, ką nusprendėme ir kodėl. Neužgožia `PRODUCT.md`.
-> **Versija:** 2.1 · **Data:** 2026-12-10
+> **Versija:** 2.2 · **Data:** 2026-12-10
 
 ---
 
@@ -47,6 +47,11 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | D-024 | PDP: kelių nuotraukų galerija; svarbūs defektai virš pirkimo; testai – tik faktiniai | Priimta | Komplektacija rodoma vieną kartą; vizuali apžiūra atskirai |
 | D-025 | Mobilus home: kompakčios kolekcijos prieš katalogą, dideli promo blokai prekių sraute | Priimta | Prekės pasirodo anksčiau; pirmoji versija pašalinta, lieka Git istorijoje |
 | D-026 | Demonstracinio prototipo etapas priimtas; Modern Pop – tolesnio dizaino pagrindas | Priimta | Prototipas nebeplėtojamas be atskiro sprendimo; kitas etapas – BS-001 2A |
+| D-027 | Standartinis stack: TypeScript, NestJS + Fastify, Next.js App Router, PostgreSQL, Prisma, Zod, Tailwind, pg-boss, Playwright, Docker Compose | Priimta | 3 deployable'iai: web, api, worker; modulinis monolitas |
+| D-028 | Pagrindinis LLM – OpenAI `gpt-6.2-sol`; Gemini ne pagrindinis; paieška – Responses `web_search` | Priimta | OpenAI adapteris; Google tik pagal poreikį; EU data residency |
+| D-029 | BS-001 vykdomas per realią admin sąsają, DB ir failų saugyklą, ne per JSON/rankikinius skriptus | Priimta | Eksperimentinės prekės nepublikuojamos; duomenys DB |
+| D-030 | Minimalus admin modulis: tik prekės įvedimas, nuotraukos, AI rezultatai, etalonas, run'ai, vertinimai | Priimta | Jokių užsakymų, mokėjimų, pristatymo, viešo publikavimo |
+| D-031 | Realizacijos seka: BS-002 pamatas → BS-003 intake → BS-004 BS-001 workbench → BS-005 OpenAI adapteris → BS-001 2A | Priimta | Kiekviena užduotis turi atskirą kontraktą ir patikrą |
 
 ## 3. Pakeisti / atšaukti sprendimai
 
@@ -63,6 +68,8 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | S-009 | L3 be vartų / išimčių | Pakeista | L3 su kategorijų vartais, išimtimis ir periodiniu auditu |
 | S-010 | Vieša kainų istorija / kainos kelias / kainų kritimai | Pakeista | D-021: neviešiname; vidinė istorija lieka |
 | S-011 | Kilmės kortelė „Kodėl pigiau“ | Pakeista | D-022: būklė ir komplektacija – suskleistas blokas |
+| S-012 | Next.js monolitas + Drizzle ORM | Pakeista | D-027: NestJS + Fastify API, Next.js web, Prisma |
+| S-013 | BS-001 per JSON failus ir rankinius skriptus | Pakeista | D-029: reali admin sąsaja, DB ir storage |
 
 ## 4. Atidėti sprendimai
 
@@ -81,18 +88,20 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 
 | ID | Klausimas | Blokuoja |
 |---|---|---|
-| O-001 | LLM tiekėjas ir modelis | BS-001 |
-| O-002 | Search API vs savas sprendimas | BS-001 |
 | O-003 | Ar Eimantas importuotojas? CE / WEEE / GPSR | Kategorijos, teisė |
 | O-004 | PVM režimas naujoms ir naudotoms prekėms | Finansai |
 | O-005 | Kokios kategorijos startui | Compliance, asortimentas |
 | O-006 | Pristatymo kaina ir nemokamo pristatymo slenkstis | Vieneto ekonomika |
 | O-007 | Kas dirbs adminu, kokie įrenginiai | Admin UX |
 | O-008 | Atskira vieta internetinėms prekėms | Operacijos |
-| O-009 | Nuotraukų saugykla: local vs S3/MinIO | M0 |
-| O-010 | Auth: savas vs biblioteka | M0 |
+| O-009 | Nuotraukų saugykla: local vs S3/MinIO | BS-003 (2A – local) |
+| O-010 | Auth: savas vs biblioteka | BS-003 |
 | O-011 | Ar reikia sąskaitų PDF MVP | Finansai |
 | O-012 | Merchant Center feed formatas ir dažnis | P1 |
+| O-013 | 2A biudžeto ($5) patvirtinimas | BS-001 2A |
+| O-014 | OpenAI organizacija/projektas, EU data residency ir duomenų saugojimo sąlygos | BS-001 2A |
+
+> O-001 (LLM tiekėjas/modelis) ir O-002 (search) išspręsti **D-028**.
 
 ## 6. Kaip keisti sprendimą
 

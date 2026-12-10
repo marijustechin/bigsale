@@ -21,9 +21,9 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 
 ## 1. Kontekstas
 
-**BigSale** – vieno pardavėjo nebrangių prekių išparduotuvė su AI administravimu. Savas commerce branduolys (Next.js + PostgreSQL), self-hosted. Išorinės LLM API leidžiamos; mokėjimai ir siuntos – per adapterius.
+**BigSale** – vieno pardavėjo nebrangių prekių išparduotuvė su AI administravimu. Savas commerce branduolys: NestJS + Fastify API, Next.js App Router web, PostgreSQL + Prisma, pg-boss worker. Self-hosted; išorinės LLM API per adapterį.
 
-**Dabartinė būsena:** demo prototipas priimtas 2026-12-10; Modern Pop – tolesnio dizaino pagrindas. Kitas etapas – BS-001 2A. Laukiama 3–5 realių prekių ir LLM tiekėjo, modelio bei biudžeto patvirtinimo.
+**Dabartinė būsena:** demo prototipas priimtas 2026-12-10; Modern Pop – tolesnio dizaino pagrindas. Kitas žingsnis – **BS-002** (minimalus realios sistemos pamatas); kontraktas laukia patvirtinimo. BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams dar reikia atskiro biudžeto patvirtinimo.
 
 ## 2. Vaidmenys
 
@@ -50,53 +50,49 @@ Viena užduotis – vienas tikslas – vieni priėmimo kriterijai. Jei užduotis
 
 ```
 bigsale/
-├─ AGENTS.md
-├─ PRODUCT.md
-├─ README.md
+├─ apps/
+│  ├─ web/          # Next.js App Router: storefront + admin UI
+│  ├─ api/          # NestJS + Fastify API
+│  └─ worker/       # NestJS standalone + pg-boss
+├─ packages/
+│  ├─ contracts/    # Zod schemas + types
+│  ├─ db/           # Prisma schema/client/migrations
+│  └─ config/       # Zod env validation
+├─ prototype/       # patvirtintas statinis Modern Pop prototipas
 ├─ docs/
-│  ├─ ARCHITECTURE.md
-│  ├─ DESIGN.md
-│  ├─ QUALITY.md
-│  ├─ ROADMAP.md
-│  ├─ DECISIONS.md
-│  ├─ BACKLOG.md
-│  ├─ GLOSSARY.md
-│  ├─ research/
-│  └─ tasks/
-├─ prototype/       # Modern Pop (po verslo patikslinimų)
-├─ src/            # bus sukurta M0
-├─ content/
-├─ public/
-└─ scripts/
+├─ scripts/
+└─ tests/e2e/       # Playwright
 ```
 
 ## 5. Komandos
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev              # web + api + worker
 pnpm build
 pnpm typecheck
 pnpm lint
-pnpm test
-pnpm test:e2e
+pnpm test             # Vitest
+pnpm test:e2e         # Playwright
+pnpm check            # typecheck + lint + test + build
 pnpm db:generate
 pnpm db:migrate
 pnpm db:seed
 docker compose up -d
 ```
 
-> Sukuriamos M0. Kol nėra – tai M0 trūkumas, ne priežastis apeiti procesą.
-> **Kanoninė patikra:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`. Jei nepraeina – darbas nebaigtas.
+> **Kanoninė patikra:** `pnpm check`. Jei scripto dar nėra (BS-002), užduotis negali būti laikoma baigta; pirmiausia jis sukuriamas. Jei `pnpm check` nepraeina – darbas nebaigtas.
 
 ## 6. Kodo taisyklės
 
 - TypeScript strict, jokių `any`, `@ts-ignore` be pagrindo.
-- Server Components pagal nutylėjimą; `'use client'` – tik lapeliuose.
-- Mutacijos – Server Actions; route handlers – webhook'ams, health, analytics.
-- Validacija – Zod ties kiekviena riba.
+- **Next.js web neturi DB prieigos ir LLM raktų.** Kviečia API per same-origin `/api`.
+- NestJS – modulinis; kiekvienas domenas atskiras modulis, be cross-module tiesioginių DB užklausų.
+- Mutacijos – API; Next.js server actions – tik UI formoms, kurios kviečia API.
+- Validacija – Zod `packages/contracts`; tie patys schematai abiejuose sluoksniuose.
+- Prisma – tik `packages/db`; migracijos į priekį. Raw SQL – pagrįstai, su parametrais.
 - Laukiamos klaidos – grąžinamos kaip reikšmė; netikėtos – throw + logas su `requestId`.
-- Pavadinimai – pagal `docs/GLOSSARY.md`. Kodas ir komentarai – anglų k.; UI – lietuvių k. iš `messages/`.
+- Pavadinimai – pagal `docs/GLOSSARY.md`. Kodas ir komentarai – anglų k.; UI – lietuvių k.
 - Stilius – Tailwind + CSS kintamieji; jokių inline spalvų.
 - Nauja runtime priklausomybė – tik jei pagrindžia naudą; > 20 KB gzip – pagrįsti.
 - Jokio dead code, jokių „TODO“ vartotojo sąsajoje.
@@ -119,6 +115,8 @@ docker compose up -d
 - **Faktai turi šaltinį.** Nežinoma – `null`, ne išgalvota reikšmė.
 - **Kritinės klaidos** (neteisingas modelis, sauga, būklė, kaina) blokuoja publikavimą. Nekritinės – registruojamos.
 - **Kaštai registruojami kiekvienam AI kvietimui**: modelis, tokenai, paieškos, trukmė, rezultatas.
+- **Pagrindinis modelis – OpenAI `gpt-6.2-sol`** per adapterį; Gemini ne pagrindinis. Paieška – Responses `web_search`.
+- **Joks realus AI kvietimas be `AI_ENABLED=true` ir biudžeto patikros.** BS-001 2A lubos – $5, 2B – $30 atskirai.
 - **Idempotencija:** pakartotinas apdorojimas nesukuria dublikato.
 - **Vienos prekės klaida nestabdo srauto.**
 - **Batch / grupė:** vienodų prekių specifikacijas galima kopijuoti, fizinės būklės – ne.
@@ -132,7 +130,7 @@ docker compose up -d
 - Įkėlimai: MIME + dydis + `sharp` perkodavimas + EXIF šalinimas.
 - `returnUrl` – allowlist; jokio atviro redirect.
 - Rate limiting: login, registracija, reset, paieška, checkout.
-- Admin – 2FA, sesijos timeout, audit log.
+- Admin – sesijos timeout, audit log; 2FA prieš produkciją.
 - CSP su nonce; jokių `unsafe-inline` / `unsafe-eval` produkcijoje.
 - Saugumo testai privalomi keičiant auth, mokėjimus, užsakymų būseną.
 
@@ -184,6 +182,9 @@ ADR (`docs/DECISIONS.md`) reikalingas, kai sprendimas:
 - ❌ Netikri `AggregateRating`, išgalvoti atsiliepimai.
 - ❌ Vieša kainų istorija, „kainos kelias“, „kodėl pigiau“ ar „kainų kritimų“ feed'as.
 - ❌ „Patikrinta“ / „testuota“ be fizinio testo įrašo.
+- ❌ DB užklausos iš Next.js web arba LLM raktai web procese.
+- ❌ BS-001 eksperimento prekių publikavimas į storefront.
+- ❌ Realūs OpenAI kvietimai be biudžeto patvirtinimo ir `AI_ENABLED` vartų.
 - ❌ Auth tokenai `localStorage`.
 
 ## 15. Commit, PR, ataskaita

@@ -1,7 +1,7 @@
 # AI ekonomika
 
 > **Tyrimo juodraštis.** Skaičiai – prielaidos, ne faktai. Tikslūs kaštai matuojami BS-001 eksperimente.
-> **Versija:** 2.0 · **Data:** 2026-12-10
+> **Versija:** 3.0 · **Data:** 2026-12-10
 
 ---
 
@@ -29,15 +29,32 @@ BigSale modelis remiasi nebrangiomis prekėmis. Jei AI apdorojimas vienai prekei
 
 ## 3. Kainų prielaidos
 
-> Kainos kinta. Prieš sutartį tikriname **oficialiuose** tiekėjų kainoraščiuose, ne antriniuose tinklaraščiuose.
+> Nuo 2026-12-10 pagrindinis BigSale modelis – **OpenAI `gpt-6.2-sol`**. Gemini ne pagrindinis. Kainos kinta; prieš sutartį tikriname **oficialiuose** tiekėjo kainoraščiuose.
 
-| Elementas | Orientacinė kaina | Šaltinis |
+### 3.1. OpenAI GPT-6.2 Sol
+
+| Elementas | Kaina | Šaltinis |
 |---|---|---|
-| Pigus vision modelis | $1–2 / 1M input; $6–10 / 1M output | Gemini / OpenAI oficialūs kainoraščiai |
-| Premium modelis | $8–15 / 1M input; $40–75 / 1M output | OpenAI / Anthropic |
-| Nuotraukos tokenai | ~258–1 000 / nuotraukai | Gemini / OpenAI dokumentacija |
-| Web search | $0,01–0,025 / užklausa | SerpAPI |
-| Batch nuolaida | iki 50 % kai kuriems modeliams | Tiekėjo dokumentacija |
+| Input | $2,00 / 1M tokenų | [OpenAI pricing](https://developers.openai.com/api/docs/pricing) |
+| Cached input | $0,10 / 1M tokenų | ten pat |
+| Cache write (30 min.) | $2,50 / 1M tokenų | ten pat |
+| Output | $10,00 / 1M tokenų | ten pat |
+| Web search | $10,00 / 1 000 kvietimų + search content tokens modelio kaina | ten pat |
+| Batch | 50 % standard | ten pat |
+| Fast | 2× standard | ten pat |
+| Long context (>272K input) | input 2×, output 1,5× | ten pat |
+
+- Modelis: `gpt-6.2-sol`; text + image input, text output; knowledge cutoff 2026-06-01.
+- 2A preliminarus kaštas (15 run'ų, 2–3 nuotraukos, 1–2 search): **~$0,70–$1,90**, su retry; lubos $5.
+- Detali 2A kaštų lentelė ir prielaidos – [`BS-001-2A-READINESS.md`](../tasks/BS-001-2A-READINESS.md).
+
+### 3.2. Kitos prielaidos
+
+| Elementas | Orientacinė kaina | Pastaba |
+|---|---|---|
+| Nuotraukos tokenai | priklauso nuo dydžio / `detail`; ~1,2–2,3k tokenų 1024–1600 px nuotraukai | [Vision docs](https://developers.openai.com/api/docs/guides/images-vision) |
+| Web search alternatyva | Google API – tik jei OpenAI search kokybės nepakanka | papildomas integravimas |
+| Human exception | **dažnai didžiausias kaštas** | matuojama BS-001 |
 
 ## 4. Keturi apdorojimo keliai
 
@@ -216,10 +233,11 @@ cap = min(0.75, max(0.02, 0.05 * expected_price_usd))
 
 ## 15. Šaltiniai
 
-- OpenAI kainos: <https://openai.com/api/pricing/>
-- Google Gemini kainos: <https://ai.google.dev/gemini-api/docs/pricing>
-- Anthropic Claude kainos: <https://www.anthropic.com/pricing>
-- SerpAPI kainos: <https://serpapi.com/pricing>
-- Gemini modelių kainos (Model Garden): <https://cloud.google.com/model-garden/pricing>
+- OpenAI modelis `gpt-6.2-sol`: <https://developers.openai.com/api/docs/models/gpt-6.2-sol>
+- OpenAI kainos: <https://developers.openai.com/api/docs/pricing>
+- OpenAI web search: <https://developers.openai.com/api/docs/guides/tools-web-search>
+- OpenAI vaizdų tokenai: <https://developers.openai.com/api/docs/guides/images-vision>
+- OpenAI EU data residency: <https://developers.openai.com/api/docs/guides/data-residency>
+- Google Gemini kainos (tik palyginimui): <https://ai.google.dev/gemini-api/docs/pricing>
 
-> Dalis ankstesnių skaičių buvo paimti iš antrinių šaltinių. Prieš sutartį tikriname oficialiai.
+> Ankstesni Gemini / SerpAPI skaičiai nebenaudojami kaip pagrindinio kelio prielaida.

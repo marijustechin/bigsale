@@ -1,7 +1,7 @@
 # BS-001 · AI Product Intake Lab
 
 > **Užduotis:** praktinis AI prekių identifikavimo, informacijos paieškos, kainodaros ir turinio generavimo eksperimentas.
-> **Statusas:** paruošta; laukia 3–5 prekių kalibracijai
+> **Statusas:** metodika paruošta; realizacija per admin UI; laukia **BS-002–BS-005** ir biudžeto patvirtinimo
 > **Data:** 2026-12-10
 > **Biudžetas:** derinamas su Marijumi prieš bet kokį mokamą bandymą
 
@@ -26,9 +26,10 @@ Tai **ne** L3 įrodymas ir **ne** visos parduotuvės statyba. Tai žvalgomasis e
 Pirmiausia testuojame **metodiką**, ne rezultatų apimtį.
 
 - 3–5 realios prekės, bent 3 kategorijos.
-- 1 modelis / metodas.
+- 1 modelis / metodas – **OpenAI `gpt-6.2-sol`**.
 - Visi trys įvesties režimai (§3).
 - Tikslas: patikrinti promptus, laukus, vertinimo rubriką, laiko ir kaštų fiksavimą.
+- Realizacija – per realią admin sąsają, DB ir failų saugyklą; ne per JSON failus.
 
 **Išėjimo kriterijus:** protokolas veikia, nėra blokuojančių neaiškumų. Jei reikia – taisome ir kartojame su tomis pačiomis prekėmis.
 
@@ -55,26 +56,29 @@ Tikslas – ne „kuo daugiau duomenų“, o **mažiausias pakankamas** rinkinys
 
 Pirmam etapui – **3–5 prekės**. Nereikia studijos, specialios įrangos ar ilgo pasiruošimo.
 
-1. Nufotografuokite telefonu:
+1. Atidaro admin sąsają telefone / planšetėje / kompiuteryje.
+2. `Pridėti prekę` → nufotografuoja arba pasirenka:
    - priekį,
    - etiketę arba barkodą,
    - defektą / nugarėlę (jei aktualu).
-2. Įrašykite vieną sakinį: veikia / neveikia, komplektacija.
-3. Jei matote – nurodykite barkodą.
-4. Jei žinote – nurodykite savikainą.
-5. Sudėkite į vieną katalogą pagal šabloną: [`BS-001-ITEMS.example.json`](BS-001-ITEMS.example.json).
+3. Įrašo vieną sakinį: veikia / neveikia, komplektacija.
+4. Jei mato – nurodo barkodą.
+5. Jei žino – nurodo savikainą.
+6. `Įkelti` ir iškart gali pereiti prie kitos prekės.
 
-**Laikas vienai prekei:** ~2–3 min. Nereikia aprašymų, kategorijų ar kainų – tai daro AI.
+**Laikas vienai prekei:** ~2–3 min. Nereikia aprašymų, kategorijų ar kainų – tai daro AI. JSON failų pildyti nereikia.
 
 ## 5. Protokolas
 
-1. **Nepriklausomas etalonas** – žmogus prieš AI paleidimą užfiksuoja: modelis, pagrindiniai atributai, būklė, orientacinė rinkos kaina, šaltinis.
-2. **3 įvesties režimai** kiekvienai prekei.
+1. **Nepriklausomas etalonas** – žmogus prieš AI paleidimą užfiksuoja: modelis, pagrindiniai atributai, būklė, orientacinė rinkos kaina, šaltinis. Etalonas užrakinamas DB.
+2. **3 įvesties režimai** kiekvienai prekei; API statomas tik leidžiamas to režimo payload'as.
 3. **2–3 modeliai** kiekvienam režimui (2B fazėje).
-4. **Fiksavimas** – rezultatas, klaidos, trukmė, tokenai, paieškos, kaštas.
-5. **Palyginimas** su etalonu.
+4. **Fiksavimas** – rezultatas, klaidos, trukmė, tokenai, paieškos, kaštas DB.
+5. **Palyginimas** su etalonu admin UI.
 6. **Klaidų klasifikavimas** – kritinės / nekritinės.
 7. **Išvados** – koks minimalus duomenų rinkinys, koks modelis, kokie vartai.
+
+**Realizacijos prielaida:** BS-002 (pamatas), BS-003 (admin intake), BS-004 (BS-001 workbench), BS-005 (OpenAI adapteris). Kol jų nėra, eksperimentas nepradedamas.
 
 ## 6. Ką vertiname
 
@@ -140,12 +144,13 @@ Kritinės klaidos blokuoja publikavimą. Nekritinės – registruojamos.
 - **Jokių mokamų bandymų**, kol biudžetas ir tiekėjai nesuderinti su Marijumi.
 - Orientacinis 2A biudžetas – iki $5.
 - Orientacinis 2B – iki $30.
-- Kiekvienas kvietimas fiksuojamas `ai_costs` principu (net jei dar ne DB – CSV / JSON).
+- Kiekvienas kvietimas fiksuojamas `exp_costs` DB įrašu: modelis, tokenai, paieškos, trukmė, kaštas. Jokių rankinių CSV / JSON kaštų lentelių.
 - Per-path lubos – žr. [AI-ECONOMICS.md](../research/AI-ECONOMICS.md).
 
 ## 11. Rezultatai
 
-- [`BS-001-RESULTS.md`](BS-001-RESULTS.md) – lentelė, suvestinė, klaidų analizė, rekomendacija.
+- Rezultatai kaupiami DB (`exp_runs`, `exp_sources`, `exp_costs`, `exp_evaluations`) ir matomi admin workbench.
+- [`BS-001-RESULTS.md`](BS-001-RESULTS.md) – suvestinė, klaidų analizė, rekomendacija; eksportuojama iš DB.
 - Rekomendacija: modelis, kelias A–D, minimalus duomenų rinkinys, biudžeto lubos, ką automatizuoti, ką palikti žmogui.
 - Sąrašas prekių, kurioms AI nepasitikėjo – būsimiems vartams.
 
@@ -156,6 +161,7 @@ Kritinės klaidos blokuoja publikavimą. Nekritinės – registruojamos.
 - Neaprašo viso katalogo.
 - Nepakeičia `PRODUCT.md`.
 - Nenaudoja produkcijos duomenų.
+- Nepublikuoja eksperimentinių prekių.
 
 ## 13. Rizikos
 
@@ -163,16 +169,18 @@ Kritinės klaidos blokuoja publikavimą. Nekritinės – registruojamos.
 |---|---|
 | Per mažai įvairovės | Bent 3 kategorijos 2A, 4+ 2B |
 | Nuotraukos prastos | Paprasta instrukcija, adaptyvus režimas |
-| Modeliai brangūs | 2A su pigiausiu, biudžeto lubos |
+| Modeliai brangūs | 2A su `gpt-6.2-sol`, `reasoning.effort` low/medium, $5 lubos |
 | Subjektyvus etalonas | Fiksuoti prieš AI, dviguba patikra |
 | Duomenų trūkumas | Aiškus 3–5 prekių sąrašas |
 | LLM „pasitikėjimas“ klaidingas | Nepriklausomas etalonas |
 
 ## 14. Kitas žingsnis
 
-1. Marijus / Eimantas pateikia 3–5 prekes pagal §4.
-2. Paleidžiame 2A kalibraciją.
-3. Taisome protokolą.
-4. Tik tada – 2B su 20–30 prekių.
+1. BS-002 – minimalus monorepo / Docker / DB / API / web / worker pamatas.
+2. BS-003 – admin auth + prekės įvedimas + nuotraukos + queue.
+3. BS-004 – BS-001 workbench su etalonu, režimais, run'ais, kaštais, vertinimais.
+4. BS-005 – OpenAI `gpt-6.2-sol` adapteris + `web_search` + biudžeto guard.
+5. Marijus patvirtina 2A biudžetą ($5); Eimantas pateikia 3–5 prekes.
+6. Paleidžiame 2A; taisome protokolą; tik tada – 2B su 20–30 prekių.
 
 Jei 2A rezultatai neigiami – keičiame hipotezę arba modelį, bet **nepradedame visos parduotuvės**.

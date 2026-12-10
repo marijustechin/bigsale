@@ -14,26 +14,26 @@ Krepšelį, katalogą, užsakymus ir mokėjimus vienaip ar kitaip realizuosime. 
 Pirmi du darbai gali vykti lygiagrečiai:
 
 ```
-Fazė 0:  AI eksperimentas (BS-001)  ─┐
-         Vizualinis prototipas       ─┴─→ Fazė 1 → Fazė 2 → Fazė 3 → Fazė 4
+Fazė 0A: BS-001 2A → 2B          ─┐
+Fazė 0B: Modern Pop prototipas    ─┼─→ Fazė 1 → Fazė 2 → Fazė 3 → Fazė 4
+Fazė 0C: minimali reali sistema   ─┘
 ```
 
-## 2. Fazė 0 – AI eksperimentas ir vizualinis prototipas
-
-**Trukmė:** 2–3 sav. (lygiagrečiai).
+## 2. Fazė 0 – AI eksperimentas, prototipas ir minimali sistema
 
 ### 0A. BS-001 AI Product Intake Lab
 
-- 20–30 realių Eimanto prekių, 4+ kategorijos.
-- 2–3 modeliai / metodai.
+- **2A:** 3–5 realios Eimanto prekės, ≥ 3 kategorijos; 1 modelis (`gpt-6.2-sol`); trys įvesties režimai; biudžetas iki $5.
+- **2B:** 20–30 prekių, ≥ 4 kategorijos; 2–3 modeliai / metodai; biudžetas iki $30 atskirai.
+- Eksperimentas vykdomas per realią admin sąsają ir DB, ne per JSON failus.
 - Identifikavimas, specifikacijos, aprašymai, kainodara, kaštai, trukmė, klaidos.
-- Rezultatas: `docs/tasks/BS-001-AI-INTAKE-LAB.md` ataskaita.
+- Rezultatas: `docs/tasks/BS-001-AI-INTAKE-LAB.md` + `BS-001-RESULTS.md`.
 
 **Išėjimo kriterijai:**
-- Kiekvienai prekei – rezultatas su šaltiniais.
-- Išmatuotas kaštas ir trukmė.
+- Kiekvienai prekei – rezultatas su šaltiniais arba „nežinoma“.
+- Išmatuotas kaštas, trukmė, žmogaus laikas.
 - Atskirtos kritinės ir nekritinės klaidos.
-- Rekomendacija dėl modelio ir kelių A–D.
+- Rekomendacija dėl modelio, kelių A–D ir vartų.
 
 ### 0B. Vizualinis prototipas
 
@@ -42,12 +42,30 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 - Vertiname pagal keturis scenarijus (DESIGN.md).
 - Modern Pop kryptis patvirtinta po 0B peržiūros (D-020).
 
-**Rezultatas:** `prototype/` – Modern Pop interpretacija, atnaujinta pagal 2026-12-10 verslo patikslinimus, su 36 demo prekėmis ir realistiškomis nuotraukomis. **Etapas priimtas 2026-12-10.** Prototipas nebeplėtojamas be atskiro sprendimo; kitas etapas – BS-001 2A. Admin capture ekranas dar neprototipuotas – jis lieka BS-001 / M0 dalimi.
+**Rezultatas:** `prototype/` – Modern Pop interpretacija, atnaujinta pagal 2026-12-10 verslo patikslinimus, su 36 demo prekėmis ir realistiškomis nuotraukomis. **Etapas priimtas 2026-12-10.** Prototipas nebeplėtojamas be atskiro sprendimo.
 
 **Išėjimo kriterijai:**
 - Prototipas atrodo kaip parduotuvė, ne kaip demo.
 - Pirkėjo kelias telefone aiškus.
-- Admin capture ekranas suprantamas be paaiškinimų.
+
+### 0C. Minimali reali sistema BS-001 2A
+
+**Tikslas:** realus prekės įvedimas ir eksperimento duomenys per admin UI, be produkcinės parduotuvės.
+
+| Užduotis | Apimtis | Priklauso nuo |
+|---|---|---|
+| **BS-002** | Monorepo, Docker, PostgreSQL/Prisma, Nest API, Next admin shell, worker, `pnpm check` | — |
+| **BS-003** | Admin auth, mobilus `Pridėti prekę`, multi-photo upload, storage, pg-boss, statusas | BS-002 |
+| **BS-004** | BS-001 workbench: etalonas, A/B/C režimai, run'ai, šaltiniai, kaštai, vertinimai, mock AI | BS-003 |
+| **BS-005** | OpenAI `gpt-6.2-sol` adapteris, `web_search`, biudžeto guard, realūs kvietimai už vėliavos | BS-004 + biudžetas |
+| **BS-001 2A** | 3–5 realios prekės, paleidimas, rezultatai | BS-005 + Marijaus biudžetas |
+
+**Išėjimo kriterijai:**
+- Admin telefone įkelia realią prekę su keliomis nuotraukomis ir iškart pereina prie kitos.
+- Etalonas užrakinamas prieš AI; A/B/C režimai izoliuoti.
+- Rezultatai, šaltiniai, kaštai ir vertinimai matomi UI.
+- `pnpm check` žalias; jokių mokamų kvietimų be biudžeto.
+- Jokių užsakymų, mokėjimų, pristatymo ar viešo publikavimo.
 
 ## 3. Fazė 1 – Pirmasis vertikalus pjūvis
 

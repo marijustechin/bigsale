@@ -19,9 +19,9 @@
 
 ## 2. Rezultatų lentelė
 
-| item_id | Kategorija | Modelis | Identifikuota | Atributai OK | Aprašymas OK | Kaina OK | Šaltiniai | Kritinės klaidos | Nekritinės | Trukmė, s | Tokenai | Paieškos | Kaštas, $ | Reikėjo žmogaus |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | | | | | |
+| run_id | item_id | Režimas | Modelis | Identifikuota | Atributai OK | Komercinis 1–5 | LT 1–5 | Kaina OK | Šaltiniai | Kritinės klaidos | Nekritinės | Trukmė, s | Žmogaus laikas, min | Tokenai | Paieškos | Kaštas, $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| | | A/B/C | `gpt-6.2-sol` | | | | | | | | | | | | | |
 
 ## 3. Suvestinė
 

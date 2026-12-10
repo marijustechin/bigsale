@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena:** demo prototipas priimtas 2026-12-10. Modern Pop – patvirtintas tolesnio dizaino pagrindas. Kitas etapas – BS-001 2A; laukiama 3–5 realių prekių ir LLM tiekėjo, modelio bei biudžeto patvirtinimo. Pirmasis prototipas lieka tik Git istorijoje.
+**Būsena:** demo prototipas priimtas 2026-12-10; Modern Pop – tolesnio dizaino pagrindas. LLM – OpenAI `gpt-6.2-sol`. Siūloma pradėti **BS-002** (minimalus realios sistemos pamatas); kontraktas laukia patvirtinimo. BS-001 2A bus vykdomas per admin sąsają. 2A biudžetas ($5) dar nepatvirtintas; mokamų kvietimų nebuvo.
 
 ## Dokumentai
 
@@ -17,6 +17,8 @@ Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotoja
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Kokie sprendimai priimti |
 | [docs/BACKLOG.md](docs/BACKLOG.md) | Funkcijos ir idėjos |
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Terminai ir konvencijos |
+| [docs/tasks/BS-001-2A-READINESS.md](docs/tasks/BS-001-2A-READINESS.md) | BS-001 2A pasirengimo peržiūra |
+| [docs/tasks/BS-002-MINIMAL-FOUNDATION.md](docs/tasks/BS-002-MINIMAL-FOUNDATION.md) | Pirmosios realizacijos kontraktas |
 | [docs/research/AI-ECONOMICS.md](docs/research/AI-ECONOMICS.md) | AI kaštų modelis |
 | [docs/research/MARKET-2026.md](docs/research/MARKET-2026.md) | 2026 m. rinkos tyrimas |
 
@@ -31,8 +33,8 @@ Pirmasis prototipas išlieka Git istorijoje, bet aktyviai nebeplėtojamas.
 Paleiskite iš repo šaknies:
 
 ```bash
-python -m http.server 4173 --directory .
-# http://127.0.0.1:4173/prototype/
+python -m http.server 4173 --directory prototype
+# http://localhost:4173/
 ```
 
 ![BigSale mobile](prototype/preview-mobile.png)
@@ -51,43 +53,39 @@ python -m http.server 4173 --directory .
 ## Struktūra
 
 ```
-AGENTS.md
-PRODUCT.md
-README.md
+apps/
+  web/            # Next.js App Router: storefront + admin UI
+  api/            # NestJS + Fastify API
+  worker/         # pg-boss worker
+packages/
+  contracts/      # Zod schemas + types
+  db/             # Prisma schema/client/migrations
+  config/         # Zod env validation
+prototype/        # Modern Pop statinis prototipas
 docs/
-  ARCHITECTURE.md
-  DESIGN.md
-  QUALITY.md
-  ROADMAP.md
-  DECISIONS.md
-  BACKLOG.md
-  GLOSSARY.md
-  research/
-  tasks/
-prototype/      # Modern Pop prototipas
-src/            # bus sukurta M0
-content/
-public/
 scripts/
-tests/
+tests/e2e/
 ```
 
 ## Greitas startas
 
-Bus prieinamas po M0:
+Bus prieinamas po **BS-002**:
 
 ```bash
 pnpm install
 docker compose up -d
-pnpm db:migrate && pnpm db:seed
+pnpm db:migrate
 pnpm dev
+pnpm check
 ```
 
 ## Toliau
 
-1. Antrojo prototipo peržiūra ir korekcijos.
-2. BS-001 eksperimentas su realiomis Eimanto prekėmis.
-3. Prototipo atnaujinimas realiomis nuotraukomis.
-4. Pirmasis vertikalus pjūvis: foto → AI → publikavimas → pirkimas → siuntimas.
+1. **BS-002** – monorepo, Docker, PostgreSQL/Prisma, Nest API, Next admin shell, worker, `pnpm check`.
+2. **BS-003** – admin auth, `Pridėti prekę`, multi-photo upload, storage, pg-boss.
+3. **BS-004** – BS-001 workbench: etalonas, A/B/C, run'ai, kaštai, vertinimai.
+4. **BS-005** – OpenAI `gpt-6.2-sol` adapteris, `web_search`, biudžeto guard.
+5. **BS-001 2A** – 3–5 realios prekės, $5 biudžetas, paleidimas.
+6. **Fazė 1** – prekė → publikavimas → pirkimas → siuntimas.
 
 Projektas privatus. Turinys ir kodas neplatinami be savininko sutikimo.

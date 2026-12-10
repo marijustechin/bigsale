@@ -88,18 +88,29 @@ Pirkėjas nurodo, ko ieško („belaidis dulkių siurblys iki 70 €“), ir gau
 
 ### 4.1 Capture-first
 
-- Vienas ekranas: kamera, barkodas, balso pastaba, „toliau“.
-- AI apdoroja fone; darbuotojas fotografuoja kitą prekę.
-- Adaptyvus nuotraukų skaičius pagal kategoriją.
+- Admin – **naršyklėje**, mobile-first; telefonas, planšetė, kompiuteris.
+- Vienas aiškus kelias: `Pridėti prekę` → foto (kamera arba galerija, viena ar kelios) → optional laukai → `Įkelti` → `Pridėti kitą`.
+- AI apdoroja fone; darbuotojas iškart gali fotografuoti kitą prekę.
+- Sąraše matomas statusas: įkelta, apdorojama, reikia dėmesio, paruošta.
+- Adaptyvus nuotraukų skaičius pagal kategoriją; nereikalaujama užpildyti visko.
 - Išimtys – atskira dėžė, ne nuolatinė peržiūra.
 
-### 4.2 Sandėlis
+### 4.2 BS-001 eksperimento workbench
+
+- Atsekti prekę → atskiras **nepriklausomas etalonas** (užrakinamas prieš AI).
+- Trys režimai A/B/C; kiekvienas run atskirai, su aiškiu „ką AI matė“.
+- Rezultatų palyginimas: identifikacija, atributai, aprašymas, LT kalba, kaina, šaltiniai.
+- Kaštai, trukmė, tokenai, paieškos; biudžeto likutis.
+- Vertinimas 1–5 ir kritinės klaidos; eksportas į BS-001 ataskaitą.
+- **Jokio publikavimo į storefront.**
+
+### 4.3 Sandėlis
 
 - Grupės ID / QR, vieta, „kur yra?“.
 - Prekė turi būti randama **prieš** publikavimą.
 - Paėmimo sąrašas pagal vietą, nuskaitymo patvirtinimas.
 
-### 4.3 Offline
+### 4.4 Offline
 
 - Lokali eilė, sinchronizavimas.
 - Aiškus „laukia sinchronizavimo“ statusas.

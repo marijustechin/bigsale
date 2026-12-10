@@ -265,14 +265,27 @@ Jei žinoma individuali – naudojama ji.
 
 ## 10. Administravimas ir operacijos
 
+### 10.0 Admin kanalas
+
+✅ Darbuotojas dirba **naršyklėje** telefone, planšetėje arba kompiuteryje:
+
+1. Atidaro `/admin` ir prisijungia.
+2. Spaudžia **„Pridėti prekę“**.
+3. Fotografuoja arba pasirenka vieną ar kelias nuotraukas iš galerijos.
+4. Prireikus įveda papildomą informaciją (barkodas, fizinio patikrinimo pastaba, savikaina).
+5. Įkelia prekę.
+6. Iškart gali pereiti prie kitos prekės.
+
+Toliau fone dirba AI: identifikavimas, informacijos paieška, aprašymas, kategorija, atributai, kainodara ir (vėliau) publikavimas. **BS-001 metu eksperimentinės prekės nepublikuojamos.**
+
 ### 10.1 Ideali eiga
 
 1. **Priėmimas** – partija, kiekis, vidinis grupės ID.
-2. **Fotografavimas** – adaptyvus pagal kategoriją, barkodas / etiketė, balso pastaba.
+2. **Fotografavimas** – admin UI: viena ar kelios nuotraukos (kamera / galerija), barkodas / etiketė, balso ar tekstinė pastaba.
 3. **AI apdorojimas** – fone: identifikacija, faktai, aprašymas, kategorija, atributai, kaina.
 4. **Išimtys** – tik tai, ko AI negali patikimai išspręsti.
 5. **Sandėliavimas** – vieta ir QR / grupės ID.
-6. **Publikavimas** – automatinis, jei praeiti vartai.
+6. **Publikavimas** – automatinis, jei praeiti vartai; BS-001 metu – neįjungtas.
 
 ### 10.2 Išimčių dėžė
 

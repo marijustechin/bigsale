@@ -1,4 +1,5 @@
 {
+  "_status": "Nebenaudojama BS-001 realizacijai nuo 2026-12-10. Prekės įvedamos per admin UI ir DB; šis failas paliktas tik istoriniam kontekstui.",
   "experiment": "BS-001",
   "instructions": "Kiekvienai prekei užpildykite laukus. Nuotraukas dėkite į tą patį katalogą kaip ir šis failas (arba nurodykite kelią).",
   "items": [

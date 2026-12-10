@@ -34,6 +34,12 @@
 | Nuotraukų galerija | `media gallery` | Rikiuotos prekės nuotraukos; pirmoji – pagrindinė |
 | Mėgstamos | `wishlist` | Išsaugotų prekių sąrašas (vietoje „Norų“) |
 | Komercinės kolekcijos | `commercial collections` | Savaitės akcijos, biudžetas, prekės ženklai, naujausios |
+| Admin intake | `admin intake` | Prekės įvedimas per admin UI: nuotraukos, optional laukai, įkėlimas |
+| Eksperimento run | `exp_run` | Vienas AI bandymas su konkrečiu režimu A/B/C |
+| Etalonas | `ground_truth` | Nepriklausomas žmogaus atsakymas prieš AI, užrakinamas |
+| Režimas A/B/C | `input_mode` | Minimalus / informatyvus / praturtintas įvesties rinkinys |
+| API | `apps/api` | NestJS + Fastify domeno servisas |
+| Worker | `apps/worker` | pg-boss foninių užduočių procesas |
 
 ## 2. Techniniai terminai
 

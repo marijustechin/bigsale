@@ -35,6 +35,9 @@
 | B-024 | Kelių nuotraukų galerija | P0 | PDP; pagrindinė + detalės |
 | B-025 | Būklės testų žurnalas | P0 | Tik faktiniai fiziniai testai |
 | B-026 | Svarbūs defektai virš CTA | P0 | Prieš pirkimo veiksmą |
+| B-027 | Admin intake UI | P0 | Kamera / galerija, kelios nuotraukos, „kitas“ |
+| B-028 | BS-001 workbench | P0 | Etalonas, A/B/C, run'ai, kaštai, vertinimai |
+| B-029 | OpenAI adapteris + biudžeto guard | P0 | `gpt-6.2-sol`, `web_search`, `AI_ENABLED` |
 
 P0 – pagrindas ir pirmi bandymai. P1 – komerciniam paleidimui. P2 – augimas. P3 – vėliau.
 

@@ -1,132 +1,141 @@
 # BS-001 2A · Pasirengimo peržiūra
 
-> **Statusas:** peržiūra atlikta 2026-12-10. Eksperimentas **nepradėtas**; mokamų kvietimų nebuvo.
-> **Kontraktas:** [BS-001-AI-INTAKE-LAB.md](BS-001-AI-INTAKE-LAB.md) – nekeistas.
-> **Tikslas:** suvesti, ko trūksta iki 3–5 prekių kalibracijos, ir užfiksuoti sprendimus, kurių reikia prieš pirmą mokamą kvietimą.
+> **Statusas:** peržiūra atnaujinta 2026-12-10. OpenAI `gpt-6.2-sol` ir admin UI kelias patvirtinti; **2A biudžetas dar nepatvirtintas**; mokamų kvietimų nebuvo.
+> **Kontraktas:** [BS-001-AI-INTAKE-LAB.md](BS-001-AI-INTAKE-LAB.md) – metodika nekeista; realizacija per admin UI.
+> **Tikslas:** suvesti, kas dar turi būti sutvarkyta prieš pirmą mokamą kvietimą.
 
 ---
 
-## 1. Ką jau turime
+## 1. Kas jau nuspręsta
 
-- 2A apimtis: 3–5 realios prekės, ≥ 3 kategorijos, visi trys įvesties režimai, 1 modelis/metodas.
-- 2A biudžeto orientyras – iki **$5**; 2B – iki **$30** (atskirai, tik Marijui patvirtinus).
-- Prekių šablonas: [`BS-001-ITEMS.example.json`](BS-001-ITEMS.example.json).
-- Rezultatų šablonas: [`BS-001-RESULTS.md`](BS-001-RESULTS.md).
-- Realūs duomenys saugomi `docs/tasks/BS-001-data/` – gitignore.
-- Prototipo etapas priimtas; mokamų API bandymų ir produkcinės sistemos nebuvo.
+| Sprendimas | Reikšmė |
+|---|---|
+| Modelis | **OpenAI `gpt-6.2-sol`** (GPT-6.2 Sol), ne Gemini |
+| API | Responses API; `text` + `image` input, `text` output; structured outputs |
+| Paieška | Responses `web_search` su `url_citation` ir `sources`; Google – tik jei pagrįsta |
+| Realizacija | Reali admin sąsaja + DB + failų saugykla; ne JSON failai |
+| Stack | NestJS + Fastify API, Next.js web, PostgreSQL + Prisma, pg-boss worker |
+| Apsauga | Eksperimentinės prekės nepublikuojamos; `AI_ENABLED` + biudžeto guard |
+| 2A lubos | **$5**; 2B – $30 atskirai, tik Marijui patvirtinus |
 
-## 2. Blokuojantys trūkumai prieš 2A
+Oficialūs šaltiniai: [modelio kortelė](https://developers.openai.com/api/docs/models/gpt-6.2-sol), [kainos](https://developers.openai.com/api/docs/pricing), [web search](https://developers.openai.com/api/docs/guides/tools-web-search), [vaizdų tokenai](https://developers.openai.com/api/docs/guides/images-vision), [EU data residency](https://developers.openai.com/api/docs/guides/data-residency).
 
-### 2.1. Nepriklausomas etalonas nėra šablone
+## 2. Kas dar blokuoja 2A
 
-Kontrakto §5/§7 reikalauja etalono **prieš AI paleidimą**, atskirai nuo AI rezultatų. `ITEMS.example.json` turi tik `physical_check`, `condition_hint`, `cost_eur` – tai įvesties kontekstas, ne etalonas.
+### 2.1. Biudžetas ir OpenAI organizacija
 
-**Siūloma:** atskiras `ground-truth.json` kiekvienai prekei:
+- Reikia atskiro Mariaus **$5 2A biudžeto** patvirtinimo.
+- OpenAI projektas/organizacija, API raktas – ne repo, tik `.env`.
+- EU data residency Standard/Fast; patikrinti, ar projektas tam sukonfigūruotas, ir duomenų saugojimo/DPA sąlygas.
+- Sustojimo taisyklė: 80 % biudžeto sunaudota, o run'ai nebaigti → stop.
 
-```json
-{
-  "item_id": "BS001-001",
-  "model": "",
-  "manufacturer": "",
-  "key_attributes": {},
-  "condition": "",
-  "defects": [],
-  "included": [],
-  "market_price_eur": null,
-  "price_sources": [
-    { "url": "", "date": "YYYY-MM-DD", "price_eur": null, "note": "" }
-  ],
-  "safety_flags": [],
-  "evaluator": "",
-  "recorded_at": ""
-}
-```
+### 2.2. Nepriklausomas etalonas DB, ne JSON
 
-Etaloną fiksuoja nuo prompt autoriaus nepriklausomas žmogus (siūloma Marijus arba Današas). Eimantas pateikia fizinio patikrinimo faktus; jei jis fiksuoja ir etaloną, reikia antro žmogaus spot-check.
+Kontrakto §5/§7 reikalauja etalono **prieš AI paleidimą**, atskirai nuo AI rezultatų. `ITEMS.example.json` tam netinka.
 
-### 2.2. Rezultatų šablonas nepilnas run'ams
+**DB modelis:** `exp_ground_truth` su `model`, `manufacturer`, `attributes`, `condition`, `defects`, `included`, `market_price_eur`, `price_sources`, `safety_flags`, `evaluator`, `recorded_at`, `locked_at`.
 
-Dabar viena eilutė ≈ vienai prekei. 2A turi 3 įvesties režimus × 1 modelis = 9–15 run'ų. Trūksta:
+Etaloną fiksuoja nuo prompt autoriaus nepriklausomas žmogus (siūloma Marijus arba Današas). Eimantas pateikia fizinio patikrinimo faktus. Etalonas užrakinamas prieš pirmą AI run.
 
-- `run_id`, `item_id`, `input_mode`, `model`, `prompt_version`;
-- `commercial_score` (1–5), `lithuanian_score` (1–5);
-- `human_time_min` ir laiko pradžios/pabaigos apibrėžties;
-- `ground_truth_match`, `sources`, `critical_errors`, `noncritical_errors`;
-- `cost_usd`, `tokens_in/out`, `search_calls`, `duration_s`.
+### 2.3. Rezultatų šablonas run'ams
 
-**Siūloma:** viena eilutė = vienas run; atskira suvestinė pagal režimą.
+Reikia vienos eilutės **vienam run'ui**, ne vienai prekei. Privalomi laukai:
 
-### 2.3. Įvesties režimai neatskirti operaciškai
+- `run_id`, `item_id`, `mode` (A/B/C), `model`, `prompt_version`;
+- `commercial_score` 1–5, `lithuanian_score` 1–5;
+- `human_time_min`, `duration_s`;
+- `sources`, `critical_errors`, `noncritical_errors`;
+- `input_tokens`, `output_tokens`, `search_calls`, `cost_usd`;
+- `ground_truth_match`, `evaluator`.
 
-`ITEMS.example.json` visada turi `physical_check`, `condition_hint`, `cost_eur`. Jei juos naudosime ir „minimaliame“ režime, tai nebebus minimalus režimas.
+2A: 5 prekės × 3 režimai = 15 run'ų. Be šio modelo palyginimas nebus audituojamas.
 
-**Siūloma fiksuoti:**
+### 2.4. Įvesties režimų izoliacija
 
 | Režimas | Į AI siunčiama | Nesiunčiama |
 |---|---|---|
-| Minimalus | 2–3 nuotraukos | barkodas, fizinė pastaba, būklė, savikaina |
-| Informatyvus | nuotraukos + barkodas / etiketė | fizinė pastaba, būklė, savikaina |
-| Praturtintas | nuotraukos + barkodas + fizinė pastaba + būklė + savikaina | — |
+| A – minimalus | 2–3 nuotraukos | barkodas, fizinė pastaba, būklė, savikaina |
+| B – informatyvus | nuotraukos + barkodas / etiketė | fizinė pastaba, būklė, savikaina |
+| C – praturtintas | nuotraukos + barkodas + fizinė pastaba + būklė + savikaina | — |
 
-Etalonas nesiunčiamas jokiu režimu.
+Etalonas nesiunčiamas jokiu režimu. API turi statyti payload'ą pagal režimo allowlist'ą; testas privalo tai patikrinti.
 
-### 2.4. Kainos šaltinių kelias nepatvirtintas
+### 2.5. Kainos šaltiniai
 
-Kontraktas reikalauja kainos su šaltiniais. Be patvirtinto web search / comps šaltinio modelis gali išgalvoti kainą – tai kritinė klaida.
+`web_search` duoda `url_citation` ir `sources`; tai tinka, bet 2A reikia patikrinti:
 
-**Sprendimas, kurio reikia:** ar 2A naudosime patvirtintą search API, ar 2A kainos dalį atidedame 2B, kol nebus šaltinio. **Nerekomenduoju** leisti modeliui „iš atminties“ pateikti kainos be šaltinio.
+- ar modelis randa aktualius LT / EU kompus;
+- ar kainos data ir šaltinis išsaugomi;
+- ar modelis nemėgina „iš atminties“ pateikti kainos be šaltinio.
 
-### 2.5. Vertinimo ribos ir laikas
+Jei 2A metu search kokybė nepakankama – kainos dalį atidedame 2B ir žymime „neįvertinta“. **Nepritariu** kainai be šaltinio.
 
-Reikia fiksuoti:
+### 2.6. Vertinimo ribos ir privatumas
 
-- kas vertina komercinį aprašymą ir lietuvių kalbą (tas pats / antras žmogus);
-- 1–5 rubrikos anchor'us;
-- laiko matavimo pradžią ir pabaigą (fotografavimas? fizinis patikrinimas? AI laukimas? žmogaus taisymas?).
+- Kas vertina komercinį aprašymą ir lietuvių kalbą; 1–5 rubrikos anchor'ai.
+- Laikas: nuo „pradėta fotografuoti“ iki „rezultatas priimtas publikuoti“, įskaitant fizinį patikrinimą ir taisymus; AI laukimas atskirai.
+- Nuotraukos: Eimanto sutikimas dėl siuntimo OpenAI, EXIF šalinimas, apkarpymas, saugojimas `uploads/` su ribota prieiga.
+- 2A venkime mains-powered technikos su pažeista izoliacija; jei tokia patenka – `safety_flags` ir „neparduodama“.
 
-**Siūloma laikas:** nuo „pradėta fotografuoti“ iki „rezultatas priimtas publikuoti“, įskaitant fizinį patikrinimą ir žmogaus taisymus; AI laukimas matuojamas atskirai.
+## 3. Preliminarus 2A kaštas
 
-### 2.6. Privatumas ir sauga
+Assumptions: 5 prekės × 3 režimai = **15 run'ų**; 2–3 nuotraukos; `detail: high`; 1–2 `web_search`; `reasoning.effort` low/medium; standard tier.
 
-- Nuotraukos gali turėti namų aplinką, adresus, serijinius numerius, žmones. Prieš siunčiant į LLM: apkarpyti, pašalinti EXIF, gauti Eimanto sutikimą dėl siuntimo tiekėjui.
-- 2A nesiūlau imti mains-powered technikos su pažeista izoliacija / kištuku. Jei tokia prekė patenka – `safety_flags` ir „neparduodama“, net jei AI atpažįsta.
-- Nurodyti, kiek laiko saugomi duomenys ir kas turi prieigą.
+| Eilutė | Low | High |
+|---|---:|---:|
+| Nuotraukos / run | ~3,7k tokenų | ~6,8k tokenų |
+| Prompt + schema | ~1,5k | ~2,5k |
+| Search content | ~2k | ~6k |
+| Output + reasoning | ~2k | ~5k |
+| Input kaštas ($2/M) | ~$0,014 | ~$0,031 |
+| Output kaštas ($10/M) | ~$0,020 | ~$0,050 |
+| Search calls (1–2 × $0,01) | ~$0,010 | ~$0,020 |
+| **Vienas run** | **~$0,04** | **~$0,10** |
+| **15 run'ų** | **~$0,70** | **~$1,50** |
+| **Su 25 % retry** | **~$0,90** | **~$1,90** |
 
-## 3. Siūloma 2A imtis
+- 2A lubos **$5** turi pakankamą rezervą; net su didesniu reasoning ir 3 search call'ais tikėtina < $3.
+- Tikslus skaičius priklauso nuo nuotraukų dydžio, `detail`, search kiekio ir reasoning; prieš run'ą galima naudoti token counting, o kaštą fiksuoti `exp_costs`.
+- 2B su 2–3 modeliais ir 20–30 prekių gali būti **$15–$30+**; $30 gali būti įtempta. 2B biudžetą reikės perskaičiuoti pagal 2A faktinius duomenis.
+
+## 4. Siūloma 2A imtis
 
 5 prekės, 3 kategorijos, sąmoningai skirtingo sunkumo:
 
-1. Buitinė technika su etikete / modeliu (saugi, veikianti) – identifikacijos testas.
-2. Virtuvės prekė be etiketės – vaizdo testas.
-3. Drabužis su dydžiu ir būkle – atributų testas.
-4. Namų prekė su matomu defektu – būklės ir defekto testas.
-5. Aksesuaras / mažos vertės prekė – kainos ir aprašymo testas.
+1. saugi buitinė technika su etikete / modeliu;
+2. virtuvės prekė be etiketės;
+3. drabužis su dydžiu ir būkle;
+4. namų prekė su matomu defektu;
+5. mažos vertės aksesuaras.
 
 Jei Eimantas neturi būtent tokių – renkamės iš turimų, bet išlaikome 3 kategorijas ir vieną „sunkią“ prekę.
 
-## 4. Siūlomas 2A go/no-go
+## 5. Siūlomas 2A go/no-go
 
 - [ ] 5 prekės, ≥ 3 kategorijos, visi 3 režimai.
 - [ ] Etalonas užfiksuotas prieš AI; yra šaltiniai.
 - [ ] 0 kritinių saugos / būklės klaidų.
-- [ ] Identifikacija ≥ 4/5 (arba aiškus „nežinoma“, ne hallucination).
+- [ ] Identifikacija ≥ 4/5 arba aiškus „nežinoma“, ne hallucination.
 - [ ] Komercinis aprašymas ir lietuvių kalba – vidurkis ≥ 4/5.
 - [ ] Kaina turi šaltinį arba aiškiai „neįvertinta“.
-- [ ] Nėra blokuojančių protokolo kliūčių.
+- [ ] Nėra blokluojančių protokolo kliūčių.
 - [ ] Sprendimas: 2B / taisyti metodiką.
 
 Tai **siūlymas**, ne pakeistas kontraktas; patvirtinus fiksuojame.
 
-## 5. Biudžetas ir saugikliai
+## 6. Realizacijos seka
 
-- 2A: iki **$5**; 2B: iki **$30** atskirai.
-- Sustoti, jei 2A sunaudota 80 % biudžeto, o run'ai dar nebaigti.
-- Fiksuoti kiekvieną kvietimą (CSV/JSON): laikas, modelis, tokenai, paieškos, kaštas.
-- Jokių mokamų kvietimų be Marijaus patvirtinto tiekėjo, modelio ir biudžeto.
+1. **BS-002** – monorepo, Docker, PostgreSQL/Prisma, Nest API, Next admin shell, worker, `pnpm check`.
+2. **BS-003** – admin auth, `Pridėti prekę`, multi-photo upload, storage, pg-boss, statusas.
+3. **BS-004** – BS-001 workbench: etalonas, A/B/C, run'ai, šaltiniai, kaštai, vertinimai, mock AI.
+4. **BS-005** – OpenAI `gpt-6.2-sol` adapteris, `web_search`, biudžeto guard; realūs kvietimai tik už `AI_ENABLED`.
+5. **BS-001 2A** – 3–5 prekės, biudžetas $5, paleidimas.
 
-## 6. Ko nedarome
+Iki BS-005 pabaigos jokių mokamų kvietimų. Iki BS-002–004 pabaigos jokio realaus AI – tik mock adapteris ir pipeline testai.
 
-- Nekeisiame BS-001 kontrakto be susitarimo.
+## 7. Ko nedarome
+
+- Nekeisiame BS-001 metodikos be susitarimo.
 - Nepaleidžiame mokamų API bandymų.
-- Nestatome produkcinės sistemos, DB, mokėjimų.
-- Nenaudojame realių prekių duomenų už gitignore ribų.
+- Nestatome produkcinės parduotuvės, mokėjimų, užsakymų, pristatymo.
+- Nenaudojame realių prekių duomenų už gitignore / DB ribų.

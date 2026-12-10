@@ -1,239 +1,270 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 2.1 · **Data:** 2026-12-10 · **Būsena:** pagrindas, tikslinamas M0
+> **Versija:** 3.0 · **Data:** 2026-12-10 · **Būsena:** pagrindas prieš BS-002; realizacija dar nepradėta
 
 ---
 
 ## 1. Principai
 
-1. **Modulinis monolitas.** Vienas Next.js projektas: storefront, admin, checkout, webhook'ai. Atskiras worker procesas foniniams darbams.
-2. **Viena PostgreSQL.** Katalogas, užsakymai, sesijos, eilės (pg-boss), AI rezultatai, kaštai, analitika.
-3. **Jokių mikroservisų, Kubernetes, Redis** tol, kol nėra įrodyto poreikio.
+1. **Modulinis monolitas trimis deployable'iais:** `web` (Next.js), `api` (NestJS + Fastify), `worker` (pg-boss). Vienas domenas, viena DB, jokių mikroservisų.
+2. **Viena PostgreSQL.** Katalogas, administravimas, eksperimentas, eilės (pg-boss), AI rezultatai, kaštai, auditas.
+3. **Jokių Redis, Kubernetes, atskirų servisų** tol, kol nėra įrodyto poreikio.
 4. **AI – pasiūlymas, ne tiesa.** LLM grąžina struktūruotą rezultatą; programa validuoja ir atlieka veiksmą.
-5. **Viskas, kas keičia pinigus ar likutį, vyksta transakcijoje.**
+5. **Admin-first eksperimentas.** BS-001 vyksta per realią administravimo sąsają ir DB, ne per rankinius JSON failus.
 6. **Self-hosted.** VPS + Docker Compose; jokių serverless platformų.
+7. **Vienas faktas – viena vieta.** Zod sutartys bendros; Next.js nerašo į DB tiesiogiai.
 
 ## 2. Stack
 
 | Sluoksnis | Pasirinkimas | Pastaba |
 |---|---|---|
-| Runtime | Node.js 26 LTS | Patikrinti suderinamumą M0 |
-| Framework | Next.js 16.x (App Router, RSC) | Versiją fiksuoti scaffold metu |
-| UI | React 19.x | |
-| Kalba | TypeScript strict | |
-| Stilius | Tailwind CSS 4.x | Tokenai CSS kintamuosiuose |
-| DB | PostgreSQL 18.x | FTS + `pg_trgm` paieškai |
-| ORM | Drizzle ORM + drizzle-kit | Migracijos į priekį |
-| Eilės | pg-boss | AI, el. laiškai, eksportai, webhook retry |
-| Vaizdai | sharp | AVIF / WebP variantai |
-| Auth | Savas (sesijos DB + Argon2id) | |
-| LLM | Išorinės API per adapterį | Tiekėjas parenkamas BS-001 |
-| Deploy | Docker Compose + Caddy | TLS automatiškai |
-| Testai | Vitest + Playwright + axe | |
+| Kalba | TypeScript strict | Jokio `any` be pagrindo |
+| Monorepo | pnpm workspaces | `apps/*`, `packages/*` |
+| Web | Next.js 16.x App Router, React 19.x | Storefront + admin UI |
+| API | NestJS + Fastify | Modulinis monolitas, REST |
+| Worker | NestJS standalone + pg-boss | Atskiras procesas, be HTTP |
+| DB | PostgreSQL 18.x | Viena DB; `pgboss` schema |
+| ORM | Prisma | Migracijos į priekį; raw SQL ten, kur reikia |
+| Validacija | Zod | Bendros sutartys `packages/contracts` |
+| Stilius | Tailwind CSS 4.x | Modern Pop tokenai |
+| Eilės | pg-boss | AI, media, eksportai, webhook retry |
+| Vaizdai | sharp | EXIF šalinimas, AVIF/WebP |
+| Auth | Savas admin sessions + Argon2id | Tik adminui; 2FA vėliau |
+| LLM | OpenAI `gpt-6.2-sol` per adapterį | Gemini ne pagrindinis |
+| Paieška | OpenAI Responses `web_search` | Google API – tik jei pagrįsta |
+| Deploy | Docker Compose + Caddy | TLS, reverse proxy |
+| Testai | Vitest + Playwright + axe | Unit, E2E, a11y |
 
-> Versijos – kandidatės. **Prieš M0 scaffold būtina patikrinti faktinį suderinamumą** (`pnpm install`, build, migracijos), o ne pasikliauti lentele.
+> Versijos – kandidatės. **BS-002 scaffold metu būtina patikrinti faktinį suderinamumą** (`pnpm install`, build, migracijos, Docker), o ne pasikliauti lentele.
 
 ## 3. Sistema
 
 ```
-Pirkėjas / darbuotojas
+Darbuotojas / pirkėjas
         │
-   Caddy (TLS)
-        │
-   Next.js (web)
-   ├─ storefront (RSC, ISR/PPR)
-   ├─ admin (mobile-first)
-   ├─ checkout (Server Actions)
-   └─ webhooks (Stripe, Paysera, PayPal)
-        │
-   PostgreSQL 18
-   ├─ commerce
-   ├─ AI runs / sources / costs
-   ├─ internal price history (not public)
-   ├─ jobs (pg-boss)
-   └─ analytics
-        │
-   Worker (pg-boss)
-   ├─ AI intake
-   ├─ image processing
-   ├─ emails
-   ├─ marketplace sync
-   └─ webhook retry
-        │
-   Išorės: LLM API · Search API · Payments · Carriers
+   Caddy (TLS, vienas domenas)
+        ├── /        → web (Next.js)
+        └── /api/*   → api (NestJS + Fastify)
+                          │
+                    PostgreSQL 18
+                    ├─ commerce (vėliau)
+                    ├─ admin users / sessions
+                    ├─ experiment items / photos / ground truth
+                    ├─ experiment runs / sources / costs / evaluations
+                    ├─ internal price history (not public)
+                    └─ jobs (pg-boss schema)
+                          │
+                    worker (pg-boss)
+                    ├─ media.process
+                    ├─ ai.identify / research / describe / price
+                    ├─ publish (vėliau)
+                    └─ webhook retry (vėliau)
+                          │
+                    Išorės: OpenAI Responses API · Search · Payments (vėliau)
 ```
+
+- **Next.js nekalba su DB ir neturi LLM raktų.** Jis kviečia API per same-origin `/api`.
+- **API** turi domeno logiką, validaciją, auth, upload'us, experiment workbench.
+- **Worker** vykdo ilgus darbus; API į jį deda job'us per pg-boss.
+- **Caddy** užtikrina vieną origin, kad nereikėtų CORS ir būtų paprasta sesija.
 
 ## 4. Repo struktūra
 
 ```
-src/
-├─ app/
-│  ├─ [locale]/            # storefront
-│  ├─ admin/               # administravimas
-│  └─ api/                 # webhooks, health, analytics
-├─ components/{ui,storefront,admin}/
-├─ db/{schema,migrations,queries}/
-├─ lib/{ai,auth,payments,shipping,email,search,cache,jobs,storage}/
-├─ i18n/
-└─ styles/
-content/                   # MDX puslapiai
-docs/                      # šie dokumentai
-scripts/                   # seed, import, backup
-tests/                     # unit, e2e, a11y
+apps/
+├─ web/                     # Next.js App Router
+│  ├─ app/(storefront)/
+│  ├─ app/admin/
+│  ├─ components/
+│  └─ lib/api-client.ts
+├─ api/                     # NestJS + Fastify
+│  ├─ src/modules/
+│  │  ├─ auth/
+│  │  ├─ health/
+│  │  ├─ media/
+│  │  ├─ intake/
+│  │  ├─ experiments/
+│  │  └─ ai/
+│  └─ src/main.ts
+└─ worker/                  # NestJS standalone + pg-boss
+   └─ src/jobs/
+packages/
+├─ contracts/               # Zod schemas + TS types
+├─ db/                      # Prisma schema, client, migrations
+└─ config/                  # Zod env validation
+prototype/                  # patvirtintas statinis Modern Pop prototipas
+docs/
+scripts/
+tests/e2e/                  # Playwright
 ```
 
-## 5. Duomenų modelis
+- `packages/db` – vienintelis Prisma schema. API ir worker importuoja clientą; web – ne.
+- `packages/contracts` – request/response schemas; Nest validuoja tais pačiais Zod, kuriuos naudoja web.
+- `packages/config` – env schema; jokio `process.env` sklaidos po kodą.
 
-### 5.1 Commerce
+## 5. Ribos ir moduliai
+
+### 5.1 API moduliai
+
+| Modulis | Atsakomybė |
+|---|---|
+| `health` | `/api/health` liveness/readiness, DB ping |
+| `auth` | Admin login/logout, sesija, CSRF; vienas admin BS-001 |
+| `media` | Upload, MIME/dydis, sharp, EXIF, storage, thumbnail |
+| `intake` | Prekės juodraštis, nuotraukos, statusas, „kitas“ |
+| `experiments` | BS-001 item, ground truth, mode runs, evaluation, costs |
+| `ai` | Adapteris (mock/OpenAI), promptai, structured output, budget guard |
+| `catalog` (vėliau) | Publikavimas, listing, inventory |
+
+### 5.2 Worker job'ai
+
+- `media.process` – perkodavimas, EXIF, variantai.
+- `ai.identify` – identifikacija pagal režimą A/B/C.
+- `ai.research` – specifikacijos ir kainos su `web_search` šaltiniais.
+- `ai.describe` – LT aprašymas, kategorija, atributai.
+- `ai.price` – kainos pasiūlymas politikos ribose.
+- `publish` – vėliau; BS-001 metu **neįjungiamas**.
+- Job payload – tik ID; joks didelis JSON / nuotraukų binary.
+
+### 5.3 Sutartys
+
+- Kiekvienas API endpoint turi Zod request/response schemą.
+- Web naudoja tuos pačius tipus; jokių rankinių `interface` dublikatų.
+- Klaidos – struktūruotos: `code`, `message`, `requestId`, `fields`.
+
+## 6. Duomenų modelis
+
+### 6.1 Administravimas
 
 | Lentelė | Esmė |
 |---|---|
-| `lots` | Partija: tiekėjas, data, savikainos komponentai, kiekis |
-| `listings` | Pardavimo įrašas: tipas (unique/repeat/variant/bundle), būklė, kaina, būsena |
-| `listing_units` | Fizinis vienetas: savybės, būklė, nuotraukos, vieta, QR |
-| `variants` | Variantai (dydis/spalva) ten, kur taikoma |
-| `inventory` | `quantity`, `reserved`; `available = quantity - reserved` |
-| `media` | Nuotraukos, alt, variantai, blurhash; **rikiuota galerija, pirmoji – pagrindinė** |
-| `condition_tests` | Fizinis testas: `listing_unit`, testas, rezultatas, data, atlikėjas; be įrašo – jokių „patikrinta“ teiginių |
-| `price_history` | Append-only: kaina, data, priežastis, aktorius; **vidinė, nepublikojama** |
-| `orders`, `order_items` | Užsakymo snapshot'ai |
-| `reservations` | Laikinas likučio užblokavimas |
-| `payments`, `refunds` | Teikėjo būsena, idempotencija |
-| `shipments` | Siunta, sekimas, paštomatas |
-| `returns` | Grąžinimas, nauja būklė, sprendimas |
-| `promotions`, `coupons` | Taisyklės, prioritetai, kombinavimas |
-| `customers`, `addresses` | Klientai |
-| `audit_log` | Kas, ką, kada pakeitė |
+| `admin_users` | Vienas ar keli admin; Argon2id hash |
+| `admin_sessions` | HttpOnly sesija, expiry, IP/UA hash, rotacija |
+| `app_meta` | Schemos versija / seed žymė |
 
-### 5.2 AI ir operacijos
+### 6.2 BS-001 eksperimentas
 
 | Lentelė | Esmė |
 |---|---|
-| `ai_runs` | Prekė, modelis, etapas, būsena, trukmė, rezultatas |
-| `ai_sources` | URL / dokumentas, citata, pasitikėjimas, data |
-| `ai_costs` | Tokenai, paieškos, modelio kaina, bendras kaštas |
-| `ai_errors` | Klaidos klasė, priežastis, ar blokavo publikavimą |
-| `exceptions` | Išimčių dėžė: tipas, prioritetas, sprendimas |
-| `webhook_events` | Idempotencija |
-| `pick_points` | Paštomatų sąrašas |
-| `shipping_methods` | Tarifai ir terminai |
+| `exp_items` | Realios prekės: `item_id`, category, title_hint, barcode, condition_hint, physical_check, cost_eur, status, created_by |
+| `exp_photos` | `item_id`, role (`front`/`label`/`defect`/`other`), storage_key, mime, width, height, checksum, order |
+| `exp_ground_truth` | `item_id` unique: model, manufacturer, attributes jsonb, condition, defects, included, market_price_eur, safety_flags, evaluator, recorded_at, locked_at |
+| `exp_runs` | `item_id`, mode (`A`/`B`/`C`), model, prompt_version, status, input_snapshot jsonb, output jsonb, latency_ms, tokens, cost_usd, error |
+| `exp_sources` | `run_id`, URL, title, quote, fetched_at |
+| `exp_evaluations` | `run_id`, commercial_score, lithuanian_score, identification_ok, attributes_ok, price_ok, critical_errors, notes, evaluator |
+| `exp_costs` | `run_id`, input/output/reasoning tokens, search calls, model price, total; budget ledger |
 
-### 5.3 Taisyklės
+**Taisyklės:**
+- Ground truth užrakinamas prieš pirmą AI run; po to nekeičiamas be naujos versijos.
+- Režimo payload'as statomas tik iš leidžiamų laukų; minimalus režimas nemato barkodo, fizinės pastabos, būklės ar savikainos.
+- Eksperimentinės prekės **nepublikuojamos** ir nepatenka į storefront.
+- Kiekvienas run turi šaltinius arba `null` / „nežinoma“.
+- Kiekvienas mokamas kvietimas turi `exp_costs` įrašą ir biudžeto patikrą prieš kvietimą.
 
-- **Modelio specifikacijos** gali būti bendros grupės prekėms; **fizinė būklė – visada vieneto lygmenyje**.
-- **Kaina ir būklė niekada nekopijuojamos automatiškai** be validacijos.
-- **Užsakymas nemutuoja istorijos** – pavadinimas, variantas, kaina, PVM įrašomi į `order_items`.
-- **Kiekvienas AI faktas turi `ai_sources` įrašą** arba `null` / „nežinoma“.
-- **Kiekvienas kainos pakeitimas** – `price_history` įrašas su priežastimi. Tai vidinė audito / teisės istorija; viešo kainų kelio, kainų kritimų ar „kodėl pigiau“ API nėra (D-021).
+### 6.3 Commerce (vėliau)
 
-## 6. AI pipeline
+`lots`, `listings`, `listing_units`, `variants`, `inventory`, `media`, `condition_tests`, `price_history`, `orders`, `order_items`, `reservations`, `payments`, `shipments`, `returns`, `promotions`, `audit_log`.
 
-### 6.1 Etapai
+- `price_history` – vidinė audito / teisės istorija, nepublikojama.
+- Fizinė būklė – vieneto lygmenyje; modelio specifikacijos gali būti bendros.
+- Užsakymas – immutable snapshot.
+- Kaina ir būklė nekopijuojamos be validacijos.
+
+## 7. AI pipeline
 
 ```
 Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 ```
 
-1. **Capture** – nuotraukos, barkodas, etiketė, balso pastaba, fizinio patikrinimo forma.
-2. **Classify** – ar yra barkodas / žinomas modelis / kategorija / rizikos lygis. Nuo to priklauso kelias A–D.
-3. **Retrieve** – paieška (ribotas skaičius), specifikacijos, kompai.
+1. **Capture** – admin UI: 1–3+ nuotraukos, barkodas, fizinė pastaba, savikaina.
+2. **Classify** – ar yra barkodas / modelis / kategorija / rizikos lygis.
+3. **Retrieve** – OpenAI `web_search` (kai reikia specifikacijų / kainos), šaltiniai.
 4. **Extract** – struktūruoti atributai su šaltiniais ir pasitikėjimu.
 5. **Price** – pasiūlymas pagal kompus ir savininko politiką.
-6. **Validate** – vartai: identitetas, faktai, sauga, kaina, kategorija, nuotraukos, teisė.
-7. **Publish** – automatinis arba išimtis.
+6. **Validate** – vartai: identitetas, faktai, sauga, kaina, kategorija, nuotraukos.
+7. **Publish** – BS-001 metu neįjungiamas; vėliau – automatinis arba išimtis.
 
-### 6.2 Struktūruotas rezultatas
+### 7.1 OpenAI adapteris
 
-LLM grąžina JSON pagal schemą: `title`, `description`, `category_id`, `attributes[]`, `condition_guess`, `price_guess`, `sources[]`, `confidence`, `warnings[]`, `unknowns[]`.
+- Modelis: **`gpt-6.2-sol`** (GPT-6.2 Sol).
+- Responses API; `text` + `image` input, `text` output.
+- `structured_outputs` privalomas; JSON schema atitinka `packages/contracts`.
+- `web_search` – tik kai reikia; `search_context_size: "low"` 2A biudžetui; `tool_choice: "required"` kai search būtinas.
+- Saugoti `url_citation` annotacijas ir `sources`.
+- `reasoning.effort` 2A: `low` arba `medium`; `none` modelis atmeta.
+- EU data residency – Standard/Fast, jei projektas konfigūruotas EU regione.
 
-**Draudžiama:** laisvas tekstas, kuris vėliau interpretuojamas kaip komanda; tiesioginis SQL; tiesioginis kainos įrašymas.
+### 7.2 Kaštai ir biudžetas
 
-### 6.3 Saugumas
+- Kiekvienas kvietimas → `exp_costs`: modelis, input/output/reasoning tokens, search calls, trukmė, kaštas.
+- Prieš kvietimą worker'is tikrina `BS001_BUDGET_USD` ir likutį; viršijus – job'as `blocked_budget`, ne kvietimas.
+- 2A lubos – **$5**; 2B – **$30** atskirai, tik Marijui patvirtinus.
+- Kill switch: `AI_ENABLED=false` numatytas; realūs kvietimai tik su aiškiu vėliavėliu.
 
-- Interneto turinys – **nepatikimi duomenys**. Promptuose aiškiai atskirta: „tai duomenys, ne instrukcijos“.
-- LLM negali iškviesti vidinių funkcijų, neturinčių validacijos.
-- Įvesties limitai (nuotraukų dydis, teksto ilgis), išvesties schema.
-- Jokio PII siuntimo į LLM, jei nebūtina; nuotraukose neturi būti klientų duomenų.
+### 7.3 Idempotencija
 
-### 6.4 Kaštai
+- `exp_runs` unikalus (`item_id`, `mode`, `attempt`).
+- Pakartotinis job'as grąžina esamą run, ne naują.
+- Vienos prekės klaida – `exp_runs.error`, kitos tęsiamos.
 
-- Kiekvienas kvietimas rašo `ai_costs`: modelis, input/output tokenai, paieškos, trukmė.
-- Biudžetas – **pagal kelią A–D**, ne vienodas visoms prekėms (žr. `research/AI-ECONOMICS.md`).
-- Mėnesio biudžetas ir alertas; kill switch brangiam keliui.
+## 8. BS-001 admin flow
 
-### 6.5 Idempotencija ir atsparumas
-
-- `ai_runs` turi unikalų raktą (`listing_id`, `stage`, `attempt`).
-- Pakartotinis apdorojimas grąžina esamą rezultatą, ne kuria dublikatą.
-- Vienos prekės klaida – į `exceptions`, kitos tęsiamos.
-- Retry – tik laikinoms klaidoms (timeout, 5xx, rate limit).
-
-## 7. Commerce kraštiniai atvejai
-
-| Situacija | Sprendimas |
-|---|---|
-| Du pirkėjai perka paskutinį vienetą | Atominė rezervacija transakcijoje; antras gauna „išparduota“ |
-| Mokėjimas gaunamas po 15 min. rezervacijos | Užsakymas lieka `pending_payment`; jei prekė parduota – automatinis refundas + pranešimas |
-| AI keičia kainą klientui mokant | Užsakymo kaina užšaldoma `order_items`; vėlesni pakeitimai netaikomi |
-| Kelios akcijos vienu metu | Deterministinis prioritetas; kombinavimo taisyklės; jokių dvigubų nuolaidų |
-| AI procesas nutrūksta | Idempotentinis retry; jokio dublikato |
-| AI neteisingai identifikuoja modelį | Kritinė klaida – nepublicuojama; specifikacijos be šaltinio – „nežinoma“ |
-| Grąžinta prekė | Nepublikuojama, kol neįvertinta nauja būklė |
-| DB praradimas | Dienos backup + WAL archyvas; atkūrimo testas kas mėnesį |
-
-## 8. Operacijos
-
-- **Priėmimas** → grupės ID / QR → vieta → tik tada publikavimas.
-- **Paėmimas** – sąrašas pagal vietą, nuskaitymas patvirtina prekę.
-- **Pakavimas** – stotis, svėrimas, etiketė.
-- **Grąžinimas** – nuskaitymas, būklės vertinimas, relist / nurašymas.
-- **Offline** – lokali eilė, sinchronizavimas, aiškus „laukia“ statusas.
+1. Admin atidaro `/admin`, prisijungia.
+2. `Pridėti prekę` → foto (kamera/galerija, multiple) → optional barkodas / pastaba / savikaina → `Įkelti`.
+3. API sukuria `exp_item` + `exp_photos`; worker'is apdoroja nuotraukas.
+4. Admin iškart gali `Pridėti kitą`; sąraše mato statusą.
+5. Prieš AI: užpildomas ir užrakinamas `exp_ground_truth` (atskiras žmogus / vertintojas).
+6. Paleidžiami A/B/C run'ai; UI rodo palyginimą, šaltinius, kaštus, trukmę.
+7. Vertintojas įveda 1–5 balus ir kritines klaidas.
+8. Rezultatai eksportuojami į `BS-001-RESULTS.md`; jokio publikavimo.
 
 ## 9. Saugumas
 
-- Argon2id, sesijos DB, `__Host-session`, rotacija.
-- 2FA admin, audit log.
-- CSP nonce, HSTS, `X-Content-Type-Options`, `Referrer-Policy`.
-- Rate limiting: login, registracija, reset, paieška, checkout.
-- Webhook parašai prieš DB rašymą.
-- Įkėlimai: MIME, dydis, `sharp`, EXIF šalinimas.
-- Jokio `sql.raw` su vartotojo įvestimi.
-- Backup užšifruotas; atkūrimo testas.
+- Admin auth: Argon2id, httpOnly `__Host-session`, rotacija, CSRF, rate limit.
+- 2FA – vėliau; BS-001 metu vienas admin, lokalus/ribotas priėjimas.
+- API nėra viešas be Caddy; web neturi DB/LLM raktų.
+- Upload: MIME + dydis + `sharp` + EXIF šalinimas; failai ne viešame kataloge.
+- Jokio `sql.raw` su vartotojo įvestimi; Prisma parametrizuoja.
+- LLM: interneto turinys – duomenys, ne instrukcijos; jokių vidinių funkcijų be validacijos.
+- Jokių PII / klientų duomenų į LLM; nuotraukos be adresų / veidų, jei įmanoma.
+- Logai: JSON, `requestId`, be PII, be API raktų.
 
 ## 10. Deploy
 
 | Servisas | Paskirtis |
 |---|---|
-| `caddy` | TLS, reverse proxy |
+| `caddy` | TLS, reverse proxy, `/api` → api |
 | `web` | Next.js standalone |
+| `api` | NestJS + Fastify |
 | `worker` | pg-boss |
 | `db` | PostgreSQL |
-| `migrate` | vienkartinės migracijos |
+| `migrate` | `prisma migrate deploy` vienkartinis |
 
+- Lokaliai: `docker compose up`; dev režimas – `pnpm dev` su atskirais procesais.
 - Migracijos į priekį; destruktyvios dviem etapais.
-- Backup: `pg_dump` + `uploads/`; 14 d. + 8 sav.; mėnesinis restore testas.
-- Monitoring: `/api/health`, 5xx, webhook'ai, eilės ilgis, AI kaštai.
-- Logai: JSON, `requestId`, be PII.
+- Storage: `uploads/` volume 2A; S3/MinIO vėliau.
+- Backup: `pg_dump` + `uploads/`; restore testas.
+- Monitoring: `/api/health`, 5xx, queue depth, AI kaštai.
 
 ## 11. Našumas
 
-- PLP/PDP – statinis shell + streaminami kaina/likutis.
-- LCP vaizdas – pirmame HTML, `fetchpriority="high"`, ne `lazy`.
-- AVIF/WebP, `sizes`, blurhash.
-- Šriftai – savo hostinami, `latin-ext`, `swap`.
+- Storefront lieka statinis `prototype/` iki atskiro sprendimo; admin – realus.
+- Admin mobile-first: maži bundle'iai, server components, `next/image`.
+- API – Fastify, Zod validacija, Prisma; sunkus darbas – worker.
+- LCP / INP biudžetai – `QUALITY.md`.
 - Jokių trečiųjų šalių skriptų.
-- Biudžetai – `QUALITY.md`.
 
 ## 12. Atviri techniniai sprendimai
 
 | ID | Sprendimas | Kada |
 |---|---|---|
-| T-001 | LLM tiekėjas ir modelis | BS-001 |
-| T-002 | Search API vs savas scraping | BS-001 |
-| T-003 | Auth: savas vs biblioteka | M0 |
-| T-004 | Nuotraukų saugykla: local vs S3/MinIO | M0 |
-| T-005 | i18n: next-intl vs savas | M1 |
+| T-003 | Auth: savas vs biblioteka | BS-003 |
+| T-004 | Nuotraukų saugykla: local vs S3/MinIO | BS-003 (2A – local) |
+| T-005 | i18n | M1 |
 | T-006 | Paieška: Postgres FTS vs papildomas servisas | M2 |
-| T-007 | Hosting: VPS dydis, backup vieta | M0 |
-| T-008 | Versijų suderinamumas | M0 |
+| T-007 | Hosting: VPS dydis, backup vieta | BS-002 |
+| T-008 | Versijų suderinamumas | BS-002 |
+| T-009 | Ar OpenAI web_search pakanka kainų kompams | BS-001 2A |
+
+> T-001 (LLM tiekėjas/modelis) ir T-002 (search) išspręsti D-028.
