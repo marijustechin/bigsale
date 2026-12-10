@@ -1,7 +1,7 @@
 # ROADMAP.md
 
 > **Eiliškumas.** Ką darome ir kokia tvarka. Funkcijų sąrašas – `BACKLOG.md`.
-> **Versija:** 2.0 · **Data:** 2026-12-10
+> **Versija:** 2.1 · **Data:** 2026-12-10
 
 ---
 
@@ -42,7 +42,7 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 - Vertiname pagal keturis scenarijus (DESIGN.md).
 - Modern Pop kryptis patvirtinta po 0B peržiūros (D-020).
 
-**Rezultatas:** `prototype/` – Modern Pop interpretacija, atnaujinta pagal 2026-12-10 verslo patikslinimus, su 36 demo prekėmis ir realistiškomis nuotraukomis. `prototype-v1/` – pirmasis prototipas palyginimui. Po BS-001 atnaujinama realiomis prekėmis.
+**Rezultatas:** `prototype/` – Modern Pop interpretacija, atnaujinta pagal 2026-12-10 verslo patikslinimus, su 36 demo prekėmis ir realistiškomis nuotraukomis. Po BS-001 atnaujinama realiomis prekėmis.
 
 **Išėjimo kriterijai:**
 - Prototipas atrodo kaip parduotuvė, ne kaip demo.
@@ -53,7 +53,7 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 
 **Tikslas:** nuo prekės iki užsakymo, su realia preke.
 
-- Katalogas, įrašai, vienetai, būklė, **vidinė** kainų istorija.
+- Katalogas, įrašai, vienetai, būklė, **vidinė** kainų istorija, nuotraukų galerija, būklės testų žurnalas.
 - Admin: priėmimas, fotografavimas, AI draft, publikavimas, išimtys.
 - Krepšelis, checkout, mokėjimai, užsakymai.
 - Sandėlio vieta, QR / grupės ID, paėmimas.
@@ -74,7 +74,7 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 - Paskyros, mėgstamos, komercinės kolekcijos.
 - Akcijos: kiekio, krepšelio, nemokamas pristatymas.
 - Admin: užsakymai, klientai, nuolaidos, ataskaitos.
-- Būklės ir komplektacijos blokas (suskleistas PDP), komercinės kolekcijos.
+- Būklės ir komplektacijos blokas (suskleistas PDP), komercinės kolekcijos, svarbūs defektai virš CTA.
 
 **Išėjimo kriterijai:**
 - Eimantas gali realiai prekiauti be programuotojo.

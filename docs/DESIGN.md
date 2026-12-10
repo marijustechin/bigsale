@@ -1,7 +1,7 @@
 # DESIGN.md
 
-> **UX ir dizaino principai.** Konkrečios spalvos, šriftai ir išdėstymai tvirtinami tik pamatę veikiantį prototipą.
-> **Versija:** 2.0 · **Data:** 2026-12-10
+> **UX ir dizaino principai.** Modern Pop kryptis patvirtinta; spalvos ir logotipas fiksuoti.
+> **Versija:** 2.1 · **Data:** 2026-12-10
 
 ---
 
@@ -38,6 +38,7 @@ Pagal juos vertiname kiekvieną sprendimą:
 - Kategorijų plytelės.
 - Biudžeto kolekcijos: „Iki 5 €“, „Iki 10 €“, „Iki 20 €“.
 - Komercinės kolekcijos: savaitės akcijos, naujausios prekės, prekės ženklai.
+- Mobiliajame puslapyje – kompakčios kolekcijos prieš katalogą, kad prekės pasirodytų kuo anksčiau; dideli reklaminiai blokai – prekių sraute.
 - Sezoninės / teminės kolekcijos.
 - Pasitikėjimo juosta: 14 d. grąžinimas, paštomatai, saugus mokėjimas.
 
@@ -50,11 +51,14 @@ Pagal juos vertiname kiekvieną sprendimą:
 
 ### 3.3 PDP
 
+- Kelių nuotraukų galerija: pagrindinė nuotrauka + detalės.
 - Prekė pirmiausia: didelė galerija, prekės ženklas, pavadinimas, kaina.
 - Trumpas aprašymas ir svarbiausios savybės.
 - Pristatymo data ir kaina.
 - Ryškus „į krepšelį“.
-- Būklė, defektai ir komplektacija – aiškiai prieinami, bet suskleisti žemiau pirkimo veiksmo; ne techninės ekspertizės ataskaita.
+- Reikšmingi defektai – matomi **prieš** pirkimo veiksmą.
+- Būklė, defektai ir komplektacija – aiškiai prieinami, bet suskleisti žemiau pirkimo veiksmo; komplektacija rodoma vieną kartą.
+- „Fiziniai testai“ – tik su faktiniais testų įrašais; vizuali apžiūra atskirai. Nėra testų – „Fiziniai testai neatlikti“.
 - Panašūs daiktai.
 - **Nėra** „kodėl pigiau“ ir kainos kelio.
 
@@ -115,7 +119,7 @@ Pirkėjas nurodo, ko ieško („belaidis dulkių siurblys iki 70 €“), ir gau
 
 **Ko nedarome:** auto-sukamų karuselių, parallax, popup'ų, dark patterns, netikrų laikmačių, išpūstų kainų, acid lime akcento.
 
-**Antrasis prototipas:** [`prototype/`](../prototype/). Pirmasis – [`prototype-v1/`](../prototype-v1/) palyginimui.
+**Modern Pop prototipas:** [`prototype/`](../prototype/). Pirmasis prototipas lieka Git istorijoje.
 
 ## 6. Prieinamumas ir našumas
 

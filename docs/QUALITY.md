@@ -1,7 +1,7 @@
 # QUALITY.md
 
 > **Kokybės vartai.** Biudžetai ir testai, kurių negalima apeiti.
-> **Versija:** 2.0 · **Data:** 2026-12-10
+> **Versija:** 2.1 · **Data:** 2026-12-10
 
 ---
 
@@ -56,6 +56,14 @@ Vieno bendro „2 % klaidų“ nepakanka. Skiriame:
 | AI kaštas vienai prekei | pagal kelią A–D |
 
 ### 2.4 Eksperimento protokolas
+
+### 2.5 Būklės testų teiginiai
+
+- „Patikrinta“ / „testuota“ galima rašyti **tik** kai yra fizinio testo įrašas: testas, rezultatas, data, atlikėjas.
+- Vizuali apžiūra – atskira kategorija, ne fizinis testas.
+- Nėra testo – rodoma „Fiziniai testai neatlikti“.
+- Reikšmingi defektai – virš pirkimo veiksmo, ne tik suskleistoje dalyje.
+- Demo prototipe testų įrašai aiškiai pažymėti kaip demonstraciniai.
 
 Žr. `docs/tasks/BS-001-AI-INTAKE-LAB.md`: 20–30 prekių, 2–3 modeliai, 4+ kategorijos, kaštų ir klaidų registravimas.
 

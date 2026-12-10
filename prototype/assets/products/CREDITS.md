@@ -43,3 +43,5 @@
 | perfume.jpg | https://images.unsplash.com/photo-1541643600914-78b084683601 | Unsplash License |
 
 Oficialus BigSale logotipas (bigsale-logo.webp) pateiktas užsakovo; jo keisti ar naudoti kitur be leidimo negalima.
+
+Papildoma iliustracija `big-sale-girls.webp` – užsakovo pateikta; naudojama tik demonstraciniame promo bloke.

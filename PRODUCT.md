@@ -1,9 +1,9 @@
 # PRODUCT.md
 
 > **BigSale – kanoninis produkto dokumentas**
-> **Versija:** 2.0 (po harness pertvarkymo)
+> **Versija:** 2.1
 > **Data:** 2026-12-10
-> **Būsena:** patvirtinta kryptis; laukia Mariaus patvirtinimo
+> **Būsena:** Modern Pop patvirtintas; komercinė filosofija ir PDP kryptis patikslinta 2026-12-10
 > **Autoritetas:** produkto klausimais šis dokumentas viršesnis už kitus `docs/` failus. Kiti dokumentai jį papildo, bet nekartoja.
 
 **Kas atsako į ką:**
@@ -257,6 +257,12 @@ Jei žinoma individuali – naudojama ji.
 
 🟡 Vienos 3 € prekės siuntimas, pakuotė, mokėjimo komisija ir darbas gali viršyti maržą. Todėl minimalus krepšelis arba pristatymo kaina, kiekio nuolaidos, rinkiniai ir suderintas nemokamo pristatymo slenkstis. Tai išgyvenimo sąlyga.
 
+### 9.8 Būklės testai
+
+✅ **„Patikrinta“ / „testuota“ – tik jei yra faktiškai atliktas fizinis testas.** Kiekvienas testas turi pavadinimą, rezultatą, datą ir atlikėją. Vizuali apžiūra – atskira kategorija, ne fizinis testas. Jei testų nėra, rodoma „Fiziniai testai neatlikti“.
+
+✅ Reikšmingi defektai rodomi **virš pirkimo veiksmo**, ne tik suskleistoje būklės dalyje.
+
 ## 10. Administravimas ir operacijos
 
 ### 10.1 Ideali eiga
@@ -301,11 +307,16 @@ Neoptimizuojame visko vienam scenarijui. Pirmi trys gali būti pagrindinis prana
 
 ### 11.2 Atradimas
 
-Naujienų srautas, savaitės akcijos, biudžeto kolekcijos („Iki 5 €“, „Iki 10 €“), prekės ženklai, sezoninės kolekcijos, panašūs daiktai. **Jokių viešų kainų kritimų ar kainų istorijos.**
+Naujienų srautas, savaitės akcijos, biudžeto kolekcijos („Iki 5 €“, „Iki 10 €“), prekės ženklai, sezoninės kolekcijos, panašūs daiktai. **Jokių viešų kainų kritimų ar kainų istorijos.** Mobiliajame pagrindiniame puslapyje – kompakčios kolekcijos prieš katalogą, o dideli reklaminiai blokai – įterpti į prekių srautą.
 
 ### 11.3 PDP
 
-Produkto galerija, prekės ženklas, pavadinimas, kaina, trumpas aprašymas, savybės, pristatymas ir „į krepšelį“. Būklė, defektai ir komplektacija – aiškiai prieinami, bet suskleisti žemiau pirkimo veiksmo; tai ne techninės ekspertizės ataskaita. Jokių „kodėl pigiau“ ir kainos kelio.
+- Kelių nuotraukų galerija su pagrindine nuotrauka ir detalėmis.
+- Prekė, kaina, trumpas aprašymas, savybės, pristatymas, „į krepšelį“.
+- Būklė, defektai ir komplektacija – suskleisti žemiau pirkimo veiksmo; komplektacija rodoma **vieną kartą**.
+- **Reikšmingi defektai – virš pirkimo veiksmo.**
+- „Fiziniai testai“ rodomi tik su faktiniais testų įrašais; vizuali apžiūra – atskirai.
+- Jokių „kodėl pigiau“ ir kainos kelio.
 
 ### 11.4 Krepšelis
 

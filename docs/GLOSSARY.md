@@ -30,6 +30,8 @@
 | Išmanusis krepšelis | `smart cart` | Pasiūlymas, kaip pasiekti slenkstį / sutaupyti |
 | Kainos kelias | `price path` | **Nebenaudojama** (D-021) |
 | Būklės ir komplektacijos blokas | `condition details` | Suskleistas PDP blokas: būklė, defektai, komplektacija, testai |
+| Būklės testas | `condition_test` | Faktinis fizinis testas: rezultatas, data, atlikėjas |
+| Nuotraukų galerija | `media gallery` | Rikiuotos prekės nuotraukos; pirmoji – pagrindinė |
 | Mėgstamos | `wishlist` | Išsaugotų prekių sąrašas (vietoje „Norų“) |
 | Komercinės kolekcijos | `commercial collections` | Savaitės akcijos, biudžetas, prekės ženklai, naujausios |
 

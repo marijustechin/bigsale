@@ -32,6 +32,9 @@
 | B-021 | Šokolado meistrų parduotuvė | P3 | Reuse testas |
 | B-022 | Komercinės kolekcijos | P1 | Savaitės akcijos, biudžetas, prekės ženklai |
 | B-023 | Mėgstamos | P1 | Išsaugotų prekių sąrašas |
+| B-024 | Kelių nuotraukų galerija | P0 | PDP; pagrindinė + detalės |
+| B-025 | Būklės testų žurnalas | P0 | Tik faktiniai fiziniai testai |
+| B-026 | Svarbūs defektai virš CTA | P0 | Prieš pirkimo veiksmą |
 
 P0 – pagrindas ir pirmi bandymai. P1 – komerciniam paleidimui. P2 – augimas. P3 – vėliau.
 

@@ -44,6 +44,8 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | D-021 | Jokios viešos kainų istorijos, „kainos kelio“, „kodėl pigiau“ ar „kainų kritimų“ | Priimta | Akcijos – kampanijos; vidinė automatinė kainodara ir vidinė istorija lieka |
 | D-022 | PDP pirmiausia rodo prekę, kainą, aprašymą, savybes ir pirkimą; būklė – suskleista | Priimta | Būklė, defektai ir komplektacija prieinami, bet ne ekspertizės ataskaita |
 | D-023 | „Mėgstamos“ vietoje „Norų“; komercinės kolekcijos vietoje kainų kritimų | Priimta | Savaitės akcijos, biudžetas, prekės ženklai, naujausios |
+| D-024 | PDP: kelių nuotraukų galerija; svarbūs defektai virš pirkimo; testai – tik faktiniai | Priimta | Komplektacija rodoma vieną kartą; vizuali apžiūra atskirai |
+| D-025 | Mobilus home: kompakčios kolekcijos prieš katalogą, dideli promo blokai prekių sraute | Priimta | Prekės pasirodo anksčiau; pirmoji versija pašalinta, lieka Git istorijoje |
 
 ## 3. Pakeisti / atšaukti sprendimai
 

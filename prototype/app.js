@@ -19,13 +19,19 @@ const CONDITION_CLASS = {
 };
 
 const CATEGORY_COPY = {
-  virtuve: { desc: "Praktiška virtuvės prekė kasdieniam naudojimui.", features: ["Patvari konstrukcija", "Lengva prižiūrėti"] },
-  namai: { desc: "Namų prekė, kurią lengva pritaikyti prie savo erdvės.", features: ["Universalus dizainas", "Tinka kasdieniam naudojimui"] },
-  technika: { desc: "Technikos prekė, patikrinta prieš publikavimą.", features: ["Funkcijos patikrintos", "Komplektacija pagal aprašymą"] },
-  drabuziai: { desc: "Drabužis, kurį lengva derinti kasdien.", features: ["Dydis nurodytas", "Būklė patikrinta"] },
-  avalynes: { desc: "Avalynė, patikrinta ir paruošta nešioti.", features: ["Padas patikrintas", "Dydis nurodytas"] },
-  aksesuarai: { desc: "Aksesuaras, papildantis kasdienį stilių.", features: ["Būklė patikrinta", "Komplektacija pagal aprašymą"] }
+  virtuve: { desc: "Praktiška virtuvės prekė kasdieniam naudojimui.", features: ["Patvari konstrukcija", "Lengva prižiūrėti", "Tinka kasdieniam naudojimui"] },
+  namai: { desc: "Namų prekė, kurią lengva pritaikyti prie savo erdvės.", features: ["Universalus dizainas", "Tinka įvairioms erdvėms", "Lengva prižiūrėti"] },
+  technika: { desc: "Technikos prekė, skirta naudoti namuose.", features: ["Komplektas pagal aprašymą", "Kompaktiška konstrukcija", "Tinka namams"] },
+  drabuziai: { desc: "Drabužis, kurį lengva derinti kasdien.", features: ["Dydis nurodytas", "Universalus stilius", "Tinka kasdien"] },
+  avalynes: { desc: "Avalynė, skirta kasdieniam nešiojimui.", features: ["Dydis nurodytas", "Padas pagal nuotrauką", "Tinka kasdien"] },
+  aksesuarai: { desc: "Aksesuaras, papildantis kasdienį stilių.", features: ["Universalus dizainas", "Tinka kasdien", "Komplektacija pagal aprašymą"] }
 };
+
+const DEFAULT_PHOTOS = [
+  { label: "Pagrindinė", position: "center", zoom: 1 },
+  { label: "Detalė", position: "center 35%", zoom: 1.35 },
+  { label: "Artinys", position: "center 70%", zoom: 1.7 }
+];
 
 const P = (id, brand, name, category, price, oldPrice, condition, reason, stock, extra = {}) => {
   const included = extra.included || "Prekė ir priedai pagal nuotrauką";
@@ -43,27 +49,33 @@ const P = (id, brand, name, category, price, oldPrice, condition, reason, stock,
     reason,
     stock,
     image: `assets/products/${id}.jpg`,
-    checks: extra.checks || ["Patikrinta", "Komplektacija pagal nuotrauką", "Būklė atitinka aprašymą"],
+    checks: extra.checks || ["Vizualiai apžiūrėta", "Komplektacija pagal nuotrauką", "Būklė atitinka aprašymą"],
+    testStatus: extra.testStatus || "visual",
     included,
     defects: extra.defects || "Nėra",
+    defectImportant: extra.defectImportant || false,
     description: extra.description || `${name} – ${condition.toLowerCase()} būklė. ${copy.desc}`,
-    features: extra.features || [...copy.features, `Komplektacija: ${included}`],
+    features: extra.features || copy.features,
+    photos: extra.photos || DEFAULT_PHOTOS,
     delivery: extra.delivery || "gruodžio 12 d."
   };
 };
 
 const PRODUCTS = [
-  P("pan", "TEFAL", "Keptuvė 24 cm", "virtuve", 1200, 3500, "Kaip nauja", "Pažeista pakuotė", 3, {
-    checks: ["Nenaudota", "Danga nepažeista", "Dangtis pridedamas"],
-    included: "Keptuvė, dangtis, originali dėžė",
-    defects: "Įplėštas pakuotės kampas"
+  P("pan", "TEFAL", "Keptuvė 24 cm", "virtuve", 1200, 3500, "Gera", "Naudota", 3, {
+    checks: ["Danga be gilių įbrėžimų", "Rankena tvirta", "Išvalyta"],
+    included: "Keptuvė",
+    defects: "Dangoje matomi naudojimo ženklai",
+    defectImportant: true
   }),
-  P("kettle", "GIMEX", "Virdulys 1,7 l", "virtuve", 900, 2500, "Nauja", "Sandėlio likutis", 4, {
-    checks: ["Naujas", "Pakuotė sveika", "Tinka indukcijai"],
-    included: "Virdulys, dėžutė"
+  P("kettle", "GIMEX", "Virdulys 1,7 l", "virtuve", 900, 2500, "Labai gera", "Naudota", 4, {
+    checks: ["Rankena tvirta", "Dangtis pridedamas", "Išvalytas"],
+    included: "Virdulys, dangtis",
+    defects: "Nedideli naudojimo ženklai"
   }),
   P("blender", "DELONGHI", "Espreso aparatas", "virtuve", 8900, 19900, "Labai gera", "Naudota", 1, {
     checks: ["Įjungtas", "Kavos aparatas veikia", "Komplektacija pilna"],
+    testStatus: "tested",
     included: "Aparatas, vandens bakelis, filtrų dėklas",
     defects: "Nedideli naudojimo ženklai"
   }),
@@ -93,7 +105,8 @@ const PRODUCTS = [
   P("vase", "IKEA", "Sofa 2 vietų", "namai", 14900, 39900, "Labai gera", "Naudota", 1, {
     checks: ["Karkasas tvirtas", "Apšuvimas tvarkingas", "Išmatuota"],
     included: "Sofa",
-    defects: "Nedidelis įbrėžimas ant kojos"
+    defects: "Nedidelis įbrėžimas ant kojos",
+    defectImportant: true
   }),
   P("rug", "HOME", "Kilimas 160×230", "namai", 3900, 9900, "Nauja", "Sandėlio likutis", 2, {
     checks: ["Naujas", "Be defektų", "Švarus"],
@@ -102,7 +115,8 @@ const PRODUCTS = [
   P("bookshelf", "IKEA", "Knygų lentyna", "namai", 5500, 14000, "Patenkinama", "Naudota", 1, {
     checks: ["Stabili", "Lentynos vientisos", "Surinkta"],
     included: "Lentyna",
-    defects: "Matomi naudojimo ženklai, viena lentyna įbrėžta"
+    defects: "Matomi naudojimo ženklai, viena lentyna įbrėžta",
+    defectImportant: true
   }),
   P("cushion", "H&M HOME", "Dekoratyvinė pagalvė", "namai", 500, 1500, "Nauja", "Sandėlio likutis", 10, {
     checks: ["Nauja", "Užvalkalas nuimamas", "Švari"],
@@ -111,29 +125,35 @@ const PRODUCTS = [
 
   P("vacuum", "XIAOMI", "Robotinis dulkių siurblys", "technika", 9900, 24900, "Labai gera", "Naudota", 1, {
     checks: ["Įjungtas", "Siurbia", "Bazė veikia"],
+    testStatus: "tested",
     included: "Siurblys, bazė, adapteris",
     defects: "Nedideli kosmetiniai įbrėžimai"
   }),
-  P("headphones", "SONY", "Belaidės ausinės", "technika", 1900, 4900, "Kaip nauja", "Sandėlio likutis", 5, {
-    checks: ["Įjungtos", "Bluetooth veikia", "Komplektacija pilna"],
+  P("headphones", "SONY", "Ausinės", "technika", 1900, 4900, "Kaip nauja", "Sandėlio likutis", 5, {
+    checks: ["Garsas veikia", "Kabelis patikrintas", "Komplektacija pilna"],
+    testStatus: "tested",
     included: "Ausinės, kabelis, dėžutė"
   }),
   P("laptop", "APPLE", "Nešiojamas kompiuteris 14″", "technika", 24900, 49900, "Gera", "Naudota", 1, {
     checks: ["Įjungiamas", "Baterija laiko", "Klaviatūra veikia"],
+    testStatus: "tested",
     included: "Kompiuteris, kroviklis",
     defects: "Nedideli naudojimo ženklai"
   }),
   P("camera", "CANON", "Fotoaparatas su objektyvu", "technika", 17900, 39900, "Labai gera", "Naudota", 1, {
     checks: ["Įjungiamas", "Autofokusas veikia", "Objektyvas švarus"],
+    testStatus: "tested",
     included: "Fotoaparatas, objektyvas, kroviklis",
     defects: "Nedideli naudojimo ženklai"
   }),
   P("speaker", "JBL", "Nešiojama kolonėlė", "technika", 3500, 8900, "Kaip nauja", "Sandėlio likutis", 2, {
     checks: ["Įjungta", "Bluetooth veikia", "Komplektacija pilna"],
+    testStatus: "tested",
     included: "Kolonėlė, kabelis"
   }),
   P("smartwatch", "APPLE", "Išmanusis laikrodis", "technika", 5900, 14900, "Gera", "Naudota", 1, {
     checks: ["Įjungiamas", "Ekranas tvarkingas", "Kroviklis yra"],
+    testStatus: "tested",
     included: "Laikrodis, kroviklis",
     defects: "Nedideli naudojimo ženklai"
   }),
@@ -165,9 +185,9 @@ const PRODUCTS = [
     included: "Paltas",
     defects: "Nedideli naudojimo ženklai"
   }),
-  P("scarf", "MIX", "Drabužių rinkinys, 5 vnt.", "drabuziai", 2000, 6000, "Gera", "Naudota", 1, {
-    checks: ["5 vnt.", "Dydžiai įvairūs", "Išvalyta"],
-    included: "5 drabužiai",
+  P("scarf", "HOME", "Drabužių kabykla", "namai", 2000, 6000, "Gera", "Naudota", 1, {
+    checks: ["Stabili", "Kabliukai tvirti", "Išvalyta"],
+    included: "Kabykla",
     defects: "Nedideli naudojimo ženklai"
   }),
 
@@ -195,7 +215,7 @@ const PRODUCTS = [
     included: "Batai",
     defects: "Nedideli naudojimo ženklai"
   }),
-  P("kids-shoes", "NIKE", "Vaikiški sportbačiai, 30", "avalynes", 1500, 4500, "Gera", "Naudota", 1, {
+  P("kids-shoes", "NIKE", "Sportbačiai, 38", "avalynes", 1500, 4500, "Gera", "Naudota", 1, {
     checks: ["Padas tvirtas", "Siūlės tvirtos", "Išvalyti"],
     included: "Sportbačiai",
     defects: "Nedideli naudojimo ženklai"
@@ -301,11 +321,28 @@ function cardHTML(p) {
     </article>`;
 }
 
+function feedPromoHTML() {
+  return `
+    <div class="feed-promo" id="sale">
+      <div class="feed-promo-copy">
+        <p class="eyebrow">Demo akcija</p>
+        <h3>Išpardavimas<br><span>iki −70 %</span></h3>
+        <p>Sandėlio likučiai, paskutiniai dydžiai ir pažeistos pakuotės. Kol yra.</p>
+        <button class="btn btn-dark" data-collection="sale">Savaitės akcijos <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </div>
+      <div class="feed-promo-art">
+        <img src="assets/big-sale-girls.webp" alt="BigSale pirkėjos šnabžda apie išpardavimą" loading="lazy">
+      </div>
+    </div>`;
+}
+
 function renderGrid() {
   const list = filteredProducts();
   const grid = $("#productGrid");
+  const noFilters = state.category === "visos" && state.condition === "visos" && state.brand === "visos" && state.budget == null && state.maxPrice == null && !state.search.trim();
+  const showPromo = noFilters && list.length >= 10;
   grid.innerHTML = list.length
-    ? list.map(cardHTML).join("")
+    ? list.map((p, i) => cardHTML(p) + (showPromo && i === 9 ? feedPromoHTML() : "")).join("")
     : `<div class="empty-state"><h3>Nieko neradome</h3><p>Pabandyk kitą kategoriją arba išvalyk filtrus.</p><button class="btn btn-primary" data-clear="all" style="margin-top:14px">Išvalyti filtrus</button></div>`;
   renderFilterChips();
   renderOfferChips();
@@ -513,7 +550,18 @@ function openProduct(id) {
   if (!p) return;
   const wished = state.wishlist.has(p.id);
   $("#modalContent").innerHTML = `
-    <div class="modal-media"><img src="${p.image}" alt="${p.brand} ${p.name}"></div>
+    <div class="modal-media">
+      <div class="modal-photo">
+        <img id="modalMainPhoto" src="${p.image}" alt="${p.brand} ${p.name}" style="object-position:center;transform:scale(1)">
+      </div>
+      <div class="modal-thumbs">
+        ${p.photos.map((ph, i) => `
+          <button class="modal-thumb ${i === 0 ? "is-active" : ""}" data-photo data-position="${ph.position}" data-zoom="${ph.zoom}" aria-label="${ph.label}">
+            <img src="${p.image}" alt="" style="object-position:${ph.position};transform:scale(${ph.zoom});">
+          </button>`).join("")}
+      </div>
+      <div class="gallery-note">Demo galerija: tos pačios nuotraukos detalės</div>
+    </div>
     <div class="modal-body">
       <span class="modal-brand">${p.brand} · ${p.categoryLabel}</span>
       <h2>${p.name}</h2>
@@ -526,6 +574,7 @@ function openProduct(id) {
       <ul class="feature-list">
         ${p.features.map((f) => `<li>${icon("check")}${f}</li>`).join("")}
       </ul>
+      ${p.defectImportant ? `<div class="defect-alert" role="note"><strong>Svarbus defektas</strong><p>${p.defects}</p></div>` : ""}
       <div class="delivery-line">${icon("arrow")} Pristatymas į paštomatą · <strong>${p.delivery}</strong> · ${money(249)}</div>
       <div class="modal-actions">
         <button class="btn btn-primary" data-add="${p.id}">Į krepšelį · ${money(p.price)}</button>
@@ -537,10 +586,14 @@ function openProduct(id) {
           <dl>
             <dt>Būklė</dt><dd>${p.condition}</dd>
             <dt>Pardavimo tipas</dt><dd>${p.reason}</dd>
-            <dt>Defektai</dt><dd>${p.defects}</dd>
+            ${p.defectImportant ? "" : `<dt>Defektai</dt><dd>${p.defects}</dd>`}
             <dt>Komplektacija</dt><dd>${p.included}</dd>
           </dl>
-          <div class="checks">${p.checks.map((c) => `<span>${icon("check")}${c}</span>`).join("")}</div>
+          <div class="tests-block">
+            <h3>${p.testStatus === "tested" ? "Fiziniai testai" : "Vizuali apžiūra"}</h3>
+            <div class="checks">${p.checks.map((c) => `<span>${icon("check")}${c}</span>`).join("")}</div>
+            <p class="test-note">${p.testStatus === "tested" ? "Demo testų įrašai. Realiai publikuojant rodomi tik faktiškai atlikti fiziniai testai." : "Fiziniai testai neatlikti. Būklė įvertinta vizualiai; demo įrašas."}</p>
+          </div>
         </div>
       </details>
       <div class="demo-inline">Demonstracinė prekė · realus BigSale asortimentas bus atskirtas.</div>
@@ -681,6 +734,18 @@ document.addEventListener("click", (e) => {
 
   const close = e.target.closest("[data-close]");
   if (close) { e.preventDefault(); closeAll(); return; }
+
+  const photo = e.target.closest("[data-photo]");
+  if (photo) {
+    e.preventDefault();
+    const main = $("#modalMainPhoto");
+    if (main) {
+      main.style.objectPosition = photo.dataset.position;
+      main.style.transform = `scale(${photo.dataset.zoom})`;
+    }
+    $$(".modal-thumb").forEach((thumb) => thumb.classList.toggle("is-active", thumb === photo));
+    return;
+  }
 
   const product = e.target.closest("[data-open-product]");
   if (product) { e.preventDefault(); openProduct(product.dataset.openProduct); return; }

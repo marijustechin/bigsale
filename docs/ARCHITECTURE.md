@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 2.0 · **Data:** 2026-12-10 · **Būsena:** pagrindas, tikslinamas M0
+> **Versija:** 2.1 · **Data:** 2026-12-10 · **Būsena:** pagrindas, tikslinamas M0
 
 ---
 
@@ -94,7 +94,8 @@ tests/                     # unit, e2e, a11y
 | `listing_units` | Fizinis vienetas: savybės, būklė, nuotraukos, vieta, QR |
 | `variants` | Variantai (dydis/spalva) ten, kur taikoma |
 | `inventory` | `quantity`, `reserved`; `available = quantity - reserved` |
-| `media` | Nuotraukos, alt, variantai, blurhash |
+| `media` | Nuotraukos, alt, variantai, blurhash; **rikiuota galerija, pirmoji – pagrindinė** |
+| `condition_tests` | Fizinis testas: `listing_unit`, testas, rezultatas, data, atlikėjas; be įrašo – jokių „patikrinta“ teiginių |
 | `price_history` | Append-only: kaina, data, priežastis, aktorius; **vidinė, nepublikojama** |
 | `orders`, `order_items` | Užsakymo snapshot'ai |
 | `reservations` | Laikinas likučio užblokavimas |

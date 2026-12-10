@@ -23,7 +23,7 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 
 **BigSale** – vieno pardavėjo nebrangių prekių išparduotuvė su AI administravimu. Savas commerce branduolys (Next.js + PostgreSQL), self-hosted. Išorinės LLM API leidžiamos; mokėjimai ir siuntos – per adapterius.
 
-**Dabartinė būsena:** harness v2; BS-001 paruoštas; Modern Pop prototipas atnaujintas pagal 2026-12-10 verslo patikslinimus (`prototype/`), pirmasis išsaugotas (`prototype-v1/`).
+**Dabartinė būsena:** harness v2; BS-001 paruoštas; Modern Pop prototipas užbaigtas pagal 2026-12-10 verslo patikslinimus (`prototype/`); pirmasis prototipas lieka tik Git istorijoje.
 
 ## 2. Vaidmenys
 
@@ -64,7 +64,6 @@ bigsale/
 │  ├─ research/
 │  └─ tasks/
 ├─ prototype/       # Modern Pop (po verslo patikslinimų)
-├─ prototype-v1/    # pirmasis prototipas, archyvas
 ├─ src/            # bus sukurta M0
 ├─ content/
 ├─ public/
@@ -184,6 +183,7 @@ ADR (`docs/DECISIONS.md`) reikalingas, kai sprendimas:
 - ❌ LLM tiesioginis rašymas į finansinius įrašus.
 - ❌ Netikri `AggregateRating`, išgalvoti atsiliepimai.
 - ❌ Vieša kainų istorija, „kainos kelias“, „kodėl pigiau“ ar „kainų kritimų“ feed'as.
+- ❌ „Patikrinta“ / „testuota“ be fizinio testo įrašo.
 - ❌ Auth tokenai `localStorage`.
 
 ## 15. Commit, PR, ataskaita

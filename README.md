@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena:** harness v2 sutvarkytas; paruoštas BS-001 eksperimentas; Modern Pop prototipas atnaujintas pagal 2026-12-10 verslo patikslinimus, pirmasis prototipas išsaugotas palyginimui.
+**Būsena:** harness v2 sutvarkytas; paruoštas BS-001 eksperimentas; Modern Pop prototipas užbaigtas pagal 2026-12-10 verslo patikslinimus. Pirmasis prototipas lieka tik Git istorijoje.
 
 ## Dokumentai
 
@@ -20,23 +20,22 @@ Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotoja
 | [docs/research/AI-ECONOMICS.md](docs/research/AI-ECONOMICS.md) | AI kaštų modelis |
 | [docs/research/MARKET-2026.md](docs/research/MARKET-2026.md) | 2026 m. rinkos tyrimas |
 
-## Vizualiniai prototipai
+## Vizualinis prototipas
 
-**Modern Pop (dabartinis, po 2026-12-10 patikslinimų):** [`prototype/`](prototype/) – 36 demo prekės su realistiškomis nuotraukomis, oficialus logotipas, paletė #FAF9F6 / #171717 / #F5D840 / #CE2857 / #1599DC, kompaktiškas hero, matomas paieškos laukas, 5 prekių kolonos desktop, 2 – telefone. Prekė pirmiausia; būklė – suskleista. Komercinės kolekcijos vietoje kainų kritimų.
+**Modern Pop (dabartinis, po 2026-12-10 patikslinimų):** [`prototype/`](prototype/) – 36 demo prekės su realistiškomis nuotraukomis, oficialus logotipas, paletė #FAF9F6 / #171717 / #F5D840 / #CE2857 / #1599DC, kompaktiškas hero, matomas paieškos laukas, 5 prekių kolonos desktop, 2 – telefone. Prekė pirmiausia; būklė – suskleista; kelių nuotraukų galerija ir svarbūs defektai virš pirkimo veiksmo. Komercinės kolekcijos vietoje kainų kritimų, dideli promo blokai – prekių sraute.
 
-**v1 – pirmasis prototipas (archyvas):** [`prototype-v1/`](prototype-v1/) – išsaugotas palyginimui.
+Pirmasis prototipas išlieka Git istorijoje, bet aktyviai nebeplėtojamas.
 
 Paleiskite iš repo šaknies:
 
 ```bash
 python -m http.server 4173 --directory .
 # http://127.0.0.1:4173/prototype/
-# http://127.0.0.1:4173/prototype-v1/
 ```
 
 ![BigSale mobile](prototype/preview-mobile.png)
 
-[PDP peržiūra](prototype/preview-pdp.png)
+[PDP peržiūra](prototype/preview-pdp.png) · [Promo prekių sraute](prototype/preview-feed-promo.png)
 
 ## Principai
 
@@ -63,8 +62,7 @@ docs/
   GLOSSARY.md
   research/
   tasks/
-prototype/      # v2 Modern Pop
-prototype-v1/   # pirmasis prototipas, archyvas
+prototype/      # Modern Pop prototipas
 src/            # bus sukurta M0
 content/
 public/
