@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 3.1 · **Data:** 2026-12-10 · **Būsena:** BS-002 minimalus pamatas įgyvendintas; laukia žmogaus peržiūros
+> **Versija:** 3.2 · **Data:** 2026-12-10 · **Būsena:** BS-002 DONE · HUMAN_APPROVED; BS-003 admin intake įgyvendinamas
 
 ---
 

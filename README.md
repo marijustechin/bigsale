@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena (2026-12-10):** **BS-002 minimalus pamatas įgyvendintas** ir laukia Mariaus patvirtinimo (`READY_FOR_HUMAN_REVIEW`). Veikia monorepo, PostgreSQL + Prisma migracija, NestJS API, Next.js admin shell, pg-boss worker ir `pnpm check`. Mokamų AI kvietimų nebuvo; `prototype/` neliestas. **BS-003 kontraktas pasiūlytas** (admin auth, prekės įvedimas, nuotraukos) ir laukia patvirtinimo.
+**Būsena (2026-12-10):** **BS-002 DONE · HUMAN_APPROVED** (Marijus). Veikia monorepo, PostgreSQL + Prisma migracija, NestJS API, Next.js admin shell, pg-boss worker ir `pnpm check`. Mokamų AI kvietimų nebuvo; `prototype/` neliestas. **BS-003 autorizuotas ir įgyvendinamas** (admin auth, mobilus prekės įvedimas, nuotraukos, foninis apdorojimas).
 
 ## Reikalavimai
 

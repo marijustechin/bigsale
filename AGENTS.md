@@ -23,7 +23,7 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 
 **BigSale** – vieno pardavėjo nebrangių prekių išparduotuvė su AI administravimu. Savas commerce branduolys: NestJS + Fastify API, Next.js App Router web, PostgreSQL + Prisma, pg-boss worker. Self-hosted; išorinės LLM API per adapterį.
 
-**Dabartinė būsena:** **BS-002 minimalus pamatas įgyvendintas 2026-12-10** ir laukia Mariaus patvirtinimo (Današas rekomendavo priimti): monorepo, PostgreSQL 18 + Prisma migracija, NestJS + Fastify API, Next.js admin shell, pg-boss worker, `pnpm check`. Modern Pop prototipas priimtas ir neliestas. **BS-003 kontraktas pasiūlytas** (admin auth, prekės įvedimas, nuotraukos) ir laukia patvirtinimo. BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams reikia atskiro biudžeto patvirtinimo ir `AI_ENABLED=true`.
+**Dabartinė būsena:** **BS-002 DONE · HUMAN_APPROVED** (Marijus, 2026-12-10): monorepo, PostgreSQL 18 + Prisma migracija, NestJS + Fastify API, Next.js admin shell, pg-boss worker, `pnpm check`. Modern Pop prototipas priimtas ir neliestas. **BS-003 autorizuotas 2026-12-10** (admin auth, mobilus prekės įvedimas, nuotraukos, foninis apdorojimas); vykdomas. BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams reikia atskiro biudžeto patvirtinimo ir `AI_ENABLED=true`.
 
 ## 2. Vaidmenys
 
