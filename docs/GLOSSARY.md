@@ -35,6 +35,11 @@
 | Mėgstamos | `wishlist` | Išsaugotų prekių sąrašas (vietoje „Norų“) |
 | Komercinės kolekcijos | `commercial collections` | Savaitės akcijos, biudžetas, prekės ženklai, naujausios |
 | Admin intake | `admin intake` | Prekės įvedimas per admin UI: nuotraukos, optional laukai, įkėlimas |
+| Intake prekė | `intake_item` | Darbuotojo įkelta prekė iki AI; neturi pavadinimo, kategorijos ar pardavimo kainos |
+| Intake nuotrauka | `intake_photo` | Prekės originalas ir apdoroti `main` / `thumb` failai |
+| Reikia dėmesio | `needs_attention` | Būsena, kai dalis nuotraukų neapdorotos; UI siūlo „Bandyti dar kartą“ |
+| Idempotencijos raktas | `Idempotency-Key` | UUID v4, kuris pakartotinį įkėlimą susieja su ta pačia preke |
+| Media procesas | `media.process` | pg-boss job'as: orientacija, EXIF/GPS šalinimas, main + thumb |
 | Eksperimento run | `exp_run` | Vienas AI bandymas su konkrečiu režimu A/B/C |
 | Etalonas | `ground_truth` | Nepriklausomas žmogaus atsakymas prieš AI, užrakinamas |
 | Režimas A/B/C | `input_mode` | Minimalus / informatyvus / praturtintas įvesties rinkinys |

@@ -1,0 +1,17 @@
+LAN network checks (BS-003)
+===========================
+
+Host LAN IP: 192.168.8.123
+curl http://192.168.8.123:3100/admin/login -> 200
+Test-NetConnection 192.168.8.123:3001 (API) -> False
+Test-NetConnection 192.168.8.123:5435 (DB)  -> False
+
+Mobile browser flow against the LAN origin (390x844, Playwright Chromium):
+mobile dashboard: url=http://192.168.8.123:3100/admin overflow=0
+mobile capture: overflow=0
+mobile upload+detail: url=http://192.168.8.123:3100/admin/items/d88ef194-d003-4cae-80ed-0e5db9d77c52 overflow=0
+desktop dashboard+capture: url=http://localhost:3100/admin/items/new
+
+
+NOTE: physical phone acceptance (Eimantas) is still pending; this run proves the LAN HTTP origin, cookies, same-origin proxy and capture/upload path from a separate device-emulated browser context.
+

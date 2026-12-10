@@ -1,0 +1,16 @@
+Oversize request rejection (BS-003)
+===================================
+
+Request: 7 valid JPEGs padded to 9 MiB each = 63 MiB, above the 60 MiB total limit.
+Each file is content-valid (sharp accepts the JPEG); the total-size guard triggers while streaming.
+
+Through the Next same-origin proxy (POST http://localhost:3100/api/admin/items):
+HTTP=413 ms=479
+{"error":{"code":"PAYLOAD_TOO_LARGE","message":"Visas prašymas didesnis nei 60 MiB.","requestId":"b334b392-fafd-4e5f-b56d-3978046495f4"}}
+
+Directly against the API container (POST http://127.0.0.1:3001/api/admin/items):
+HTTP=413 ms=450
+{"error":{"code":"PAYLOAD_TOO_LARGE","message":"Visas prašymas didesnis nei 60 MiB.","requestId":"84b96cbc-cd2c-4e27-93de-0456b6e17454"}}
+
+intake_items before=4 after=4; no DB row, no stored file for the rejected request.
+Expected 413 PAYLOAD_TOO_LARGE: met.

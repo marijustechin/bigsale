@@ -1,7 +1,7 @@
 # DECISIONS.md
 
 > **Sprendimų žurnalas.** Fiksuoja, ką nusprendėme ir kodėl. Neužgožia `PRODUCT.md`.
-> **Versija:** 2.2 · **Data:** 2026-12-10
+> **Versija:** 2.3 · **Data:** 2026-12-10
 
 ---
 
@@ -52,6 +52,11 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | D-029 | BS-001 vykdomas per realią admin sąsają, DB ir failų saugyklą, ne per JSON/rankikinius skriptus | Priimta | Eksperimentinės prekės nepublikuojamos; duomenys DB |
 | D-030 | Minimalus admin modulis: tik prekės įvedimas, nuotraukos, AI rezultatai, etalonas, run'ai, vertinimai | Priimta | Jokių užsakymų, mokėjimų, pristatymo, viešo publikavimo |
 | D-031 | Realizacijos seka: BS-002 pamatas → BS-003 intake → BS-004 BS-001 workbench → BS-005 OpenAI adapteris → BS-001 2A | Priimta | Kiekviena užduotis turi atskirą kontraktą ir patikrą |
+| D-032 | Admin auth – savos DB sesijos (`admin_sessions`), Argon2id, HMAC pasirašytas cookie, 8 h idle / 12 h absoliutus; `APP_ENV` skiria DEV cookie nuo produkcijos `__Host-` + `Secure` | Priimta (BS-003) | Vienas admin; 2FA, password reset ir bendra saugykla – vėliau |
+| D-033 | Vienas multipart `POST /api/admin/items` su `Idempotency-Key`; failai pirmiausia laikini, po validacijos atominiai perkeliami, DB įrašai – vienoje transakcijoje; foninis `media.process`; local `UPLOAD_DIR` + named volume | Priimta (BS-003) | Nepavykęs įkėlimas nepalieka DB/failų; pakartotinis neįkelia antros prekės; S3 – vėliau |
+| D-034 | Same-origin Next route handler proxy; web – vienintelis LAN ingress (`0.0.0.0:3000`), API be host porto, DB tik `127.0.0.1`; DEV LAN HTTP su demo duomenimis, produkcijai HTTPS | Priimta (BS-003) | Nėra CORS; API/DB nepasiekiami iš LAN; produkcijoje `APP_ENV=production` |
+| D-035 | BS-003 nepalaiko HEIC/HEIF; atmetama aiškiu pranešimu. Konversija įtraukiama tik jei realaus telefono testas parodys, kad tai trukdo darbui | Priimta (BS-003) | Telefono testas – priėmimo dalis; konversija – atskiras sprendimas |
+| D-036 | Naršyklės komponentai naudoja `@bigsale/contracts/client` (type guards ir grynos funkcijos) be Zod; Zod lieka API/serveriui | Priimta (BS-003) | Admin JS bundle išlieka QUALITY biudžete; LCP medianos 1,56–1,67 s |
 
 ## 3. Pakeisti / atšaukti sprendimai
 
@@ -94,14 +99,12 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | O-006 | Pristatymo kaina ir nemokamo pristatymo slenkstis | Vieneto ekonomika |
 | O-007 | Kas dirbs adminu, kokie įrenginiai | Admin UX |
 | O-008 | Atskira vieta internetinėms prekėms | Operacijos |
-| O-009 | Nuotraukų saugykla: local vs S3/MinIO | BS-003 (2A – local) |
-| O-010 | Auth: savas vs biblioteka | BS-003 |
 | O-011 | Ar reikia sąskaitų PDF MVP | Finansai |
 | O-012 | Merchant Center feed formatas ir dažnis | P1 |
 | O-013 | 2A biudžeto ($5) patvirtinimas | BS-001 2A |
 | O-014 | OpenAI organizacija/projektas, EU data residency ir duomenų saugojimo sąlygos | BS-001 2A |
 
-> O-014 preliminariai patikrinta 2026-12-10: ES rezidencija egzistuoja, bet reikia atskiro ES projekto, vaizdų įvesties patvirtinimo ir +10 % kainos; detalesnė analizė – `docs/tasks/BS-001-2A-READINESS.md` §2.1. Sprendimas lieka atviras ir neblokuoja BS-002.
+> O-009 (nuotraukų saugykla) ir O-010 (auth) išspręsti BS-003: **D-033** (local volume, S3 vėliau) ir **D-032** (savos DB sesijos). O-014 preliminariai patikrinta 2026-12-10: ES rezidencija egzistuoja, bet reikia atskiro ES projekto, vaizdų įvesties patvirtinimo ir +10 % kainos; detalesnė analizė – `docs/tasks/BS-001-2A-READINESS.md` §2.1. Sprendimas lieka atviras ir neblokuoja BS-002.
 
 > O-001 (LLM tiekėjas/modelis) ir O-002 (search) išspręsti **D-028**.
 

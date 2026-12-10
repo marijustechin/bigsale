@@ -23,7 +23,7 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 
 **BigSale** – vieno pardavėjo nebrangių prekių išparduotuvė su AI administravimu. Savas commerce branduolys: NestJS + Fastify API, Next.js App Router web, PostgreSQL + Prisma, pg-boss worker. Self-hosted; išorinės LLM API per adapterį.
 
-**Dabartinė būsena:** **BS-002 DONE · HUMAN_APPROVED** (Marijus, 2026-12-10): monorepo, PostgreSQL 18 + Prisma migracija, NestJS + Fastify API, Next.js admin shell, pg-boss worker, `pnpm check`. Modern Pop prototipas priimtas ir neliestas. **BS-003 autorizuotas 2026-12-10** (admin auth, mobilus prekės įvedimas, nuotraukos, foninis apdorojimas); vykdomas. BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams reikia atskiro biudžeto patvirtinimo ir `AI_ENABLED=true`.
+**Dabartinė būsena:** **BS-002 DONE · HUMAN_APPROVED** (Marijus, 2026-12-10): monorepo, PostgreSQL 18 + Prisma migracija, NestJS + Fastify API, Next.js admin shell, pg-boss worker, `pnpm check`. **BS-003 admin intake įgyvendintas 2026-12-10 ir pateiktas `READY_FOR_HUMAN_REVIEW`**: admin auth (DB sesijos, Argon2id), same-origin proxy, mobilus prekės įvedimas su 1–8 nuotraukų, idempotentiškas multipart įkėlimas, `media.process` worker (sharp, EXIF/GPS šalinimas), būsenos ir retry. Laukia Mariaus / Današo peržiūros ir fizinio telefono testo. Modern Pop prototipas priimtas ir neliestas. BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams reikia atskiro biudžeto patvirtinimo ir `AI_ENABLED=true`.
 
 ## 2. Vaidmenys
 
@@ -55,8 +55,9 @@ bigsale/
 │  ├─ api/          # NestJS + Fastify API
 │  └─ worker/       # NestJS standalone + pg-boss
 ├─ packages/
-│  ├─ contracts/    # Zod schemas + types
-│  ├─ db/           # Prisma schema/client/migrations
+│  ├─ contracts/    # Zod schemas + types; /client be Zod
+│  ├─ db/           # Prisma schema/client/migrations, seed, test DB tools
+│  ├─ security/     # Argon2id, sesijos tokenai, secret politika
 │  └─ config/       # Zod env validation
 ├─ prototype/       # patvirtintas statinis Modern Pop prototipas
 ├─ docs/
@@ -74,14 +75,16 @@ pnpm typecheck
 pnpm lint
 pnpm test             # Vitest
 pnpm test:e2e         # Playwright
-pnpm check            # typecheck + lint + test + build
+pnpm check            # db:test:prepare + typecheck + lint + test + build
 pnpm db:generate
 pnpm db:migrate
 pnpm db:seed
+pnpm db:seed:admin    # tik DEV; atsisako produkcijoje
+pnpm db:test:prepare  # testinė DB + migracijos (TEST_DATABASE_URL)
 docker compose up -d
 ```
 
-> **Kanoninė patikra:** `pnpm check`. Jei `pnpm check` nepraeina – darbas nebaigtas. Papildoma UI patikra – `pnpm test:e2e` (įskaitant axe serious/critical = 0).
+> **Kanoninė patikra:** `pnpm check`. Jei `pnpm check` nepraeina – darbas nebaigtas. Ji naudoja atskirą `TEST_DATABASE_URL` bazę (`*_test`); `.env` turi turėti `DATABASE_URL`, `SESSION_SECRET`, `TEST_DATABASE_URL` ir `ALLOWED_ORIGINS`. Papildoma UI patikra – `pnpm test:e2e` (įskaitant axe serious/critical = 0).
 
 ## 6. Kodo taisyklės
 

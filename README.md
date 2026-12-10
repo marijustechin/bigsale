@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena (2026-12-10):** **BS-002 DONE · HUMAN_APPROVED** (Marijus). Veikia monorepo, PostgreSQL + Prisma migracija, NestJS API, Next.js admin shell, pg-boss worker ir `pnpm check`. Mokamų AI kvietimų nebuvo; `prototype/` neliestas. **BS-003 autorizuotas ir įgyvendinamas** (admin auth, mobilus prekės įvedimas, nuotraukos, foninis apdorojimas).
+**Būsena (2026-12-10):** **BS-002 DONE · HUMAN_APPROVED** (Marijus). **BS-003 admin intake įgyvendintas ir pateiktas `READY_FOR_HUMAN_REVIEW`**: admin auth su DB sesijomis, mobilus prekės įvedimas, 1–8 nuotraukų įkėlimas, idempotencija, `media.process` worker su EXIF/GPS šalinimu, būsenos ir retry. Laukia Mariaus / Današo peržiūros ir fizinio telefono testo. Mokamų AI kvietimų nebuvo; `prototype/` neliestas.
 
 ## Reikalavimai
 
@@ -14,77 +14,108 @@ Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotoja
 
 ```bash
 cp .env.example .env
+# peržiūrėkite SESSION_SECRET, ALLOWED_ORIGINS, SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD
 pnpm install
 docker compose up -d db
 pnpm db:migrate
 pnpm db:seed
+pnpm db:seed:admin
 pnpm dev
 ```
 
 - Web: <http://localhost:3000> (admin – <http://localhost:3000/admin>)
 - API: <http://localhost:3001/api/health>
 - PostgreSQL: `localhost:5432`
+- Demo admin (tik DEV, iš `.env`): `admin@bigsale.local` / `bigsale-demo-admin-2026`
 
-`pnpm dev` paleidžia `web`, `api` ir `worker` procesus. API ir worker `.env` nuskaito per Node `--env-file-if-exists`; web nereikia DB prieigos.
+`pnpm dev` paleidžia `web`, `api` ir `worker` procesus. API ir worker `.env` nuskaito per Node `--env-file-if-exists`; web nereikia DB prieigos. `UPLOAD_DIR=../../uploads` yra bendras abiem procesams (jų cwd – atitinkamai `apps/api` ir `apps/worker`).
 
-Jei 3000 / 5432 užimti kitų projektų, naudokite necommit'inamą `docker-compose.override.yml` su kitais host portais ir atitinkamai pakoreguokite `.env` `DATABASE_URL`.
+`pnpm db:seed:admin` atsisako `NODE_ENV=production` / `APP_ENV=production`, silpnų slaptažodžių ir placeholderių. Jokio numatyto slaptažodžio kode nėra – demo reikšmė yra tik `.env.example` DEV patogumui.
+
+Jei 3000 / 5432 užimti kitų projektų, naudokite necommit'inamą `docker-compose.override.yml` (šioje mašinoje – 3100 / 5435) ir atitinkamai pakoreguokite `.env` `DATABASE_URL`, `TEST_DATABASE_URL` bei `ALLOWED_ORIGINS`.
 
 ## Visas stack per Docker
 
 ```bash
-cp .env.example .env   # rekomenduojama; compose turi dev numatytąsias reikšmes
+cp .env.example .env   # SESSION_SECRET (≥32) ir ALLOWED_ORIGINS yra privalomi
 docker compose up --build
 ```
 
 | Servisas | Paskirtis | Host portas |
 |---|---|---|
-| `db` | PostgreSQL 18, volume | 5432 |
+| `db` | PostgreSQL 18, volume | `127.0.0.1:5432` |
 | `migrate` | `prisma migrate deploy`, vienkartinis | — |
-| `api` | NestJS + Fastify | 3001 |
-| `web` | Next.js `next start` | 3000 |
-| `worker` | pg-boss (`system.noop` smoke) | — |
+| `api` | NestJS + Fastify | **nepublikuojamas** |
+| `web` | Next.js `next start`, same-origin `/api` proxy | `0.0.0.0:3000` |
+| `worker` | pg-boss (`system.noop`, `media.process`) | — |
 
-`docker compose ps` turi rodyti `db`, `api`, `web` kaip `healthy`, `migrate` – `Exited (0)`, `worker` – veikiantį. Worker loguose matomas `pg-boss connected` ir `system.noop processed requestId=…`.
+- `docker compose ps` turi rodyti `db`, `api`, `web` kaip `healthy`, `migrate` – `Exited (0)`, `worker` – veikiantį.
+- Nuotraukos saugomos named volume `bigsale-uploads`, prijungtame prie `api` ir `worker` (`/data/uploads`); konteinerių restartas jų nepraranda.
+- `SESSION_SECRET` ir `ALLOWED_ORIGINS` be reikšmių – compose nekyla (`${VAR:?}`).
+- Admin kūrimas compose DB: `pnpm db:seed:admin` (naudoja `.env` `DATABASE_URL`; `NODE_ENV` turi likti `development`).
+
+### Telefonas LAN'e (DEV)
+
+1. `.env` įrašykite savo LAN origin, pvz. `ALLOWED_ORIGINS=...,http://192.168.1.10:3000` (arba `:3100`, jei naudojate portų override).
+2. Paleiskite `docker compose up -d` ir telefone atidarykite `http://<LAN-IP>:3000/admin`.
+3. Prisijunkite demo admin duomenimis, spauskite „Pridėti prekę“, nufotografuokite / pasirinkite nuotraukas ir įkelkite.
+
+LAN HTTP leidžiamas **tik DEV** su demonstraciniais duomenimis. Produkcijai būtinas HTTPS, `APP_ENV=production` (tuomet sesijos cookie tampa `__Host-` + `Secure`) ir realūs slaptažodžiai. API ir DB iš LAN nepasiekiami: API neturi host porto, DB publikuojama tik `127.0.0.1`.
 
 ## Kanoninė patikra
 
 ```bash
-pnpm check   # typecheck + lint + test + build
+pnpm check   # db:test:prepare + typecheck + lint + test + build
 ```
 
-Papildomai:
+`pnpm check` naudoja atskirą `TEST_DATABASE_URL` bazę (pavadinimas turi baigtis `_test`) ir ją paruošia prieš testus. Reikia veikiančios DB (`docker compose up -d db`) ir `.env` kintamųjų `DATABASE_URL`, `TEST_DATABASE_URL`, `SESSION_SECRET`, `ALLOWED_ORIGINS`.
+
+Papildomi priėmimo įrodymai:
 
 ```bash
-pnpm test:e2e   # Playwright: /admin, struktūra, axe (serious/critical = 0)
+pnpm test:e2e   # Playwright: login, capture, įkėlimas, idempotencija, 390 px, axe
 ```
 
-E2E reikia veikiančios DB (`docker compose up -d db`, `pnpm db:migrate`) ir įdiegtos Chromium:
-`pnpm exec playwright install chromium`. Jei 3000/3001 užimti, naudokite `E2E_WEB_PORT` / `E2E_API_PORT`.
+E2E paleidžia savo API/web (numatytieji portai 3300/3301) ir worker'į, naudoja tą pačią `TEST_DATABASE_URL` bazę. Reikia įdiegtos Chromium: `pnpm exec playwright install chromium`. Portus galima pakeisti `E2E_WEB_PORT` / `E2E_API_PORT`.
 
-Kitos komandos: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed`.
+Kitos komandos: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm db:seed:admin`, `pnpm db:test:prepare`, `pnpm db:test:reset`.
 
 ## Struktūra
 
 ```
 apps/
-  web/            # Next.js 16 App Router: /admin shell, Modern Pop tokenai
-  api/            # NestJS 12 + Fastify: /api/health, /api/health/live
-  worker/         # NestJS standalone + pg-boss (schema pgboss)
+  web/            # Next.js 16 App Router: /admin, /admin/login, /admin/items/*, /api proxy
+  api/            # NestJS 12 + Fastify: auth, intake, media, queue, audit, health
+  worker/         # NestJS standalone + pg-boss: system.noop, media.process
 packages/
-  contracts/      # Zod: HealthResponse, ErrorResponse
-  db/             # Prisma schema/client, migracijos, seed
+  contracts/      # Zod schemas + client-safe guards (be Zod browser bundle)
+  db/             # Prisma schema/client, migracijos, seed, test DB tools
   config/         # Zod env validacija (api / worker / web)
+  security/       # Argon2id, sesijos tokenai, secret politika
 prototype/        # patvirtintas statinis Modern Pop prototipas (neliestas)
-docs/
+docs/             # įskaitant docs/evidence/BS-003/
 scripts/          # docker healthcheck
 tests/e2e/        # Playwright
+uploads/          # lokali nuotraukų saugykla (gitignored)
 ```
 
-## Stack (BS-002)
+## Stack (BS-003)
 
-TypeScript 5.9 · Next.js 16.5 / React 19.3 · Tailwind CSS 4.3 · NestJS 12.6 + Fastify 5.12 · PostgreSQL 18 · Prisma 6.19 · Zod 4.6 · pg-boss 12.41 · Vitest 5 · Playwright 1.65.
+TypeScript 5.9 · Next.js 16.5 / React 19.3 · Tailwind CSS 4.3 · NestJS 12.6 + Fastify 5.12 · PostgreSQL 18 · Prisma 6.19 · Zod 4.6 · pg-boss 12.41 · `@node-rs/argon2` 2.2 · `@fastify/multipart` 10.1 · sharp 0.35 · Vitest 5 · Playwright 1.65.
 
 Prisma 6.19 pasirinktas vietoje 7/8 perėjimo: `latest` registre šiuo metu rodo 8.0 RC, o pamatui reikia stabilaus, su Node 24 ir Alpine suderinto varianto. OpenAI modelis – `gpt-6.2-sol`, konfigūruojamas per `LLM_MODEL`; AI adapteris bus BS-005, dabar `AI_ENABLED=false`.
+
+## Saugumas ir duomenys
+
+- Sesija – `admin_sessions` DB; cookie turi HMAC parašą, DB – tik SHA-256 hash. 8 h neaktyvumo / 12 h absoliutus limitas, login rotacija.
+- Slaptažodis – Argon2id (19 MiB, 2 praėjimai); admin sukuriamas tik atskiru seed.
+- CSRF – `Origin` allowlist + `Sec-Fetch-Site`; `SameSite=Lax`.
+- Login rate limit – 5 nepavykę bandymai / 15 min. (vienas API procesas; bendra saugykla – vėlesnė užduotis).
+- Nuotraukos: multipart 1–8 failai, ≤10 MiB / failas, ≤60 MiB / prašymas; formatas tikrinamas pagal turinį (sharp), EXIF/GPS pašalinami, orientacija normalizuojama, main ≤2048 px, thumb ≤480 px.
+- Įkėlimas idempotentiškas (`Idempotency-Key` UUID v4); nepavykęs įkėlimas nepalieka DB įrašų ar failų; pakartotinis neįkelia antros prekės.
+- Failai nėra `public/`; prieiga – tik autentifikuota API. `audit_log` nerašo slaptažodžių, tokenų ar raw IP/UA.
+- Next.js neturi DB prieigos ir LLM raktų; naršyklė visada kreipiasi į same-origin `/api`, o route handler streamina į `API_URL`.
+- Žinomas trūkumas: CSP su nonce dar neįgyvendinta (fiksuota BS-003 užduotyje prieš produkciją).
 
 ## Vizualinis prototipas
 
@@ -121,14 +152,14 @@ python -m http.server 4173 --directory prototype
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Kokie sprendimai priimti |
 | [docs/BACKLOG.md](docs/BACKLOG.md) | Funkcijos ir idėjos |
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Terminai ir konvencijos |
-| [docs/tasks/BS-002-MINIMAL-FOUNDATION.md](docs/tasks/BS-002-MINIMAL-FOUNDATION.md) | Šios užduoties kontraktas ir įrodymai |
-| [docs/tasks/BS-003-ADMIN-INTAKE.md](docs/tasks/BS-003-ADMIN-INTAKE.md) | BS-003 pasiūlytas kontraktas (admin intake) |
+| [docs/tasks/BS-002-MINIMAL-FOUNDATION.md](docs/tasks/BS-002-MINIMAL-FOUNDATION.md) | BS-002 DONE · HUMAN_APPROVED |
+| [docs/tasks/BS-003-ADMIN-INTAKE.md](docs/tasks/BS-003-ADMIN-INTAKE.md) | BS-003 kontraktas, rezultatas ir įrodymai |
 | [docs/tasks/BS-001-2A-READINESS.md](docs/tasks/BS-001-2A-READINESS.md) | BS-001 2A pasirengimas |
 | [docs/research/AI-ECONOMICS.md](docs/research/AI-ECONOMICS.md) | AI kaštų modelis |
 
 ## Toliau
 
-1. **BS-003** – admin auth, `Pridėti prekę`, multi-photo upload, storage, pg-boss.
+1. **BS-003 priėmimas** – Mariaus / Današo peržiūra ir fizinis telefono testas.
 2. **BS-004** – BS-001 workbench: etalonas, A/B/C, run'ai, kaštai, vertintojai, mock AI.
 3. **BS-005** – OpenAI `gpt-6.2-sol` adapteris, `web_search`, biudžeto guard.
 4. **BS-001 2A** – 5 realios prekės, 3 kategorijos, $5 biudžetas po atskiro Mariaus patvirtinimo.

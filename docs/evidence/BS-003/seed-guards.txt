@@ -1,0 +1,38 @@
+Admin seed guards (BS-003)
+==========================
+
+1) NODE_ENV=production / APP_ENV=production:
+$ node --env-file-if-exists=../../.env --import tsx src/seed-admin.ts
+Admin seed nepavyko: Error: Admin seed draudžiamas produkcijoje
+    at main (C:\Users\msmig\Projektai\bigsale\packages\db\src\seed-admin.ts:10:11)
+    at <anonymous> (C:\Users\msmig\Projektai\bigsale\packages\db\src\seed-admin.ts:38:1)
+    at Object.<anonymous> (C:\Users\msmig\Projektai\bigsale\packages\db\src\seed-admin.ts:41:2)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (C:\Users\msmig\Projektai\bigsale\node_modules\.pnpm\tsx@4.23.15\node_modules\tsx\dist\register-B1c7OH6V.cjs:22:2188)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:372:15)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:244:9)
+C:\Users\msmig\Projektai\bigsale\packages\db:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @bigsale/db@0.1.0 seed:admin: `node --env-file-if-exists=../../.env --import tsx src/seed-admin.ts`
+Exit status 1
+
+2) NODE_ENV=development with a weak password (< 12):
+$ node --env-file-if-exists=../../.env --import tsx src/seed-admin.ts
+Admin seed nepavyko: Error: SEED_ADMIN_PASSWORD turi būti bent 12 simbolių ir ne silpnas
+    at main (C:\Users\msmig\Projektai\bigsale\packages\db\src\seed-admin.ts:20:11)
+    at <anonymous> (C:\Users\msmig\Projektai\bigsale\packages\db\src\seed-admin.ts:38:1)
+    at Object.<anonymous> (C:\Users\msmig\Projektai\bigsale\packages\db\src\seed-admin.ts:41:2)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (C:\Users\msmig\Projektai\bigsale\node_modules\.pnpm\tsx@4.23.15\node_modules\tsx\dist\register-B1c7OH6V.cjs:22:2188)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:372:15)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:244:9)
+C:\Users\msmig\Projektai\bigsale\packages\db:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @bigsale/db@0.1.0 seed:admin: `node --env-file-if-exists=../../.env --import tsx src/seed-admin.ts`
+Exit status 1
+
+Expected: both refuse; no default password exists in code.

@@ -1,0 +1,27 @@
+Docker restart / persistence check (BS-003)
+==========================================
+
+$ docker compose restart api worker
+ Container bigsale-api-1 Restarting 
+ Container bigsale-worker-1 Restarting 
+ Container bigsale-api-1 Started 
+ Container bigsale-worker-1 Started 
+
+Item before restart: status=ready, photos=2
+Item after restart:  status=ready, photos=2
+Photo download after restart: 200 image/jpeg
+Upload temp dir after restart: <empty>
+
+SHA-256 before restart:
+3901a1abac7cd031b4b1ef791940ffe1bbf0c7333ccaa34e80678da5d5af86ae  /data/uploads/items/2d707c82-4063-436d-83d4-3737971a075d/32c62804-7c47-494a-a431-ff50d198bbdf/main.jpg
+3864faf0fd447f4484fac1f356ab60b66e86c736de54deac22f0ec0b8e731e2c  /data/uploads/items/2d707c82-4063-436d-83d4-3737971a075d/32c62804-7c47-494a-a431-ff50d198bbdf/thumb.jpg
+ff89a30611b88990914c4a13187d7c8801184f73860e96d7d18874fcdd292615  /data/uploads/items/2d707c82-4063-436d-83d4-3737971a075d/dfe0dc3f-099d-4dab-8cb9-e2c959e5eaf3/main.jpg
+d1772401d4d242057ae723478f52df53809ed087229956aa3b3d4cae2fceaf3b  /data/uploads/items/2d707c82-4063-436d-83d4-3737971a075d/dfe0dc3f-099d-4dab-8cb9-e2c959e5eaf3/thumb.jpg
+
+SHA-256 after restart:
+3901a1abac7cd031b4b1ef791940ffe1bbf0c7333ccaa34e80678da5d5af86ae  /data/uploads/items/2d707c82-4063-436d-83d4-3737971a075d/32c62804-7c47-494a-a431-ff50d198bbdf/main.jpg
+3864faf0fd447f4484fac1f356ab60b66e86c736de54deac22f0ec0b8e731e2c  /data/uploads/items/2d707c82-4063-436d-83d4-3737971a075d/32c62804-7c47-494a-a431-ff50d198bbdf/thumb.jpg
+ff89a30611b88990914c4a13187d7c8801184f73860e96d7d18874fcdd292615  /data/uploads/items/2d707c82-4063-436d-83d4-3737971a075d/dfe0dc3f-099d-4dab-8cb9-e2c959e5eaf3/main.jpg
+d1772401d4d242057ae723478f52df53809ed087229956aa3b3d4cae2fceaf3b  /data/uploads/items/2d707c82-4063-436d-83d4-3737971a075d/dfe0dc3f-099d-4dab-8cb9-e2c959e5eaf3/thumb.jpg
+
+Conclusion: item, photo rows and both processed files survived the api+worker restart with identical hashes.

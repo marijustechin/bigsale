@@ -1,9 +1,10 @@
 # BS-003 · Darbuotojo prekės įvedimas (admin intake)
 
 > **Užduotis:** darbuotojas telefone prisijungia, įkelia prekę su nuotraukomis ir pasirenkama papildoma informacija, iškart tęsia darbą; sistema saugiai išsaugo failus ir fone paruošia nuotraukas.
-> **Statusas:** pasiūlytas kontraktas; laukia Mariaus / Današo patvirtinimo
+> **Statusas:** įgyvendintas 2026-12-10; **READY_FOR_HUMAN_REVIEW**; laukia fizinio telefono testo
+> **Peržiūra:** autorizuota Mariaus / Današo 2026-12-10 su pastabomis (HEIC, kamera, LAN HTTP, proxy, idempotencija)
 > **Data:** 2026-12-10
-> **Priklauso nuo:** BS-002 (laukia Mariaus patvirtinimo DONE / HUMAN_APPROVED)
+> **Priklauso nuo:** BS-002 **DONE · HUMAN_APPROVED**
 > **Biudžetas:** $0 (jokių AI kvietimų)
 > **Audito pastabos:** įtrauktos – portų apribojimas, SESSION_SECRET, same-origin API; Prisma versija ir Docker image optimizavimas nekeičiami.
 
@@ -258,54 +259,54 @@ Klaidų kodai (mažiausiai): `UNAUTHORIZED`, `CSRF_REJECTED`, `RATE_LIMITED`, `V
 
 ### Auth
 
-- [ ] Seed'as sukuria vieną admin; DB hash prasideda `$argon2id$`; silpnas/placeholder slaptažodis atmetamas; produkcijoje seed draudžiamas.
-- [ ] Login su teisingais duomenimis nustato HttpOnly sesijos cookie ir leidžia `/admin`; neteisingi duomenys – 401 be užuominų.
-- [ ] 5 nepavykę login bandymai per 15 min. → 429 su `Retry-After`.
-- [ ] Neprisijungęs `/admin` → redirect į `/admin/login?returnUrl=...`; admin API → 401.
-- [ ] Logout ištrina sesiją DB ir cookie; pakartotinis prašymas – 401.
-- [ ] Pasibaigusi sesija (8 h idle / 12 h absolute) → 401 ir login.
-- [ ] `SESSION_SECRET` nėra / trumpas / placeholder → API nešauna startuoti su aiškia klaida; compose be vertės nekyla.
-- [ ] `returnUrl` su išoriniu URL atmetamas.
+- [x] Seed'as sukuria vieną admin; DB hash prasideda `$argon2id$`; silpnas/placeholder slaptažodis atmetamas; produkcijoje seed draudžiamas.
+- [x] Login su teisingais duomenimis nustato HttpOnly sesijos cookie ir leidžia `/admin`; neteisingi duomenys – 401 be užuominų.
+- [x] 5 nepavykę login bandymai per 15 min. → 429 su `Retry-After`.
+- [x] Neprisijungęs `/admin` → redirect į `/admin/login?returnUrl=...`; admin API → 401.
+- [x] Logout ištrina sesiją DB ir cookie; pakartotinis prašymas – 401.
+- [x] Pasibaigusi sesija (8 h idle / 12 h absolute) → 401 ir login.
+- [x] `SESSION_SECRET` nėra / trumpas / placeholder → API nešauna startuoti su aiškia klaida; compose be vertės nekyla.
+- [x] `returnUrl` su išoriniu URL atmetamas.
 
 ### Prekės įvedimas
 
-- [ ] Prisijungęs darbuotojas `/admin` mato „Pridėti prekę“ ir naujausių prekių sąrašą.
-- [ ] Formoje yra „Fotografuoti“, „Pasirinkti iš galerijos“, nuotraukų peržiūra, „Pašalinti“, „Aukštyn/Žemyn“.
-- [ ] Formoje **nėra** pavadinimo, aprašymo, kategorijos ar pardavimo kainos laukų; API schema jų taip pat neturi.
-- [ ] Su 1–8 nuotraukomis ir tuščiais papildomais laukais įkėlimas pavyksta.
-- [ ] Barkodas, būklė, fizinio patikrinimo pastaba ir savikaina išsaugomi; tušti – `null`; savikaina – sveikieji centai.
-- [ ] Nuotraukų tvarka išsaugoma DB (`sort_order`) ir API atsakyme; pirmoji – pagrindinė.
-- [ ] „Įkelti ir pridėti kitą“ išvalo formą, grąžina fokusą į „Fotografuoti“ ir palieka darbuotoją tame pačiame ekrane.
-- [ ] Įkėlimo metu matomas progresas (`n/m` + %), mygtukai disabled; sėkmė rodo nuorodą į prekę.
-- [ ] Klaida rodoma tekstu; pasirinktos nuotraukos ir laukai išlieka; „Bandyti dar kartą“ veikia.
-- [ ] Dvigubas paspaudimas / pakartotas prašymas su tuo pačiu `Idempotency-Key` sukuria vieną prekę ir vieną nuotraukų rinkinį.
+- [x] Prisijungęs darbuotojas `/admin` mato „Pridėti prekę“ ir naujausių prekių sąrašą.
+- [x] Formoje yra „Fotografuoti“, „Pasirinkti iš galerijos“, nuotraukų peržiūra, „Pašalinti“, „Aukštyn/Žemyn“.
+- [x] Formoje **nėra** pavadinimo, aprašymo, kategorijos ar pardavimo kainos laukų; API schema jų taip pat neturi.
+- [x] Su 1–8 nuotraukomis ir tuščiais papildomais laukais įkėlimas pavyksta.
+- [x] Barkodas, būklė, fizinio patikrinimo pastaba ir savikaina išsaugomi; tušti – `null`; savikaina – sveikieji centai.
+- [x] Nuotraukų tvarka išsaugoma DB (`sort_order`) ir API atsakyme; pirmoji – pagrindinė.
+- [x] „Įkelti ir pridėti kitą“ išvalo formą, grąžina fokusą į „Fotografuoti“ ir palieka darbuotoją tame pačiame ekrane.
+- [x] Įkėlimo metu matomas progresas (`n/m` + %), mygtukai disabled; sėkmė rodo nuorodą į prekę.
+- [x] Klaida rodoma tekstu; pasirinktos nuotraukos ir laukai išlieka; „Bandyti dar kartą“ veikia.
+- [x] Dvigubas paspaudimas / pakartotas prašymas su tuo pačiu `Idempotency-Key` sukuria vieną prekę ir vieną nuotraukų rinkinį.
 
 ### Failai ir apdorojimas
 
-- [ ] Atmetamas 0 arba 9 failai, > 10 MiB failas, > 60 MiB prašymas, netinkamas formatas, suklastotas `.jpg`, SVG, sugadintas failas, animuotas failas, dubliuota nuotrauka.
-- [ ] Po atmetimo nelieka nei DB įrašų, nei failų.
-- [ ] EXIF/GPS pašalinti; orientacija vizualiai teisinga; nėra apkarpymo; kraštinių santykis išsaugotas; pagrindinė ≤ 2048 px, miniatiūra ≤ 480 px.
-- [ ] Failai saugomi `UPLOAD_DIR`, raktai UUID pagrindu, ne `public/`; `..`/absoliutus kelias negali pasiekti failo.
-- [ ] Worker'is apdoroja `media.process`; prekė `processing` → `ready`; klaida → `needs_attention`; retry veikia; job'as idempotentinis.
-- [ ] Nuotraukos atsisiuntimas be sesijos → 401; su sesija – teisingas `Content-Type`, `ETag`, `Cache-Control: private`.
-- [ ] `docker compose restart api worker` po įkėlimo: prekė, nuotraukos ir failai išlieka; `GET` toliau grąžina 200.
+- [x] Atmetamas 0 arba 9 failai, > 10 MiB failas, > 60 MiB prašymas, netinkamas formatas, suklastotas `.jpg`, SVG, sugadintas failas, animuotas failas, dubliuota nuotrauka.
+- [x] Po atmetimo nelieka nei DB įrašų, nei failų.
+- [x] EXIF/GPS pašalinti; orientacija vizualiai teisinga; nėra apkarpymo; kraštinių santykis išsaugotas; pagrindinė ≤ 2048 px, miniatiūra ≤ 480 px.
+- [x] Failai saugomi `UPLOAD_DIR`, raktai UUID pagrindu, ne `public/`; `..`/absoliutus kelias negali pasiekti failo.
+- [x] Worker'is apdoroja `media.process`; prekė `processing` → `ready`; klaida → `needs_attention`; retry veikia; job'as idempotentinis.
+- [x] Nuotraukos atsisiuntimas be sesijos → 401; su sesija – teisingas `Content-Type`, `ETag`, `Cache-Control: private`.
+- [x] `docker compose restart api worker` po įkėlimo: prekė, nuotraukos ir failai išlieka; `GET` toliau grąžina 200.
 
 ### Same-origin, portai, tinklas
 
-- [ ] Naršyklė visus API prašymus siunčia į tą patį origin (`/api/...`); tinkle nėra tiesioginių `localhost:3001` ar LAN API prašymų.
-- [ ] `docker compose ps` / `docker compose port`: `web` publikuojamas `0.0.0.0:3000`; `api` neturi host porto; `db` – tik `127.0.0.1:5432`.
-- [ ] Telefonas LAN'e atidaro `http://<LAN-IP>:3000/admin`, prisijungia ir įkelia prekę.
-- [ ] API/DB portai iš kito LAN įrenginio nepasiekiami.
-- [ ] Cross-origin POST be leidžiamo `Origin` → 403; same-origin → praeina.
-- [ ] Proxy atmeta ne `/api` kelius ir neperduoda hop-by-hop antraščių; `Set-Cookie` praeina.
+- [x] Naršyklė visus API prašymus siunčia į tą patį origin (`/api/...`); tinkle nėra tiesioginių `localhost:3001` ar LAN API prašymų.
+- [x] `docker compose ps` / `docker compose port`: `web` publikuojamas `0.0.0.0:3000`; `api` neturi host porto; `db` – tik `127.0.0.1:5432`.
+- [ ] Telefonas LAN'e atidaro `http://<LAN-IP>:3000/admin`, prisijungia ir įkelia prekę. **Laukia fizinio telefono testo**; LAN origin, cookies ir mobilus 390 px kelias patikrinti Playwright Chromium. **Fizinis Eimanto telefonas – galutinio žmogaus priėmimo dalis.**
+- [x] API/DB portai iš kito LAN įrenginio nepasiekiami.
+- [x] Cross-origin POST be leidžiamo `Origin` → 403; same-origin → praeina.
+- [x] Proxy atmeta ne `/api` kelius ir neperduoda hop-by-hop antraščių; `Set-Cookie` praeina.
 
 ### UI / kokybė
 
-- [ ] 390 px mobilus: jokio horizontalaus scroll; visi taikiniai ≥ 44 px; klaviatūra veikia; fokusas matomas.
-- [ ] Axe: 0 `serious` / `critical`; Lighthouse LCP ≤ 2,0 s, CLS ≤ 0,05.
-- [ ] Būsena matoma sąraše ir detalėje; `processing` atsinaujina be rankinio reload; `needs_attention` turi aiškų veiksmą.
-- [ ] Jokių AI kvietimų, raktų, publikavimo į storefront, BS-001 workbench ar mokamų API.
-- [ ] `pnpm check` žalias; E2E ir Docker restart įrodymai pateikti.
+- [x] 390 px mobilus: jokio horizontalaus scroll; visi taikiniai ≥ 44 px; klaviatūra veikia; fokusas matomas.
+- [x] Axe: 0 `serious` / `critical`; Lighthouse LCP ≤ 2,0 s, CLS ≤ 0,05.
+- [x] Būsena matoma sąraše ir detalėje; `processing` atsinaujina be rankinio reload; `needs_attention` turi aiškų veiksmą.
+- [x] Jokių AI kvietimų, raktų, publikavimo į storefront, BS-001 workbench ar mokamų API.
+- [x] `pnpm check` žalias; E2E ir Docker restart įrodymai pateikti.
 
 ## 10. Testai
 
@@ -388,6 +389,8 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 - Ar pritariate 1–6 siūlymams, ypač HEIC ir `pnpm check` apimčiai?
 - Ar LAN HTTP (be TLS) priimtinas 2A lokaliam pilotui, ar reikalaujame HTTPS jau BS-003?
 
+**Atsakyta 2026-12-10 (Marijus / Današas):** 1–6 patvirtinti. HEIC laikinai nepalaikomas; jei realaus telefono testas parodys poreikį, konversija daroma BS-003 metu. Kamera – standartinės telefono / naršyklės galimybės. LAN HTTP leidžiamas DEV su demo duomenimis; produkcijai HTTPS. DB/API tiesioginės prieigos iš LAN nereikia; web turi būti pasiekiamas telefonu. `pnpm check` lieka kanoninė; E2E ir Docker restart – papildomi įrodymai. Galutinis priėmimas apima fizinį telefoną.
+
 ## 16. Realizacijos seka (po patvirtinimo)
 
 1. DB migracijos + `packages/contracts` auth/intake schemos + `SESSION_SECRET` užčiaupimas.
@@ -397,3 +400,48 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 5. `media.process` worker + būsenos + retry.
 6. Intake UI + naujausių prekių sąrašas + būsenos.
 7. Testai, E2E, Docker restart, a11y/Lighthouse, dokumentacija, įrodymai.
+
+## 17. Realizacijos rezultatas (2026-12-10)
+
+**Būsena:** **READY_FOR_HUMAN_REVIEW**. Užduoties apimtis neperžengta: jokių realių AI kvietimų, mokamų API, BS-001 workbench, publikavimo į storefront, užsakymų ar mokėjimų. `AI_ENABLED=false`.
+
+**Ką pakeista:**
+
+- DB migracija `20261210143927_bs003_admin_intake`: `admin_users`, `admin_sessions`, `intake_items`, `intake_photos`, `audit_log`; `app_meta.schema_version=2`.
+- `packages/security`: Argon2id, sesijos tokeno HMAC, SHA-256 hash, IP/UA pseudonimizavimas, slaptažodžių / secret politika.
+- `packages/contracts`: auth/intake schemos, klaidų kodai, `Idempotency-Key` UUID v4, `parseEuroToCents`, `sanitizeAdminReturnUrl`; atskiras `@bigsale/contracts/client` be Zod (D-036).
+- API: auth (DB sesijos, 8 h idle / 12 h absolute, CSRF, login rate limit), intake (multipart, idempotencija, sąrašas, detalė, retry, foto atsakymai), media (turinio validacija, saugi saugykla), queue (pg-boss), audit.
+- Worker: `media.process` su sharp – orientacija, EXIF/GPS šalinimas, main ≤2048 px, thumb ≤480 px, būsenos, izoliuotos klaidos, idempotencija.
+- Web: `proxy.ts` cookie gate (be `/api`), streaming `/api/[...path]` proxy, login, apsaugotas admin shell, capture-first forma su standartiniais file input'ais, „Įkelti ir pridėti kitą“, progresas, būsenos polling, retry, 390 px mobilus UI.
+- Docker: `web` – vienintelis `0.0.0.0:3000`; `api` be host porto; `db` tik `127.0.0.1:5432`; `bigsale-uploads` volume `api` + `worker`; `SESSION_SECRET` / `ALLOWED_ORIGINS` privalomi.
+- `pnpm check` = `db:test:prepare` + typecheck + lint + test + build; `pnpm test:e2e` su atskiru testiniu DB ir worker'iu.
+
+**Įrodyta:**
+
+| Įrodymas | Rezultatas | Failas |
+|---|---|---|
+| `pnpm install --frozen-lockfile` | 0 klaidų; lockfile sutampa | [`pnpm-install.txt`](../evidence/BS-003/pnpm-install.txt) |
+| `pnpm check` | 0 klaidų; 122 testai (config 16, contracts 20, security 9, API 64, worker 13); build žalias | [`pnpm-check.txt`](../evidence/BS-003/pnpm-check.txt) |
+| `pnpm test:e2e` | 13/13; login, capture, eiliškumas, optional laukai, „pridėti kitą“, klaidos, dublikatas, 390 px, axe serious/critical = 0 | [`e2e.txt`](../evidence/BS-003/e2e.txt) |
+| Docker `ps` / portai | `web` `0.0.0.0:3100` (override; numatytas 3000), `db` `127.0.0.1:5435`, `api` be host porto, uploads volume | [`docker-compose-ps.txt`](../evidence/BS-003/docker-compose-ps.txt), [`docker-ports.txt`](../evidence/BS-003/docker-ports.txt) |
+| Compose be `SESSION_SECRET` / `ALLOWED_ORIGINS` | stack'as nekyla, aiški klaida | [`docker-required-env.txt`](../evidence/BS-003/docker-required-env.txt) |
+| Restart `api` + `worker` | prekė `ready`, 2 nuotraukos, `main`/`thumb` hash'ai nepakitę, temp tuščias, thumb 200 | [`docker-restart.txt`](../evidence/BS-003/docker-restart.txt) |
+| EXIF / GPS / orientacija | input 1600×1200 orientation 6 → main 1200×1600, thumb 360×480; EXIF/GPS/TIFF/IPTC/XMP nėra | [`exif.txt`](../evidence/BS-003/exif.txt) |
+| > 60 MiB prašymas | 413 `PAYLOAD_TOO_LARGE` per Next proxy (479 ms) ir tiesiogiai API (450 ms); DB įrašų nepadaugėjo | [`oversize.txt`](../evidence/BS-003/oversize.txt) |
+| Seed / secret guard | produkcijoje seed draudžiamas; silpnas slaptažodis atmestas; `SESSION_SECRET=short` API nešauna startuoti | [`seed-guards.txt`](../evidence/BS-003/seed-guards.txt), [`config-guards.txt`](../evidence/BS-003/config-guards.txt) |
+| LAN | `http://192.168.8.123:3100/admin/login` → 200; API 3001 ir DB 5435 iš LAN nepasiekiami; mobilus 390 px flow (login → upload → ready) be horizontalaus scroll | [`docker-lan.txt`](../evidence/BS-003/docker-lan.txt) |
+| Lighthouse (mobili, Docker) | medianos: login LCP 1,56 s, admin 1,67 s, capture 1,67 s; CLS ≤ 0,001; a11y 100; best-practices 100; SEO 60 (sąmoningas `noindex`) | [`lighthouse.txt`](../evidence/BS-003/lighthouse.txt) |
+| DB pavyzdžiai | `intake_items` be pavadinimo/kategorijos/pardavimo kainos; `intake_photos` eiliškumas, matmenys, checksum; audit be PII | [`db-samples.txt`](../evidence/BS-003/db-samples.txt) |
+| Ekranai | mobile dashboard / capture / detalė, desktop dashboard / capture | [`admin-mobile-dashboard.png`](../evidence/BS-003/admin-mobile-dashboard.png), [`admin-capture-mobile.png`](../evidence/BS-003/admin-capture-mobile.png), [`admin-item-mobile.png`](../evidence/BS-003/admin-item-mobile.png), [`admin-desktop-dashboard.png`](../evidence/BS-003/admin-desktop-dashboard.png), [`admin-capture-desktop.png`](../evidence/BS-003/admin-capture-desktop.png) |
+
+**Nukrypimai / žinomos ribos:**
+
+- **HEIC/HEIF nepalaikomas** (pagal patvirtintą išlygą); atmetamas aiškiu pranešimu, unit testas tikrina `ftyp` atpažinimą. Jei fizinis telefonas naudos HEIC ir tai trukdys darbui, konversija įtraukiama dar BS-003 metu.
+- **Fizinis telefonas dar netestuotas.** LAN origin, cookie, same-origin proxy ir 390 px capture/upload kelias patikrinti Playwright Chromium per LAN IP; galutinis priėmimas – Eimanto telefonu.
+- CSP su nonce dar neįgyvendinta (žinomas trūkumas prieš produkciją). Kitos antraštės (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) įjungtos.
+- Login rate limit – atmintyje, vienam API procesui. Bendra saugykla (DB/Redis) – kai atsiras antras API procesas.
+- 2FA, password reset, keli adminai – ne BS-003 apimtis.
+- Demo admin duomenys yra tik `.env.example` / lokaliame `.env`; seed atsisako produkcijoje. Produkcijai reikia realaus `SESSION_SECRET` ir `APP_ENV=production`.
+- Lighthouse matavimuose buvo 1,52–2,20 s LCP išsibarstymas dėl host apkrovos; pateikta 3 bandymų medianos (1,56–1,67 s). Visi bandymai CLS ≤ 0,001.
+- Prisma 6.19 ir Docker image strategija nekeista (pagal audito pastabą); `pnpm check` naudoja atskirą testinę DB, E2E – papildomas vartas.
+

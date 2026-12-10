@@ -1,0 +1,13 @@
+EXIF / GPS / orientation evidence (BS-003)
+==========================================
+
+Input fixture (sharp .withMetadata({ orientation: 6 })):
+{"format":"jpeg","width":1600,"height":1200,"orientation":6,"exif":true,"gps":false}
+
+Processed main image (/data/uploads/items/2d707c82-4063-436d-83d4-3737971a075d/32c62804-7c47-494a-a431-ff50d198bbdf/main.jpg):
+{"format":"jpeg","width":1200,"height":1600,"exif":false,"gps":false,"tiff":false,"iptc":false,"xmp":false}
+
+Processed thumbnail (/data/uploads/items/2d707c82-4063-436d-83d4-3737971a075d/32c62804-7c47-494a-a431-ff50d198bbdf/thumb.jpg):
+{"format":"jpeg","width":360,"height":480,"exif":false,"gps":false}
+
+Conclusion: input 1600x1200 with EXIF orientation 6 -> main 1200x1600 (orientation normalized), thumbnail 360x480; EXIF/GPS/TIFF/IPTC/XMP metadata is absent in both outputs.

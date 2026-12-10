@@ -1,0 +1,12 @@
+$ docker compose --env-file .tmp/empty.env config
+error while interpolating services.api.environment.ALLOWED_ORIGINS: required variable ALLOWED_ORIGINS is missing a value: ALLOWED_ORIGINS yra privalomas - nustatykite .env
+error while interpolating services.api.environment.SESSION_SECRET: required variable SESSION_SECRET is missing a value: SESSION_SECRET yra privalomas - nustatykite .env
+error while interpolating services.migrate.environment.ALLOWED_ORIGINS: required variable ALLOWED_ORIGINS is missing a value: ALLOWED_ORIGINS yra privalomas - nustatykite .env
+error while interpolating services.migrate.environment.SESSION_SECRET: required variable SESSION_SECRET is missing a value: SESSION_SECRET yra privalomas - nustatykite .env
+error while interpolating services.web.environment.ALLOWED_ORIGINS: required variable ALLOWED_ORIGINS is missing a value: ALLOWED_ORIGINS yra privalomas - nustatykite .env
+error while interpolating services.web.environment.SESSION_SECRET: required variable SESSION_SECRET is missing a value: SESSION_SECRET yra privalomas - nustatykite .env
+error while interpolating services.worker.environment.ALLOWED_ORIGINS: required variable ALLOWED_ORIGINS is missing a value: ALLOWED_ORIGINS yra privalomas - nustatykite .env
+error while interpolating services.worker.environment.SESSION_SECRET: required variable SESSION_SECRET is missing a value: SESSION_SECRET yra privalomas - nustatykite .env
+error while interpolating x-common-env.ALLOWED_ORIGINS: required variable ALLOWED_ORIGINS is missing a value: ALLOWED_ORIGINS yra privalomas - nustatykite .env
+error while interpolating x-common-env.SESSION_SECRET: required variable SESSION_SECRET is missing a value: SESSION_SECRET yra privalomas - nustatykite .env
+

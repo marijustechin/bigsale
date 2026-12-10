@@ -1,0 +1,28 @@
+Database samples (test data, no PII)
+====================================
+
+                  id                  | status |    barcode     | condition | cost_cents 
+--------------------------------------+--------+----------------+-----------+------------
+ 2d707c82-4063-436d-83d4-3737971a075d | ready  | FINAL-ACCEPT-1 | good      |       1999
+(1 row)
+
+
+ sort_order | status | width | height | mime_type  | checksum_prefix  
+------------+--------+-------+--------+------------+------------------
+          0 | ready  |  1200 |   1600 | image/jpeg | 44962061e8d12095
+          1 | ready  |  1000 |   1400 | image/jpeg | 9813b0732ca4d49a
+(2 rows)
+
+
+$ select action, entity_type, entity_id, metadata from audit_log ...
+           action            | entity_type | entity_prefix |                                          metadata                                          
+-----------------------------+-------------+---------------+--------------------------------------------------------------------------------------------
+ auth.login_success          | admin_user  | 82d7c560      | {}
+ intake.processing_completed | intake_item | d88ef194      | {"status": "ready", "maxSide": 2048, "thumbSide": 480, "photoCount": 2, "failedPhotos": 0}
+ intake.item_created         | intake_item | d88ef194      | {"enqueued": true, "photoCount": 2}
+ auth.login_success          | admin_user  | 82d7c560      | {}
+ intake.processing_completed | intake_item | 2d707c82      | {"status": "ready", "maxSide": 2048, "thumbSide": 480, "photoCount": 2, "failedPhotos": 0}
+ intake.item_created         | intake_item | 2d707c82      | {"enqueued": true, "photoCount": 2}
+(6 rows)
+
+

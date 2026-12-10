@@ -1,0 +1,16 @@
+Lighthouse mobile (BS-003)
+=========================
+
+Environment: Docker Compose production build (next start), Chrome headless, Lighthouse 12 default mobile throttling.
+Each target measured 3 times; the table shows the median-LCP run, the LCP range and the TBT range.
+SEO 60 is intentional: /admin and /admin/login are noindex.
+
+Target | perf | a11y | best-practices | SEO | LCP median | LCP range | CLS | TBT range
+-------|------|------|----------------|-----|------------|-----------|-----|----------
+login | 99 | 100 | 100 | 60 | 1,56 s | 1,52-2,08 s | 0,000 | 31-91 ms
+admin | 96 | 100 | 100 | 60 | 1,67 s | 1,67-2,08 s | 0,001 | 62-237 ms
+new | 99 | 100 | 100 | 60 | 1,67 s | 1,56-1,67 s | 0,000 | 44-99 ms
+
+Budget (docs/QUALITY.md): LCP <= 2.0 s p75 mobile, CLS <= 0.05, axe serious/critical = 0.
+Result: LCP medians 1.56-1.67 s (<= 2.0 s), CLS <= 0.001, accessibility 100, best-practices 100.
+Raw JSON: docs/evidence/BS-003/lighthouse-login.json, lighthouse-admin.json, lighthouse-new.json.

@@ -1,0 +1,6 @@
+docker compose ps
+NAME               IMAGE                COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+bigsale-api-1      bigsale-app:local    "docker-entrypoint.s…"   api       16 minutes ago   Up 16 minutes (healthy)   3000-3001/tcp
+bigsale-db-1       postgres:18-alpine   "docker-entrypoint.s…"   db        39 minutes ago   Up 39 minutes (healthy)   127.0.0.1:5435->5432/tcp
+bigsale-web-1      bigsale-app:local    "docker-entrypoint.s…"   web       16 minutes ago   Up 16 minutes (healthy)   0.0.0.0:3100->3000/tcp
+bigsale-worker-1   bigsale-app:local    "docker-entrypoint.s…"   worker    16 minutes ago   Up 16 minutes             3000-3001/tcp

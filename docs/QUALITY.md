@@ -1,7 +1,7 @@
 # QUALITY.md
 
 > **Kokybės vartai.** Biudžetai ir testai, kurių negalima apeiti.
-> **Versija:** 3.0 · **Data:** 2026-12-10
+> **Versija:** 3.1 · **Data:** 2026-12-10
 
 ---
 
@@ -9,7 +9,7 @@
 
 Kiekvienas pakeitimas turi praeiti:
 
-1. `pnpm check` – typecheck + lint + test + build, 0 klaidų.
+1. `pnpm check` – `db:test:prepare` + typecheck + lint + test + build, 0 klaidų. Naudoja atskirą `TEST_DATABASE_URL` (`*_test`) bazę.
 2. `pnpm test:e2e` – Playwright kritiniai srautai (kai yra UI).
 3. UI atveju – Lighthouse ir axe biudžetuose.
 4. Užduoties priėmimo kriterijai – įvykdyti.
@@ -91,6 +91,7 @@ Vieno bendro „2 % klaidų“ nepakanka. Skiriame:
 - LCP vaizdas – `priority`, ne `lazy`.
 - AVIF/WebP, `sizes`, blurhash.
 - Šriftai – savo hostinami, `latin-ext`.
+- Admin UI kliento bundle’e nėra Zod (D-036); pirmo įkėlimo JS – QUALITY biudžete.
 - Lighthouse CI kiekviename UI PR.
 
 ## 4. Prieinamumas
@@ -122,8 +123,9 @@ Vieno bendro „2 % klaidų“ nepakanka. Skiriame:
 | Lygis | Įrankis | Apimtis |
 |---|---|---|
 | Unit | Vitest | Pinigai, PVM, nuolaidos, likučiai, validacija |
-| Integracija | Vitest + Postgres | Užklausos, transakcijos, rezervacijos, idempotencija |
-| E2E | Playwright | Katalogas → PDP → krepšelis → checkout; admin; grąžinimas |
+| Integracija | Vitest + Postgres | Užklausos, transakcijos, rezervacijos, idempotencija; auth/sesijos/CSRF, multipart validacija, media būsenos |
+| E2E | Playwright | Katalogas → PDP → krepšelis → checkout; admin; grąžinimas; login → capture → įkėlimas → „pridėti kitą“ |
+| Worker | Vitest + sharp | EXIF/GPS šalinimas, orientacija, proporcijos, idempotentinis `media.process` |
 | A11y | axe | Visi E2E puslapiai |
 | AI | BS-001 protokolas | Tikslumas, klaidos, kaštai, trukmė |
 
@@ -140,7 +142,7 @@ Kritiniai E2E:
 
 ## 7. Saugumas
 
-- Argon2id, sesijos DB, `__Host-session`.
+- Argon2id, sesijos DB, `__Host-bigsale_session` produkcijoje, CSRF `Origin` allowlist.
 - 2FA admin, audit log.
 - CSP nonce, HSTS, `Referrer-Policy`, `Permissions-Policy`.
 - Webhook parašai, idempotencija.
