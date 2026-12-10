@@ -23,7 +23,7 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 
 **BigSale** – vieno pardavėjo nebrangių prekių išparduotuvė su AI administravimu. Savas commerce branduolys (Next.js + PostgreSQL), self-hosted. Išorinės LLM API leidžiamos; mokėjimai ir siuntos – per adapterius.
 
-**Dabartinė būsena:** harness v2; BS-001 paruoštas; Modern Pop prototipas užbaigtas pagal 2026-12-10 verslo patikslinimus (`prototype/`); pirmasis prototipas lieka tik Git istorijoje.
+**Dabartinė būsena:** demo prototipas priimtas 2026-12-10; Modern Pop – tolesnio dizaino pagrindas. Kitas etapas – BS-001 2A. Laukiama 3–5 realių prekių ir LLM tiekėjo, modelio bei biudžeto patvirtinimo.
 
 ## 2. Vaidmenys
 

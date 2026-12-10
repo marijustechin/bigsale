@@ -46,6 +46,7 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | D-023 | „Mėgstamos“ vietoje „Norų“; komercinės kolekcijos vietoje kainų kritimų | Priimta | Savaitės akcijos, biudžetas, prekės ženklai, naujausios |
 | D-024 | PDP: kelių nuotraukų galerija; svarbūs defektai virš pirkimo; testai – tik faktiniai | Priimta | Komplektacija rodoma vieną kartą; vizuali apžiūra atskirai |
 | D-025 | Mobilus home: kompakčios kolekcijos prieš katalogą, dideli promo blokai prekių sraute | Priimta | Prekės pasirodo anksčiau; pirmoji versija pašalinta, lieka Git istorijoje |
+| D-026 | Demonstracinio prototipo etapas priimtas; Modern Pop – tolesnio dizaino pagrindas | Priimta | Prototipas nebeplėtojamas be atskiro sprendimo; kitas etapas – BS-001 2A |
 
 ## 3. Pakeisti / atšaukti sprendimai
 

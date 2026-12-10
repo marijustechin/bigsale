@@ -42,7 +42,7 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 - Vertiname pagal keturis scenarijus (DESIGN.md).
 - Modern Pop kryptis patvirtinta po 0B peržiūros (D-020).
 
-**Rezultatas:** `prototype/` – Modern Pop interpretacija, atnaujinta pagal 2026-12-10 verslo patikslinimus, su 36 demo prekėmis ir realistiškomis nuotraukomis. Po BS-001 atnaujinama realiomis prekėmis.
+**Rezultatas:** `prototype/` – Modern Pop interpretacija, atnaujinta pagal 2026-12-10 verslo patikslinimus, su 36 demo prekėmis ir realistiškomis nuotraukomis. **Etapas priimtas 2026-12-10.** Prototipas nebeplėtojamas be atskiro sprendimo; kitas etapas – BS-001 2A. Admin capture ekranas dar neprototipuotas – jis lieka BS-001 / M0 dalimi.
 
 **Išėjimo kriterijai:**
 - Prototipas atrodo kaip parduotuvė, ne kaip demo.

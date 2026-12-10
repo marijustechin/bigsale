@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena:** harness v2 sutvarkytas; paruoštas BS-001 eksperimentas; Modern Pop prototipas užbaigtas pagal 2026-12-10 verslo patikslinimus. Pirmasis prototipas lieka tik Git istorijoje.
+**Būsena:** demo prototipas priimtas 2026-12-10. Modern Pop – patvirtintas tolesnio dizaino pagrindas. Kitas etapas – BS-001 2A; laukiama 3–5 realių prekių ir LLM tiekėjo, modelio bei biudžeto patvirtinimo. Pirmasis prototipas lieka tik Git istorijoje.
 
 ## Dokumentai
 
@@ -25,6 +25,8 @@ Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotoja
 **Modern Pop (dabartinis, po 2026-12-10 patikslinimų):** [`prototype/`](prototype/) – 36 demo prekės su realistiškomis nuotraukomis, oficialus logotipas, paletė #FAF9F6 / #171717 / #F5D840 / #CE2857 / #1599DC, kompaktiškas hero, matomas paieškos laukas, 5 prekių kolonos desktop, 2 – telefone. Prekė pirmiausia; būklė – suskleista; kelių nuotraukų galerija ir svarbūs defektai virš pirkimo veiksmo. Komercinės kolekcijos vietoje kainų kritimų, dideli promo blokai – prekių sraute.
 
 Pirmasis prototipas išlieka Git istorijoje, bet aktyviai nebeplėtojamas.
+
+**Etapas:** priimtas 2026-12-10. Prototipas nebeplėtojamas be atskiro sprendimo; tolesnis darbas – BS-001 2A.
 
 Paleiskite iš repo šaknies:
 

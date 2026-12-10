@@ -4,6 +4,8 @@ Modern Pop BigSale interpretacija, paremta fizinės parduotuvės Pop Art / Comic
 
 Pirmasis prototipas pašalintas iš aktyvaus repo; jis lieka Git istorijoje.
 
+**Etapas:** priimtas 2026-12-10. Prototipas nebeplėtojamas be atskiro sprendimo; kitas etapas – BS-001 2A.
+
 ## Kaip atidaryti
 
 Atidarykite `index.html` naršyklėje. Visi failai lokalūs.
