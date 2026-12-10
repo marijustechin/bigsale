@@ -48,3 +48,6 @@ Thumbs.db
 
 # realūs BS-001 eksperimento duomenys
 docs/tasks/BS-001-data/
+
+# lokalūs testų / smoke failai
+.tmp/

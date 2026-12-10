@@ -12,16 +12,20 @@
     "build:packages": "pnpm --filter \"./packages/*\" build",
     "typecheck": "pnpm db:generate && tsc --noEmit && pnpm -r --if-present typecheck",
     "lint": "eslint .",
-    "test": "pnpm db:generate && pnpm build:packages && pnpm -r --if-present test",
+    "test": "pnpm db:generate && pnpm build:packages && pnpm -r --workspace-concurrency=1 --if-present test",
     "test:e2e": "pnpm db:generate && pnpm build:packages && playwright test",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "check": "pnpm db:test:prepare && pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "db:generate": "pnpm --filter @bigsale/db generate",
     "db:migrate": "pnpm --filter @bigsale/db migrate",
     "db:migrate:dev": "pnpm --filter @bigsale/db migrate:dev",
-    "db:seed": "pnpm --filter @bigsale/db seed"
+    "db:seed": "pnpm --filter @bigsale/db seed",
+    "db:seed:admin": "pnpm build:packages && pnpm --filter @bigsale/db seed:admin",
+    "db:test:prepare": "pnpm --filter @bigsale/db test:prepare",
+    "db:test:reset": "pnpm --filter @bigsale/db test:reset"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@bigsale/db": "workspace:*",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.2",
     "@types/node": "24.19.4",

@@ -17,9 +17,13 @@
     "generate": "node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js generate",
     "migrate": "node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js migrate deploy",
     "migrate:dev": "node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js migrate dev",
-    "seed": "node --env-file-if-exists=../../.env --import tsx src/seed.ts"
+    "seed": "node --env-file-if-exists=../../.env --import tsx src/seed.ts",
+    "seed:admin": "node --env-file-if-exists=../../.env --import tsx src/seed-admin.ts",
+    "test:prepare": "node --env-file-if-exists=../../.env --import tsx src/test-prepare.ts",
+    "test:reset": "node --env-file-if-exists=../../.env --import tsx src/test-reset.ts"
   },
   "dependencies": {
+    "@bigsale/security": "workspace:*",
     "@prisma/client": "6.19.3"
   },
   "devDependencies": {

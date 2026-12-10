@@ -2,9 +2,11 @@ name: bigsale
 
 x-common-env: &common-env
   NODE_ENV: production
+  APP_ENV: ${APP_ENV:-development}
   APP_VERSION: ${APP_VERSION:-0.1.0}
   LOG_LEVEL: ${LOG_LEVEL:-info}
-  SESSION_SECRET: ${SESSION_SECRET:-dev-placeholder-not-a-secret-change-before-bs-003-auth}
+  SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET yra privalomas - nustatykite .env}
+  ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?ALLOWED_ORIGINS yra privalomas - nustatykite .env}
   AI_ENABLED: ${AI_ENABLED:-false}
   LLM_MODEL: ${LLM_MODEL:-gpt-6.2-sol}
 
@@ -23,7 +25,7 @@ services:
       POSTGRES_PASSWORD: bigsale
       POSTGRES_DB: bigsale
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5432:5432'
     volumes:
       - bigsale-pgdata:/var/lib/postgresql
     healthcheck:
@@ -51,8 +53,10 @@ services:
       <<: *common-env
       DATABASE_URL: postgresql://bigsale:bigsale@db:5432/bigsale
       PORT: '3001'
-    ports:
-      - '3001:3001'
+      API_HOST: 0.0.0.0
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - bigsale-uploads:/data/uploads
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -71,7 +75,7 @@ services:
       API_URL: http://api:3001
       PORT: '3000'
     ports:
-      - '3000:3000'
+      - '0.0.0.0:3000:3000'
     depends_on:
       api:
         condition: service_healthy
@@ -88,9 +92,13 @@ services:
     environment:
       <<: *common-env
       DATABASE_URL: postgresql://bigsale:bigsale@db:5432/bigsale
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - bigsale-uploads:/data/uploads
     depends_on:
       migrate:
         condition: service_completed_successfully
 
 volumes:
   bigsale-pgdata:
+  bigsale-uploads:

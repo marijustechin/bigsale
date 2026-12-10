@@ -5,10 +5,10 @@ const prisma = new PrismaClient();
 async function main(): Promise<void> {
   await prisma.appMeta.upsert({
     where: { key: 'schema_version' },
-    create: { key: 'schema_version', value: '1' },
-    update: { value: '1' },
+    create: { key: 'schema_version', value: '2' },
+    update: { value: '2' },
   });
-  console.log('Seed baigtas: app_meta.schema_version=1');
+  console.log('Seed baigtas: app_meta.schema_version=2');
 }
 
 main()

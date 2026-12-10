@@ -1,49 +1,85 @@
-import { loadWebEnv } from '@bigsale/config';
-import { HealthResponseSchema, type HealthResponse } from '@bigsale/contracts';
+'use client';
+
+import { useEffect, useState } from 'react';
+
+interface HealthPayload {
+  status: 'ok';
+  db: 'ok' | 'fail';
+  version: string;
+  timestamp: string;
+}
 
 type HealthState =
-  | { kind: 'ok'; health: HealthResponse }
+  | { kind: 'loading' }
+  | { kind: 'ok'; health: HealthPayload }
   | { kind: 'error'; message: string };
 
-const DB_LABEL: Record<HealthResponse['db'], string> = {
+const DB_LABEL: Record<HealthPayload['db'], string> = {
   ok: 'Veikia',
   fail: 'Nepasiekiama',
 };
 
-async function readHealth(): Promise<HealthState> {
-  const { API_URL } = loadWebEnv();
-
-  try {
-    const response = await fetch(`${API_URL}/api/health`, {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(3000),
-    });
-
-    if (!response.ok) {
-      return { kind: 'error', message: `API atsakė ${response.status}` };
-    }
-
-    const parsed = HealthResponseSchema.safeParse(await response.json());
-    if (!parsed.success) {
-      return { kind: 'error', message: 'Netinkamas API atsakymo formatas' };
-    }
-
-    return { kind: 'ok', health: parsed.data };
-  } catch {
-    return { kind: 'error', message: 'API nepasiekiamas' };
+function isHealthPayload(value: unknown): value is HealthPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
   }
+  const candidate = value as Record<string, unknown>;
+  return (
+    candidate.status === 'ok' &&
+    (candidate.db === 'ok' || candidate.db === 'fail') &&
+    typeof candidate.version === 'string' &&
+    typeof candidate.timestamp === 'string'
+  );
 }
 
 function formatTimestamp(timestamp: string): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) {
+    return 'Nežinoma';
+  }
   return new Intl.DateTimeFormat('lt-LT', {
     dateStyle: 'short',
     timeStyle: 'medium',
     timeZone: 'Europe/Vilnius',
-  }).format(new Date(timestamp));
+  }).format(date);
 }
 
-export async function HealthStatus() {
-  const state = await readHealth();
+/**
+ * Health is fetched in the browser so the admin shell is not blocked by an
+ * extra server-side API call (LCP budget).
+ */
+export function HealthStatus() {
+  const [state, setState] = useState<HealthState>({ kind: 'loading' });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load(): Promise<void> {
+      try {
+        const response = await fetch('/api/health', { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`API atsakė ${response.status}`);
+        }
+        const body: unknown = await response.json();
+        if (!isHealthPayload(body)) {
+          throw new Error('Netinkamas API atsakymo formatas');
+        }
+        if (!cancelled) {
+          setState({ kind: 'ok', health: body });
+        }
+      } catch {
+        if (!cancelled) {
+          setState({ kind: 'error', message: 'API nepasiekiamas' });
+        }
+      }
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const apiOk = state.kind === 'ok';
   const dbOk = state.kind === 'ok' && state.health.db === 'ok';
 
@@ -68,7 +104,7 @@ export async function HealthStatus() {
                 aria-hidden
                 className={`size-2 rounded-full ${apiOk ? 'bg-pop-blue' : 'bg-pop-magenta'}`}
               />
-              {apiOk ? 'Veikia' : 'Nepasiekiama'}
+              {state.kind === 'loading' ? 'Tikrinama…' : apiOk ? 'Veikia' : 'Nepasiekiama'}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-3">
@@ -78,7 +114,11 @@ export async function HealthStatus() {
                 aria-hidden
                 className={`size-2 rounded-full ${dbOk ? 'bg-pop-blue' : 'bg-pop-magenta'}`}
               />
-              {state.kind === 'ok' ? DB_LABEL[state.health.db] : 'Nežinoma'}
+              {state.kind === 'ok'
+                ? DB_LABEL[state.health.db]
+                : state.kind === 'loading'
+                  ? 'Tikrinama…'
+                  : 'Nežinoma'}
             </dd>
           </div>
         </dl>
@@ -87,7 +127,9 @@ export async function HealthStatus() {
       <p className="mt-3 text-xs text-ink/60">
         {state.kind === 'ok'
           ? `Versija ${state.health.version} · ${formatTimestamp(state.health.timestamp)}`
-          : state.message}
+          : state.kind === 'error'
+            ? state.message
+            : 'Tikrinama…'}
       </p>
 
       <a

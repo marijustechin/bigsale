@@ -5,10 +5,15 @@
   "type": "commonjs",
   "main": "./dist/index.js",
   "types": "./src/index.ts",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./src/client.ts",
+      "default": "./dist/client.js"
     }
   },
   "scripts": {

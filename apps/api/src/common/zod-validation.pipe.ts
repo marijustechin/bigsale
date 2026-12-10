@@ -11,18 +11,22 @@ interface ZodSchemaHost {
 }
 
 /**
- * Validates arguments whose DTO class exposes a static Zod schema:
+ * Validates a parameter against a Zod schema and converts it to typed output.
  *
- *   class CreateItemDto {
- *     static readonly schema = z.object({ ... });
- *   }
+ * Prefer the explicit form because esbuild-based runners (tsx/vitest) do not
+ * emit decorator metadata, so `metadata.metatype` is not reliable there:
  *
- * The pipe is registered globally; handlers without a schema are untouched.
+ *   @Body(new ZodValidationPipe(LoginRequestSchema)) body: LoginRequest
+ *
+ * The class-based `static schema` fallback is kept for tsc-built decorators.
  */
 @Injectable()
 export class ZodValidationPipe implements PipeTransform {
+  constructor(private readonly explicitSchema?: z.ZodType) {}
+
   transform(value: unknown, metadata: ArgumentMetadata): unknown {
-    const schema = (metadata.metatype as ZodSchemaHost | undefined)?.schema;
+    const schema =
+      this.explicitSchema ?? (metadata.metatype as ZodSchemaHost | undefined)?.schema;
     if (!schema) {
       return value;
     }

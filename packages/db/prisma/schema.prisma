@@ -15,3 +15,113 @@ model AppMeta {
 
   @@map("app_meta")
 }
+
+enum IntakeItemStatus {
+  processing
+  ready
+  needs_attention
+}
+
+enum PhotoStatus {
+  pending
+  ready
+  failed
+}
+
+enum ItemCondition {
+  new
+  like_new
+  very_good
+  good
+  acceptable
+  with_defects
+  for_parts
+}
+
+model AdminUser {
+  id           String         @id @default(uuid()) @db.Uuid
+  email        String         @unique
+  passwordHash String         @map("password_hash")
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sessions     AdminSession[]
+  items        IntakeItem[]
+  auditEntries AuditLog[]     @relation("AuditActor")
+
+  @@map("admin_users")
+}
+
+model AdminSession {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  user          AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash     String    @unique @map("token_hash")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt    DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(6)
+  ipHash        String?   @map("ip_hash")
+  userAgentHash String?   @map("user_agent_hash")
+
+  @@index([userId])
+  @@map("admin_sessions")
+}
+
+/// Prekės juodraštis iš darbuotojo įvedimo. Sąmoningai neturi pavadinimo,
+/// aprašymo, kategorijos ar pardavimo kainos – juos kurs AI vėlesnėse užduotyse.
+model IntakeItem {
+  id              String           @id @default(uuid()) @db.Uuid
+  createdBy       String           @map("created_by") @db.Uuid
+  creator         AdminUser        @relation(fields: [createdBy], references: [id], onDelete: Restrict)
+  clientRequestId String           @map("client_request_id") @db.Uuid
+  status          IntakeItemStatus @default(processing)
+  barcode         String?
+  condition       ItemCondition?
+  physicalCheck   String?          @map("physical_check")
+  costCents       Int?             @map("cost_cents")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  photos          IntakePhoto[]
+
+  @@unique([createdBy, clientRequestId])
+  @@index([createdBy, createdAt(sort: Desc)])
+  @@map("intake_items")
+}
+
+model IntakePhoto {
+  id             String     @id @default(uuid()) @db.Uuid
+  itemId         String     @map("item_id") @db.Uuid
+  item           IntakeItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  storageKey     String     @map("storage_key")
+  thumbnailKey   String?    @map("thumbnail_key")
+  mimeType       String     @map("mime_type")
+  bytes          Int
+  width          Int?
+  height         Int?
+  checksumSha256 String     @map("checksum_sha256")
+  sortOrder      Int        @map("sort_order")
+  status         PhotoStatus @default(pending)
+  errorCode      String?    @map("error_code")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([itemId, checksumSha256])
+  @@unique([itemId, sortOrder])
+  @@index([itemId])
+  @@map("intake_photos")
+}
+
+model AuditLog {
+  id         String     @id @default(uuid()) @db.Uuid
+  actorId    String?    @map("actor_id") @db.Uuid
+  actor      AdminUser? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String     @map("entity_type")
+  entityId   String?    @map("entity_id")
+  requestId  String     @map("request_id")
+  metadata   Json       @default("{}")
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@map("audit_log")
+}

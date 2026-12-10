@@ -9,6 +9,8 @@ import {
 import { PgBoss, type Job } from 'pg-boss';
 import type { WorkerEnv } from '@bigsale/config';
 import { WORKER_CONFIG } from './config';
+import { MediaProcessorService } from './media/media-processor.service';
+import { MEDIA_QUEUE, type MediaJobData } from './media/media.constants';
 
 const SMOKE_JOB = 'system.noop';
 
@@ -21,7 +23,10 @@ export class QueueService implements OnApplicationBootstrap, OnApplicationShutdo
   private readonly logger = new Logger(QueueService.name);
   private readonly boss: PgBoss;
 
-  constructor(@Inject(WORKER_CONFIG) env: WorkerEnv) {
+  constructor(
+    @Inject(WORKER_CONFIG) env: WorkerEnv,
+    @Inject(MediaProcessorService) private readonly media: MediaProcessorService,
+  ) {
     this.boss = new PgBoss({
       connectionString: env.DATABASE_URL,
       schema: 'pgboss',
@@ -41,6 +46,20 @@ export class QueueService implements OnApplicationBootstrap, OnApplicationShutdo
     await this.boss.work<NoopJobData>(SMOKE_JOB, async (jobs: Job<NoopJobData>[]) => {
       for (const job of jobs) {
         this.logger.log(`system.noop processed requestId=${job.data.requestId}`);
+      }
+    });
+
+    await this.boss.createQueue(MEDIA_QUEUE, {
+      retryLimit: 2,
+      retryDelay: 30,
+      retryBackoff: true,
+    });
+    await this.boss.work<MediaJobData>(MEDIA_QUEUE, async (jobs: Job<MediaJobData>[]) => {
+      for (const job of jobs) {
+        this.logger.log(
+          `media.process start itemId=${job.data.itemId} requestId=${job.data.requestId}`,
+        );
+        await this.media.processItem(job.data.itemId, job.data.requestId);
       }
     });
 

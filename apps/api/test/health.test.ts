@@ -1,4 +1,6 @@
 import 'reflect-metadata';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Test } from '@nestjs/testing';
 import {
   FastifyAdapter,
@@ -13,6 +15,7 @@ import { PrismaService } from '../src/database/prisma.service';
 
 const TEST_ENV: ApiEnv = {
   NODE_ENV: 'test',
+  APP_ENV: 'development',
   LOG_LEVEL: 'silent',
   APP_VERSION: '0.1.0-test',
   DATABASE_URL: 'postgresql://test:test@127.0.0.1:5432/test',
@@ -20,13 +23,17 @@ const TEST_ENV: ApiEnv = {
   AI_ENABLED: false,
   LLM_MODEL: 'gpt-6.2-sol',
   PORT: 3001,
+  API_HOST: '127.0.0.1',
+  ALLOWED_ORIGINS: ['http://localhost:3000'],
+  UPLOAD_DIR: join(tmpdir(), 'bigsale-health-test-uploads'),
 };
 
 const queryRaw = vi.fn();
+const queueOverride = { sendMediaProcess: vi.fn(async () => undefined) };
 
 async function createTestApplication(): Promise<NestFastifyApplication> {
   const moduleRef = await Test.createTestingModule({
-    imports: [AppModule.forRoot(TEST_ENV)],
+    imports: [AppModule.forRoot(TEST_ENV, { queueOverride })],
   })
     .overrideProvider(PrismaService)
     .useValue({ $queryRaw: queryRaw })

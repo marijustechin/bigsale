@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { ErrorResponse } from '@bigsale/contracts';
+import { ApiHttpError } from './api-error';
 
 interface ErrorPayload {
   code?: unknown;
@@ -94,6 +95,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
       },
     };
 
+    if (exception instanceof ApiHttpError && exception.retryAfterSeconds !== undefined) {
+      void reply.header('retry-after', String(exception.retryAfterSeconds));
+    }
+    void reply.header('cache-control', 'no-store');
     void reply.status(status).type('application/json; charset=utf-8').send(body);
   }
 }

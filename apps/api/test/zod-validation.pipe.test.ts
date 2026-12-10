@@ -17,6 +17,11 @@ const metadata: ArgumentMetadata = {
 describe('ZodValidationPipe', () => {
   const pipe = new ZodValidationPipe();
 
+  it('validuoja pagal aiškiai perduotą schemą (be decorator metadata)', () => {
+    const explicit = new ZodValidationPipe(z.object({ limit: z.coerce.number().int() }));
+    expect(explicit.transform({ limit: '20' }, { type: 'query' })).toEqual({ limit: 20 });
+  });
+
   it('praleidžia reikšmę, kai DTO neturi schemos', () => {
     const value = { name: 'prekė' };
 

@@ -20,6 +20,7 @@ COPY apps/worker/package.json apps/worker/package.json
 COPY packages/config/package.json packages/config/package.json
 COPY packages/contracts/package.json packages/contracts/package.json
 COPY packages/db/package.json packages/db/package.json
+COPY packages/security/package.json packages/security/package.json
 COPY packages/db/prisma packages/db/prisma
 
 RUN pnpm install --frozen-lockfile

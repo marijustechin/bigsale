@@ -1,2 +1,10 @@
-export { PrismaClient } from '@prisma/client';
-export type { AppMeta } from '@prisma/client';
+export { PrismaClient, Prisma } from '@prisma/client';
+export { IntakeItemStatus, PhotoStatus, ItemCondition } from '@prisma/client';
+export type {
+  AdminSession,
+  AdminUser,
+  AppMeta,
+  AuditLog,
+  IntakeItem,
+  IntakePhoto,
+} from '@prisma/client';

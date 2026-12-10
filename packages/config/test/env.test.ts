@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { loadApiEnv, loadServerEnv, loadWebEnv } from '../src';
+import { loadApiEnv, loadServerEnv, loadWebEnv, loadWorkerEnv } from '../src';
 
+const SECRET = 'test-only-hmac-key-0123456789abcdef0123456789';
 const validEnv = {
   DATABASE_URL: 'postgresql://bigsale:bigsale@localhost:5432/bigsale',
-  SESSION_SECRET: 'dev-placeholder-not-a-secret-change-before-bs-003',
+  SESSION_SECRET: SECRET,
+};
+
+const validApiEnv = {
+  ...validEnv,
+  ALLOWED_ORIGINS: 'http://localhost:3000,http://127.0.0.1:3000',
 };
 
 describe('server env', () => {
@@ -11,6 +17,7 @@ describe('server env', () => {
     const env = loadServerEnv(validEnv);
 
     expect(env.NODE_ENV).toBe('development');
+    expect(env.APP_ENV).toBe('development');
     expect(env.APP_VERSION).toBe('0.1.0');
     expect(env.AI_ENABLED).toBe(false);
     expect(env.LLM_MODEL).toBe('gpt-6.2-sol');
@@ -32,20 +39,77 @@ describe('server env', () => {
     expect(loadServerEnv({ ...validEnv, AI_ENABLED: 'true' }).AI_ENABLED).toBe(true);
   });
 
-  it('produkcijoje reikalauja ilgo SESSION_SECRET', () => {
+  it('reikalauja bent 32 simbolių SESSION_SECRET visose aplinkose', () => {
+    expect(() => loadServerEnv({ ...validEnv, SESSION_SECRET: 'short' })).toThrow(
+      /SESSION_SECRET/,
+    );
+  });
+
+  it('atmeta žinomus placeholderius visose aplinkose', () => {
     expect(() =>
-      loadServerEnv({ ...validEnv, NODE_ENV: 'production', SESSION_SECRET: 'short' }),
-    ).toThrow(/SESSION_SECRET/);
+      loadServerEnv({
+        ...validEnv,
+        SESSION_SECRET: 'dev-placeholder-not-a-secret-change-before-bs-003',
+      }),
+    ).toThrow(/placeholder/i);
+    expect(() =>
+      loadServerEnv({ ...validEnv, SESSION_SECRET: 'change-me-change-me-change-me-change-me' }),
+    ).toThrow(/placeholder/i);
+  });
+
+  it('produkcijoje atmeta demonstracinę DEV reikšmę', () => {
+    expect(() =>
+      loadServerEnv({
+        ...validEnv,
+        APP_ENV: 'production',
+        SESSION_SECRET: 'bigsale-dev-only-hmac-key-2026-12-10-a7f3',
+      }),
+    ).toThrow(/demonstracinė/);
   });
 });
 
 describe('API env', () => {
-  it('PORT numatytasis 3001', () => {
-    expect(loadApiEnv(validEnv).PORT).toBe(3001);
+  it('PORT numatytasis 3001 ir API_HOST – loopback', () => {
+    const env = loadApiEnv(validApiEnv);
+    expect(env.PORT).toBe(3001);
+    expect(env.API_HOST).toBe('127.0.0.1');
   });
 
   it('PORT iš eilutės paverčiamas skaičiumi', () => {
-    expect(loadApiEnv({ ...validEnv, PORT: '3101' }).PORT).toBe(3101);
+    expect(loadApiEnv({ ...validApiEnv, PORT: '3101' }).PORT).toBe(3101);
+  });
+
+  it('ALLOWED_ORIGINS išskaidomas ir normalizuojamas', () => {
+    const env = loadApiEnv({
+      ...validApiEnv,
+      ALLOWED_ORIGINS: 'http://localhost:3000/,https://bigsale.example',
+    });
+    expect(env.ALLOWED_ORIGINS).toEqual(['http://localhost:3000', 'https://bigsale.example']);
+  });
+
+  it('atmeta netinkamą ALLOWED_ORIGINS', () => {
+    expect(() =>
+      loadApiEnv({ ...validApiEnv, ALLOWED_ORIGINS: 'https://bigsale.example/path' }),
+    ).toThrow(/ALLOWED_ORIGINS/);
+    expect(() => loadApiEnv({ ...validApiEnv, ALLOWED_ORIGINS: 'ne-url' })).toThrow(
+      /ALLOWED_ORIGINS/,
+    );
+  });
+
+  it('reikalauja ALLOWED_ORIGINS', () => {
+    expect(() => loadApiEnv(validEnv)).toThrow(/ALLOWED_ORIGINS/);
+  });
+
+  it('UPLOAD_DIR numatytasis ./uploads', () => {
+    expect(loadApiEnv(validApiEnv).UPLOAD_DIR).toBe('./uploads');
+  });
+});
+
+describe('worker env', () => {
+  it('paveldi saugumo politiką ir UPLOAD_DIR', () => {
+    const env = loadWorkerEnv({ ...validEnv, UPLOAD_DIR: '/data/uploads' });
+    expect(env.UPLOAD_DIR).toBe('/data/uploads');
+    expect(env.APP_ENV).toBe('development');
   });
 });
 

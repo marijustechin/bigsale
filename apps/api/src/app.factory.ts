@@ -1,13 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
+import multipart from '@fastify/multipart';
 import {
   FastifyAdapter,
   type NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import type { ApiEnv } from '@bigsale/config';
-import { AppModule } from './app.module';
+import { AppModule, type AppModuleOptions } from './app.module';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { ZodValidationPipe } from './common/zod-validation.pipe';
+import { MAX_FILE_BYTES, MAX_PHOTO_COUNT } from './media/media.constants';
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;
 
@@ -30,6 +32,20 @@ export function createFastifyAdapter(env: ApiEnv): FastifyAdapter {
   });
 }
 
+/** Multipart limits are enforced again inside UploadService for clear errors. */
+export async function registerFastifyPlugins(app: NestFastifyApplication): Promise<void> {
+  await app.register(multipart, {
+    limits: {
+      fileSize: MAX_FILE_BYTES,
+      files: MAX_PHOTO_COUNT + 2,
+      fields: 10,
+      fieldSize: 8 * 1024,
+      parts: 24,
+    },
+    throwFileSizeLimit: false,
+  });
+}
+
 export function configureApplication(app: NestFastifyApplication): void {
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ZodValidationPipe());
@@ -42,11 +58,15 @@ export function configureApplication(app: NestFastifyApplication): void {
   });
 }
 
-export async function createApplication(env: ApiEnv): Promise<NestFastifyApplication> {
+export async function createApplication(
+  env: ApiEnv,
+  options: AppModuleOptions = {},
+): Promise<NestFastifyApplication> {
   const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule.forRoot(env),
+    AppModule.forRoot(env, options),
     createFastifyAdapter(env),
   );
+  await registerFastifyPlugins(app);
   configureApplication(app);
   return app;
 }

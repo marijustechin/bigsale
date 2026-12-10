@@ -1,14 +1,32 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import type { ApiEnv } from '@bigsale/config';
 import { ApiConfigModule } from './config/api-config.module';
+import { DatabaseModule } from './database/database.module';
+import { AuditModule } from './audit/audit.module';
+import { QueueModule } from './queue/queue.module';
+import type { MediaQueue } from './queue/queue.service';
+import { AuthModule } from './auth/auth.module';
+import { IntakeModule } from './intake/intake.module';
 import { HealthModule } from './modules/health/health.module';
+
+export interface AppModuleOptions {
+  queueOverride?: MediaQueue;
+}
 
 @Module({})
 export class AppModule {
-  static forRoot(env: ApiEnv): DynamicModule {
+  static forRoot(env: ApiEnv, options: AppModuleOptions = {}): DynamicModule {
     return {
       module: AppModule,
-      imports: [ApiConfigModule.forRoot(env), HealthModule],
+      imports: [
+        ApiConfigModule.forRoot(env),
+        DatabaseModule,
+        AuditModule,
+        QueueModule.forRoot(options.queueOverride),
+        AuthModule,
+        IntakeModule,
+        HealthModule,
+      ],
     };
   }
 }
