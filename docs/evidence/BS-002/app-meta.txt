@@ -1,0 +1,14 @@
+                               Table "public.app_meta"
+   Column   |            Type             | Collation | Nullable |      Default      
+------------+-----------------------------+-----------+----------+-------------------
+ key        | text                        |           | not null | 
+ value      | text                        |           | not null | 
+ updated_at | timestamp(6) with time zone |           | not null | CURRENT_TIMESTAMP
+Indexes:
+    "app_meta_pkey" PRIMARY KEY, btree (key)
+
+ app_meta_rows 
+---------------
+             0
+(1 row)
+

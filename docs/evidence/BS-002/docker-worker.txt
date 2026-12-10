@@ -1,0 +1,7 @@
+worker-1  | [32m[Nest] 1  - [39m12/10/2026, 1:11:42 PM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+worker-1  | [32m[Nest] 1  - [39m12/10/2026, 1:11:42 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mWorkerModule dependencies initialized[39m[38;5;3m +39ms[39m
+worker-1  | [32m[Nest] 1  - [39m12/10/2026, 1:11:42 PM [32m    LOG[39m [38;5;3m[QueueService] [39m[32mStarting pg-boss (schema: pgboss)[39m
+worker-1  | [32m[Nest] 1  - [39m12/10/2026, 1:11:42 PM [32m    LOG[39m [38;5;3m[QueueService] [39m[32mpg-boss connected[39m
+worker-1  | [32m[Nest] 1  - [39m12/10/2026, 1:11:42 PM [32m    LOG[39m [38;5;3m[QueueService] [39m[32msystem.noop queued requestId=b4e7d55a-3c57-4e1e-b23b-67171b80bb73[39m
+worker-1  | [32m[Nest] 1  - [39m12/10/2026, 1:11:42 PM [32m    LOG[39m [38;5;3m[Bootstrap] [39m[32mWorker ready[39m
+worker-1  | [32m[Nest] 1  - [39m12/10/2026, 1:11:44 PM [32m    LOG[39m [38;5;3m[QueueService] [39m[32msystem.noop processed requestId=b4e7d55a-3c57-4e1e-b23b-67171b80bb73[39m

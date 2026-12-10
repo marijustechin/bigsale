@@ -60,6 +60,8 @@ Fazė 0C: minimali reali sistema   ─┘
 | **BS-005** | OpenAI `gpt-6.2-sol` adapteris, `web_search`, biudžeto guard, realūs kvietimai už vėliavos | BS-004 + biudžetas |
 | **BS-001 2A** | 3–5 realios prekės, paleidimas, rezultatai | BS-005 + Marijaus biudžetas |
 
+**Būsena 2026-12-10:** BS-002 įgyvendintas, `pnpm check` žalias, laukia žmogaus peržiūros. BS-003 dar nepradėtas. Mokamų AI kvietimų nebuvo.
+
 **Išėjimo kriterijai:**
 - Admin telefone įkelia realią prekę su keliomis nuotraukomis ir iškart pereina prie kitos.
 - Etalonas užrakinamas prieš AI; A/B/C režimai izoliuoti.

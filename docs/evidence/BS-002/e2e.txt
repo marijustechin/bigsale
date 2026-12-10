@@ -1,0 +1,34 @@
+$ pnpm db:generate && pnpm build:packages && playwright test
+$ pnpm --filter @bigsale/db generate
+$ node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js generate
+Prisma schema loaded from prisma\schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 227ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+
+$ pnpm --filter "./packages/*" build
+Scope: 3 of 7 workspace projects
+packages/config build$ tsc -p tsconfig.build.json
+packages/db build$ tsc -p tsconfig.build.json
+packages/contracts build$ tsc -p tsconfig.build.json
+packages/contracts build: Done
+packages/db build: Done
+packages/config build: Done
+
+Running 3 tests using 3 workers
+
+(node:27764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [chromium] › tests\e2e\admin.spec.ts:30:1 › pagrindinis puslapis paaiškina pamato būseną (597ms)
+  ok 1 [chromium] › tests\e2e\admin.spec.ts:4:1 › admin shell atsiveria ir rodo būseną (651ms)
+  ok 2 [chromium] › tests\e2e\admin.spec.ts:17:1 › admin neturi serious ar critical prieinamumo pažeidimų (1.4s)
+
+  3 passed (2.7s)
+EXIT_CODE=0

@@ -29,6 +29,13 @@ Oficialūs šaltiniai: [modelio kortelė](https://developers.openai.com/api/docs
 - EU data residency Standard/Fast; patikrinti, ar projektas tam sukonfigūruotas, ir duomenų saugojimo/DPA sąlygas.
 - Sustojimo taisyklė: 80 % biudžeto sunaudota, o run'ai nebaigti → stop.
 
+**EU data residency preliminari patikra (2026-12-10, vieši OpenAI šaltiniai):**
+
+- OpenAI siūlo **Data residency** regioną „Europe (EEA + Switzerland)“, endpointas `eu.api.openai.com`; apima apdorojimą ir saugojimą, bet ne „system data“ (paskyra, usage, billing). Šaltiniai: [data residency guide](https://developers.openai.com/api/docs/guides/data-residency), [OpenAI blog](https://openai.com/index/introducing-data-residency-in-europe/).
+- Responses API ir `web_search` ES režime palaikomi. **Vaizdų įvestis ES režime reikalauja papildomo OpenAI patvirtinimo** – tai svarbiausia 2A rizika, nes eksperimentas remiasi nuotraukomis.
+- Reikia **atskiro ES projekto**; regiono po sukūrimo pakeisti negalima ([projektų valdymas](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform)). Kaina – apie **+10 %** modeliams, išleistiems nuo 2026-03-05 (įskaitant `gpt-6.2`), t. y. $5 ≈ $5,50 ([kainos](https://developers.openai.com/api/docs/pricing)). Minimalaus įsipareigojimo viešai nepatvirtinta.
+- Išvada: tai **neblokuoja BS-002**. Prieš 2A Marijus turi patvirtinti ES projektą, vaizdų approval ir biudžetą; kol to nėra – jokių mokamų kvietimų.
+
 ### 2.2. Nepriklausomas etalonas DB, ne JSON
 
 Kontrakto §5/§7 reikalauja etalono **prieš AI paleidimą**, atskirai nuo AI rezultatų. `ITEMS.example.json` tam netinka.

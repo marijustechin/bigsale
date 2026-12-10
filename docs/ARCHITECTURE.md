@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 3.0 · **Data:** 2026-12-10 · **Būsena:** pagrindas prieš BS-002; realizacija dar nepradėta
+> **Versija:** 3.1 · **Data:** 2026-12-10 · **Būsena:** BS-002 minimalus pamatas įgyvendintas; laukia žmogaus peržiūros
 
 ---
 
@@ -19,24 +19,25 @@
 
 | Sluoksnis | Pasirinkimas | Pastaba |
 |---|---|---|
-| Kalba | TypeScript strict | Jokio `any` be pagrindo |
-| Monorepo | pnpm workspaces | `apps/*`, `packages/*` |
-| Web | Next.js 16.x App Router, React 19.x | Storefront + admin UI |
-| API | NestJS + Fastify | Modulinis monolitas, REST |
-| Worker | NestJS standalone + pg-boss | Atskiras procesas, be HTTP |
+| Kalba | TypeScript 5.9 strict | Jokio `any` be pagrindo |
+| Node | Node.js 24 LTS | `engines`: ≥ 22.12 |
+| Monorepo | pnpm 11 workspaces | `apps/*`, `packages/*` |
+| Web | Next.js 16.5 App Router, React 19.3 | Storefront + admin UI |
+| API | NestJS 12.6 + Fastify 5.12 | Modulinis monolitas, REST |
+| Worker | NestJS 12.6 standalone + pg-boss 12.41 | Atskiras procesas, be HTTP |
 | DB | PostgreSQL 18.x | Viena DB; `pgboss` schema |
-| ORM | Prisma | Migracijos į priekį; raw SQL ten, kur reikia |
-| Validacija | Zod | Bendros sutartys `packages/contracts` |
-| Stilius | Tailwind CSS 4.x | Modern Pop tokenai |
-| Eilės | pg-boss | AI, media, eksportai, webhook retry |
+| ORM | Prisma 6.19 | Migracijos į priekį; 7/8 perėjimas – atskirai |
+| Validacija | Zod 4.6 | Bendros sutartys `packages/contracts` |
+| Stilius | Tailwind CSS 4.3 | Modern Pop tokenai |
+| Eilės | pg-boss 12.41 | AI, media, eksportai, webhook retry |
 | Vaizdai | sharp | EXIF šalinimas, AVIF/WebP |
 | Auth | Savas admin sessions + Argon2id | Tik adminui; 2FA vėliau |
 | LLM | OpenAI `gpt-6.2-sol` per adapterį | Gemini ne pagrindinis |
 | Paieška | OpenAI Responses `web_search` | Google API – tik jei pagrįsta |
 | Deploy | Docker Compose + Caddy | TLS, reverse proxy |
-| Testai | Vitest + Playwright + axe | Unit, E2E, a11y |
+| Testai | Vitest 5 + Playwright 1.65 + axe | Unit, E2E, a11y |
 
-> Versijos – kandidatės. **BS-002 scaffold metu būtina patikrinti faktinį suderinamumą** (`pnpm install`, build, migracijos, Docker), o ne pasikliauti lentele.
+> Versijos užfiksuotos BS-002 metu pagal faktinį suderinamumą. Prisma 6.19 pasirinkta vietoje 7/8 perėjimo, nes `latest` registre šiuo metu rodo 8.0 RC; perėjimas daromas atskira užduotimi, kai stabilus.
 
 ## 3. Sistema
 
@@ -64,7 +65,7 @@ Darbuotojas / pirkėjas
                     Išorės: OpenAI Responses API · Search · Payments (vėliau)
 ```
 
-- **Next.js nekalba su DB ir neturi LLM raktų.** Jis kviečia API per same-origin `/api`.
+- **Next.js nekalba su DB ir neturi LLM raktų.** Serverio komponentai API kviečia per `API_URL`; naršyklės kvietimai eina per same-origin `/api` (Caddy / Next proxy), kad nereikėtų CORS ir būtų paprasta sesija.
 - **API** turi domeno logiką, validaciją, auth, upload'us, experiment workbench.
 - **Worker** vykdo ilgus darbus; API į jį deda job'us per pg-boss.
 - **Caddy** užtikrina vieną origin, kad nereikėtų CORS ir būtų paprasta sesija.
@@ -74,51 +75,48 @@ Darbuotojas / pirkėjas
 ```
 apps/
 ├─ web/                     # Next.js App Router
-│  ├─ app/(storefront)/
-│  ├─ app/admin/
-│  ├─ components/
-│  └─ lib/api-client.ts
+│  ├─ app/                  # /, /admin, layout, globals.css
+│  └─ components/           # health-status
 ├─ api/                     # NestJS + Fastify
-│  ├─ src/modules/
-│  │  ├─ auth/
-│  │  ├─ health/
-│  │  ├─ media/
-│  │  ├─ intake/
-│  │  ├─ experiments/
-│  │  └─ ai/
+│  ├─ src/common/           # requestId, klaidų filtras, Zod pipe
+│  ├─ src/config/           # API_CONFIG
+│  ├─ src/database/         # PrismaService
+│  ├─ src/modules/health/   # /api/health, /api/health/live
 │  └─ src/main.ts
 └─ worker/                  # NestJS standalone + pg-boss
-   └─ src/jobs/
+   └─ src/                  # QueueService, system.noop
 packages/
 ├─ contracts/               # Zod schemas + TS types
-├─ db/                      # Prisma schema, client, migrations
+├─ db/                      # Prisma schema, client, migrations, seed
 └─ config/                  # Zod env validation
 prototype/                  # patvirtintas statinis Modern Pop prototipas
 docs/
-scripts/
-tests/e2e/                  # Playwright
+scripts/                    # docker healthcheck
+tests/e2e/                  # Playwright + axe
 ```
 
-- `packages/db` – vienintelis Prisma schema. API ir worker importuoja clientą; web – ne.
+- `packages/db` – vienintelis Prisma schema. API importuoja clientą; worker jungiasi per pg-boss; web – ne.
 - `packages/contracts` – request/response schemas; Nest validuoja tais pačiais Zod, kuriuos naudoja web.
-- `packages/config` – env schema; jokio `process.env` sklaidos po kodą.
+- `packages/config` – env schema; jokio `process.env` sklaidos po kodą. Išimtys – tik `next.config` / Docker ribose.
+- `auth`, `media`, `intake`, `experiments`, `ai` moduliai atsiras BS-003–BS-005; BS-002 jų nekuria.
 
 ## 5. Ribos ir moduliai
 
 ### 5.1 API moduliai
 
-| Modulis | Atsakomybė |
-|---|---|
-| `health` | `/api/health` liveness/readiness, DB ping |
-| `auth` | Admin login/logout, sesija, CSRF; vienas admin BS-001 |
-| `media` | Upload, MIME/dydis, sharp, EXIF, storage, thumbnail |
-| `intake` | Prekės juodraštis, nuotraukos, statusas, „kitas“ |
-| `experiments` | BS-001 item, ground truth, mode runs, evaluation, costs |
-| `ai` | Adapteris (mock/OpenAI), promptai, structured output, budget guard |
-| `catalog` (vėliau) | Publikavimas, listing, inventory |
+| Modulis | Atsakomybė | BS-002 |
+|---|---|---|
+| `health` | `/api/health` liveness/readiness, DB ping | ✅ |
+| `auth` | Admin login/logout, sesija, CSRF; vienas admin BS-001 | BS-003 |
+| `media` | Upload, MIME/dydis, sharp, EXIF, storage, thumbnail | BS-003 |
+| `intake` | Prekės juodraštis, nuotraukos, statusas, „kitas“ | BS-003 |
+| `experiments` | BS-001 item, ground truth, mode runs, evaluation, costs | BS-004 |
+| `ai` | Adapteris (mock/OpenAI), promptai, structured output, budget guard | BS-004–005 |
+| `catalog` (vėliau) | Publikavimas, listing, inventory | vėliau |
 
 ### 5.2 Worker job'ai
 
+- `system.noop` – smoke testas; BS-002 vienintelis job'as, logina `requestId`.
 - `media.process` – perkodavimas, EXIF, variantai.
 - `ai.identify` – identifikacija pagal režimą A/B/C.
 - `ai.research` – specifikacijos ir kainos su `web_search` šaltiniais.
@@ -232,16 +230,19 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 
 ## 10. Deploy
 
-| Servisas | Paskirtis |
-|---|---|
-| `caddy` | TLS, reverse proxy, `/api` → api |
-| `web` | Next.js standalone |
-| `api` | NestJS + Fastify |
-| `worker` | pg-boss |
-| `db` | PostgreSQL |
-| `migrate` | `prisma migrate deploy` vienkartinis |
+| Servisas | Paskirtis | BS-002 |
+|---|---|---|
+| `caddy` | TLS, reverse proxy, `/api` → api | Tik produkcijai |
+| `web` | Next.js (`next start`) | ✅ |
+| `api` | NestJS + Fastify | ✅ |
+| `worker` | pg-boss | ✅ |
+| `db` | PostgreSQL 18 | ✅ |
+| `migrate` | `prisma migrate deploy` vienkartinis | ✅ |
 
-- Lokaliai: `docker compose up`; dev režimas – `pnpm dev` su atskirais procesais.
+- BS-002: vienas runtime Docker image (`Dockerfile` target `runtime`), servisai skiriasi `command`; web naudoja `next start`, ne standalone.
+- PostgreSQL 18+ duomenų volume montuojamas į `/var/lib/postgresql` (ne `/var/lib/postgresql/data`).
+- Migrate servisas paleidžiamas prieš `api` / `worker` (`service_completed_successfully`); compose healthchecks – `db`, `api`, `web`.
+- Lokaliai: `docker compose up --build`; dev režimas – `pnpm dev` su atskirais procesais.
 - Migracijos į priekį; destruktyvios dviem etapais.
 - Storage: `uploads/` volume 2A; S3/MinIO vėliau.
 - Backup: `pg_dump` + `uploads/`; restore testas.
@@ -263,8 +264,9 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 | T-004 | Nuotraukų saugykla: local vs S3/MinIO | BS-003 (2A – local) |
 | T-005 | i18n | M1 |
 | T-006 | Paieška: Postgres FTS vs papildomas servisas | M2 |
-| T-007 | Hosting: VPS dydis, backup vieta | BS-002 |
-| T-008 | Versijų suderinamumas | BS-002 |
+| T-007 | Hosting: VPS dydis, backup vieta | Prieš produkciją |
+| T-008 | Versijų suderinamumas | Išspręsta BS-002: Next 16.5.1 · React 19.3.1 · Nest 12.6.3 · Fastify 5.12.8 · Prisma 6.19.3 · pg-boss 12.41.0 · Node 24; `pnpm check` žalias |
 | T-009 | Ar OpenAI web_search pakanka kainų kompams | BS-001 2A |
+| T-010 | Prisma 7/8 perėjimas (naujas client generator, config) | Atskira techninė užduotis po BS-002 |
 
 > T-001 (LLM tiekėjas/modelis) ir T-002 (search) išspręsti D-028.

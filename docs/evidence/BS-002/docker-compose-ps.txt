@@ -1,0 +1,6 @@
+NAME                IMAGE                COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+bigsale-api-1       bigsale-app:local    "docker-entrypoint.s…"   api       About a minute ago   Up 53 seconds (healthy)       0.0.0.0:3001->3001/tcp, [::]:3001->3001/tcp
+bigsale-db-1        postgres:18-alpine   "docker-entrypoint.s…"   db        About a minute ago   Up About a minute (healthy)   0.0.0.0:5435->5432/tcp, [::]:5435->5432/tcp
+bigsale-migrate-1   bigsale-app:local    "docker-entrypoint.s…"   migrate   About a minute ago   Exited (0) 17 seconds ago     
+bigsale-web-1       bigsale-app:local    "docker-entrypoint.s…"   web       About a minute ago   Up 47 seconds (healthy)       0.0.0.0:3100->3000/tcp, [::]:3100->3000/tcp
+bigsale-worker-1    bigsale-app:local    "docker-entrypoint.s…"   worker    About a minute ago   Up 17 seconds                 3000-3001/tcp

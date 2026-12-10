@@ -1,0 +1,12 @@
+Lighthouse 13.8.0 · http://localhost:3100/admin · 12/10/2026 13:14:31
+formFactor: mobile
+performance: 99
+accessibility: 100
+best-practices: 100
+seo: 60
+agentic-browsing: 100
+first-contentful-paint: 0.7 s
+largest-contentful-paint: 0.7 s
+total-blocking-time: 120 ms
+cumulative-layout-shift: 0
+Pastaba: SEO 60 dėl sąmoningo /admin noindex (is-crawlable).

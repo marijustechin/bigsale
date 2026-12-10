@@ -1,7 +1,7 @@
 # BS-002 · Minimalus realios sistemos pamatas
 
 > **Užduotis:** sukurti monorepo, trijų procesų (web, api, worker) pamatą ir kanoninę patikrą, ant kurio bus statomas admin intake ir BS-001 workbench.
-> **Statusas:** pasiūlytas kontraktas; laukia Mariaus / Današo patvirtinimo
+> **Statusas:** įgyvendintas 2026-12-10; **READY_FOR_HUMAN_REVIEW**
 > **Data:** 2026-12-10
 > **Priklauso nuo:** — (pirmoji realizacijos užduotis)
 > **Biudžetas:** $0 (jokių AI kvietimų)
@@ -106,17 +106,17 @@ packages/
 
 ## 3. Priėmimo kriterijai
 
-- [ ] `pnpm install` švarus; lockfile į committed.
-- [ ] `pnpm check` praeina.
-- [ ] `docker compose up --build` pakelia db/api/web/worker.
-- [ ] `GET http://localhost:3001/api/health` → 200, `db: "ok"`.
-- [ ] `http://localhost:3000/admin` → 200, matomas shell ir health.
-- [ ] Worker loguoja pg-boss prisijungimą ir `system.noop` smoke rezultatą.
-- [ ] `prisma migrate deploy` sukuria `app_meta`.
-- [ ] Jokių `.env`, raktų, `node_modules`, `.next`, `dist` tracked.
-- [ ] `prototype/` neliestas.
-- [ ] README / ARCHITECTURE / AGENTS atnaujinti pagal realią struktūrą.
-- [ ] Jokių AI kvietimų, jokių mokėjimų, jokių užsakymų.
+- [x] `pnpm install` švarus; lockfile į committed.
+- [x] `pnpm check` praeina.
+- [x] `docker compose up --build` pakelia db/api/web/worker.
+- [x] `GET http://localhost:3001/api/health` → 200, `db: "ok"`.
+- [x] `http://localhost:3000/admin` → 200, matomas shell ir health.
+- [x] Worker loguoja pg-boss prisijungimą ir `system.noop` smoke rezultatą.
+- [x] `prisma migrate deploy` sukuria `app_meta`.
+- [x] Jokių `.env`, raktų, `node_modules`, `.next`, `dist` tracked.
+- [x] `prototype/` neliestas.
+- [x] README / ARCHITECTURE / AGENTS atnaujinti pagal realią struktūrą.
+- [x] Jokių AI kvietimų, jokių mokėjimų, jokių užsakymų.
 
 ## 4. Testai
 
@@ -169,3 +169,29 @@ packages/
 - `curl /api/health`.
 - `/admin` screenshot.
 - `git diff --stat` ir commit SHA.
+
+## 10. Realizacijos rezultatas (2026-12-10)
+
+**Būsena:** READY_FOR_HUMAN_REVIEW. Užduoties apimtis neperžengta: jokių auth, upload, AI, BS-001 workbench ar storefront integracijos.
+
+**Įrodyta:**
+
+| Įrodymas | Rezultatas | Failas |
+|---|---|---|
+| `pnpm install --frozen-lockfile` | 0 klaidų; lockfile sutampa | [`pnpm-install.txt`](../evidence/BS-002/pnpm-install.txt) |
+| `pnpm check` | 0 klaidų; 22 unit/integracijos testai; build žalias | [`pnpm-check.txt`](../evidence/BS-002/pnpm-check.txt) |
+| `pnpm test:e2e` | 3/3; axe serious/critical = 0; atskirai patikrintas paleidimas iš Playwright | [`e2e.txt`](../evidence/BS-002/e2e.txt), [`e2e-standalone.txt`](../evidence/BS-002/e2e-standalone.txt) |
+| Docker Compose | `db`, `api`, `web` healthy; `migrate` Exited (0); worker veikia | [`docker-compose-ps.txt`](../evidence/BS-002/docker-compose-ps.txt) |
+| Migracija | `20261210120000_init` pritaikyta švariai DB; `app_meta` sukurta | [`docker-migrate.txt`](../evidence/BS-002/docker-migrate.txt), [`app-meta.txt`](../evidence/BS-002/app-meta.txt) |
+| API health | `200 {"status":"ok","db":"ok","version":"0.1.0"}` | [`api-health.json`](../evidence/BS-002/api-health.json) |
+| Worker | `pg-boss connected`, `system.noop processed requestId=…`, graceful stop | [`docker-worker.txt`](../evidence/BS-002/docker-worker.txt), [`worker-graceful.txt`](../evidence/BS-002/worker-graceful.txt) |
+| Admin | `200`, antrastė, disabled „Pridėti prekę“, „Bus BS-003“, health | [`admin-check.txt`](../evidence/BS-002/admin-check.txt), [desktop](../evidence/BS-002/admin-desktop.png), [mobile](../evidence/BS-002/admin-mobile.png) |
+| Lighthouse | performance 99 · accessibility 100 · best-practices 100 · SEO 60 (sąmoningas `noindex`); LCP 0,7 s, CLS 0 | [`lighthouse-admin.txt`](../evidence/BS-002/lighthouse-admin.txt) |
+
+**Nukrypimai / aplinkos pastabos:**
+
+- Šioje mašinoje 3000 ir 5432 užimti kitų projektų, todėl Docker smoke metu naudotas gitignored `docker-compose.override.yml` (host 3100 / 5435). Numatytieji compose portai lieka **3000 / 5432**; `/admin` ir health patikrinti per atitinkamus host portus.
+- Docker build'e Prisma client generuojamas `pnpm build` metu (`PRISMA_SKIP_POSTINSTALL_GENERATE=true`), kad monorepo dependency postinstall neieškotų schemos.
+- Prisma 6.19.3 pasirinkta kaip stabili versija; registre `latest` šiuo metu rodo 8.0 RC. Perėjimas – atskira techninė užduotis (ARCHITECTURE T-010).
+- `app_meta` po `migrate deploy` tuščia; `pnpm db:seed` įrašo `schema_version=1` lokaliam darbui. Compose migrate servisas seed'o nepaleidžia.
+- Jokių mokamų AI kvietimų; `AI_ENABLED=false`.

@@ -1,0 +1,17 @@
+.git
+.gitignore
+.pnpm-store
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/*.tsbuildinfo
+.env
+.env.*
+!.env.example
+prototype
+docs
+tests
+uploads
+playwright-report
+test-results

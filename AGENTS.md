@@ -23,7 +23,7 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 
 **BigSale** – vieno pardavėjo nebrangių prekių išparduotuvė su AI administravimu. Savas commerce branduolys: NestJS + Fastify API, Next.js App Router web, PostgreSQL + Prisma, pg-boss worker. Self-hosted; išorinės LLM API per adapterį.
 
-**Dabartinė būsena:** demo prototipas priimtas 2026-12-10; Modern Pop – tolesnio dizaino pagrindas. Kitas žingsnis – **BS-002** (minimalus realios sistemos pamatas); kontraktas laukia patvirtinimo. BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams dar reikia atskiro biudžeto patvirtinimo.
+**Dabartinė būsena:** **BS-002 minimalus pamatas įgyvendintas 2026-12-10** ir laukia Mariaus / Današo peržiūros: monorepo, PostgreSQL 18 + Prisma migracija, NestJS + Fastify API, Next.js admin shell, pg-boss worker, `pnpm check`. Modern Pop prototipas priimtas ir neliestas. Kitas žingsnis – **BS-003** (admin auth, prekės įvedimas, nuotraukos). BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams reikia atskiro biudžeto patvirtinimo ir `AI_ENABLED=true`.
 
 ## 2. Vaidmenys
 
@@ -81,12 +81,12 @@ pnpm db:seed
 docker compose up -d
 ```
 
-> **Kanoninė patikra:** `pnpm check`. Jei scripto dar nėra (BS-002), užduotis negali būti laikoma baigta; pirmiausia jis sukuriamas. Jei `pnpm check` nepraeina – darbas nebaigtas.
+> **Kanoninė patikra:** `pnpm check`. Jei `pnpm check` nepraeina – darbas nebaigtas. Papildoma UI patikra – `pnpm test:e2e` (įskaitant axe serious/critical = 0).
 
 ## 6. Kodo taisyklės
 
 - TypeScript strict, jokių `any`, `@ts-ignore` be pagrindo.
-- **Next.js web neturi DB prieigos ir LLM raktų.** Kviečia API per same-origin `/api`.
+- **Next.js web neturi DB prieigos ir LLM raktų.** Serverio komponentai API kviečia per `API_URL`; naršyklės kvietimai – same-origin `/api` (Caddy / Next proxy).
 - NestJS – modulinis; kiekvienas domenas atskiras modulis, be cross-module tiesioginių DB užklausų.
 - Mutacijos – API; Next.js server actions – tik UI formoms, kurios kviečia API.
 - Validacija – Zod `packages/contracts`; tie patys schematai abiejuose sluoksniuose.

@@ -101,6 +101,8 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | O-013 | 2A biudžeto ($5) patvirtinimas | BS-001 2A |
 | O-014 | OpenAI organizacija/projektas, EU data residency ir duomenų saugojimo sąlygos | BS-001 2A |
 
+> O-014 preliminariai patikrinta 2026-12-10: ES rezidencija egzistuoja, bet reikia atskiro ES projekto, vaizdų įvesties patvirtinimo ir +10 % kainos; detalesnė analizė – `docs/tasks/BS-001-2A-READINESS.md` §2.1. Sprendimas lieka atviras ir neblokuoja BS-002.
+
 > O-001 (LLM tiekėjas/modelis) ir O-002 (search) išspręsti **D-028**.
 
 ## 6. Kaip keisti sprendimą

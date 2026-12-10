@@ -1,0 +1,26 @@
+migrate-1  | $ node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js migrate deploy
+migrate-1  | ../../.env not found. Continuing without it.
+migrate-1  | Prisma schema loaded from prisma/schema.prisma
+migrate-1  | Datasource "db": PostgreSQL database "bigsale", schema "public" at "db:5432"
+migrate-1  | 
+migrate-1  | 1 migration found in prisma/migrations
+migrate-1  | 
+migrate-1  | Applying migration `20261210120000_init`
+migrate-1  | 
+migrate-1  | ┌─────────────────────────────────────────────────────────┐
+migrate-1  | │  Update available 6.19.3 -> 8.0.0-rc.42                 │
+migrate-1  | │                                                         │
+migrate-1  | │  This is a major update - please follow the guide at    │
+migrate-1  | │  https://pris.ly/d/major-version-upgrade                │
+migrate-1  | │                                                         │
+migrate-1  | │  Run the following to update                            │
+migrate-1  | │    npm i --save-dev prisma@latest                       │
+migrate-1  | │    npm i @prisma/client@latest                          │
+migrate-1  | └─────────────────────────────────────────────────────────┘
+migrate-1  | The following migration(s) have been applied:
+migrate-1  | 
+migrate-1  | migrations/
+migrate-1  |   └─ 20261210120000_init/
+migrate-1  |     └─ migration.sql
+migrate-1  |       
+migrate-1  | All migrations have been successfully applied.
