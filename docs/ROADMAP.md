@@ -37,12 +37,12 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 
 ### 0B. Vizualinis prototipas
 
-- 15–20 realių prekių su tikromis nuotraukomis (iš BS-001).
+- 15–20 realių prekių su tikromis nuotraukomis (iš BS-001) – po 2A; iki tol – aiškiai atskirtas demo asortimentas.
 - Namai, PLP, PDP, krepšelis, checkout (statinis).
 - Vertiname pagal keturis scenarijus (DESIGN.md).
-- Jokių spalvų / šriftų įsipareigojimų iki šio etapo.
+- Modern Pop kryptis patvirtinta po 0B peržiūros (D-020).
 
-**Rezultatas:** `prototype/` – antroji Modern Pop interpretacija su 36 demo prekėmis ir realistiškomis nuotraukomis (2026-12-10). `prototype-v1/` – pirmasis prototipas palyginimui. Po BS-001 atnaujinama realiomis prekėmis.
+**Rezultatas:** `prototype/` – Modern Pop interpretacija, atnaujinta pagal 2026-12-10 verslo patikslinimus, su 36 demo prekėmis ir realistiškomis nuotraukomis. `prototype-v1/` – pirmasis prototipas palyginimui. Po BS-001 atnaujinama realiomis prekėmis.
 
 **Išėjimo kriterijai:**
 - Prototipas atrodo kaip parduotuvė, ne kaip demo.
@@ -53,7 +53,7 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 
 **Tikslas:** nuo prekės iki užsakymo, su realia preke.
 
-- Katalogas, įrašai, vienetai, būklė, kainų istorija.
+- Katalogas, įrašai, vienetai, būklė, **vidinė** kainų istorija.
 - Admin: priėmimas, fotografavimas, AI draft, publikavimas, išimtys.
 - Krepšelis, checkout, mokėjimai, užsakymai.
 - Sandėlio vieta, QR / grupės ID, paėmimas.
@@ -71,10 +71,10 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 - Visi mokėjimo teikėjai (Stripe, Paysera, PayPal).
 - Pristatymo būdai, paštomatai, etiketės.
 - Grąžinimai, būklės pervertinimas, relist.
-- Paskyros, norai, kainos kritimo pranešimai.
+- Paskyros, mėgstamos, komercinės kolekcijos.
 - Akcijos: kiekio, krepšelio, nemokamas pristatymas.
 - Admin: užsakymai, klientai, nuolaidos, ataskaitos.
-- Būklės blokas, kilmės kortelė, kainos kelias.
+- Būklės ir komplektacijos blokas (suskleistas PDP), komercinės kolekcijos.
 
 **Išėjimo kriterijai:**
 - Eimantas gali realiai prekiauti be programuotojo.
@@ -84,7 +84,7 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 ## 5. Fazė 3 – Autonominė komercija
 
 - L3 autonomija: auto-publish daugumai kategorijų.
-- Kainodaros politikos variklis, amžiaus laiptai, automatinis markdown.
+- Kainodaros politikos variklis, amžiaus laiptai, **vidinis** automatinis markdown (nepublikuojamas kaip kainų kritimai).
 - Partijų ekonomikos kokpitas.
 - Išmanusis krepšelis, kolekcijos, radaras.
 - AI komercijos vadybininkas (ataskaita, ne kiekvieno veiksmo prašymas).
@@ -125,7 +125,7 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 
 - AI eksperimentas – pirmas.
 - Merchant Center – iki komercinio paleidimo.
-- Kainų istorija – nuo pirmos dienos.
+- **Vidinė** kainų istorija – nuo pirmos dienos (nepublikojama).
 - Būklės informacija – nuo pirmos dienos.
 - Likutis ir rezervacija – nuo pirmo checkout.
 - Backup – nuo pirmos produkcinės dienos.

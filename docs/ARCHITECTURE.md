@@ -50,7 +50,7 @@ Pirkėjas / darbuotojas
    PostgreSQL 18
    ├─ commerce
    ├─ AI runs / sources / costs
-   ├─ price history
+   ├─ internal price history (not public)
    ├─ jobs (pg-boss)
    └─ analytics
         │
@@ -95,7 +95,7 @@ tests/                     # unit, e2e, a11y
 | `variants` | Variantai (dydis/spalva) ten, kur taikoma |
 | `inventory` | `quantity`, `reserved`; `available = quantity - reserved` |
 | `media` | Nuotraukos, alt, variantai, blurhash |
-| `price_history` | Append-only: kaina, data, priežastis, aktorius |
+| `price_history` | Append-only: kaina, data, priežastis, aktorius; **vidinė, nepublikojama** |
 | `orders`, `order_items` | Užsakymo snapshot'ai |
 | `reservations` | Laikinas likučio užblokavimas |
 | `payments`, `refunds` | Teikėjo būsena, idempotencija |
@@ -124,7 +124,7 @@ tests/                     # unit, e2e, a11y
 - **Kaina ir būklė niekada nekopijuojamos automatiškai** be validacijos.
 - **Užsakymas nemutuoja istorijos** – pavadinimas, variantas, kaina, PVM įrašomi į `order_items`.
 - **Kiekvienas AI faktas turi `ai_sources` įrašą** arba `null` / „nežinoma“.
-- **Kiekvienas kainos pakeitimas** – `price_history` įrašas su priežastimi.
+- **Kiekvienas kainos pakeitimas** – `price_history` įrašas su priežastimi. Tai vidinė audito / teisės istorija; viešo kainų kelio, kainų kritimų ar „kodėl pigiau“ API nėra (D-021).
 
 ## 6. AI pipeline
 

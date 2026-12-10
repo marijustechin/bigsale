@@ -1,6 +1,6 @@
-# BigSale – antrasis vizualinis prototipas (Modern Pop)
+# BigSale – Modern Pop prototipas (po verslo patikslinimų)
 
-Antroji BigSale interpretacija, paremta fizinės parduotuvės Pop Art / Comic Book identitetu. Tai **ne produkcinė parduotuvė**: nėra backend'o, mokėjimų, duomenų bazės ar autentifikacijos.
+Modern Pop BigSale interpretacija, paremta fizinės parduotuvės Pop Art / Comic Book identitetu. Tai **ne produkcinė parduotuvė**: nėra backend'o, mokėjimų, duomenų bazės ar autentifikacijos.
 
 **Pirmasis prototipas išsaugotas palyginimui:** [`../prototype-v1/index.html`](../prototype-v1/index.html).
 
@@ -18,11 +18,12 @@ python -m http.server 4173 --directory .
 ## Ką galima išbandyti
 
 - **Paieška:** matomas laukas header'yje; filtras veikia iš karto.
-- **Atradimas:** kompaktiškas hero, kategorijų chips, pasiūlymų chips, 36 demo prekės.
-- **Prekė:** būklės pasas, kainos kelias, pristatymas, „į krepšelį“.
+- **Atradimas:** kompaktiškas hero, kategorijų chips, biudžeto chips, 36 demo prekės.
+- **Kolekcijos:** savaitės akcijos, iki 10 €, naujausios, prekės ženklai.
+- **Prekė:** prekė → kaina → aprašymas → savybės → pirkimas; būklė ir komplektacija – suskleistas blokas. **Nėra** kainos kelio, „kodėl pigiau“ ar viešos kainų istorijos.
 - **Krepšelis:** kiekiai, demo nemokamo pristatymo progresas, demo kiekio nuolaida.
-- **Norai:** širdis prie prekės.
-- **Filtrai:** kategorija, būklė, kaina.
+- **Mėgstamos:** širdis prie prekės.
+- **Filtrai:** kategorija, būklė, kaina, prekės ženklas.
 - **Checkout:** „Apmokėti · demo“ rodo pranešimą, kad mokėjimai neveikia.
 
 ## Vizualinė kryptis
@@ -51,7 +52,8 @@ prototype/
 │  ├─ bigsale-logo.webp
 │  └─ products/          # 36 demo nuotraukos + CREDITS.md
 ├─ preview-mobile.png
-└─ preview-desktop.png
+├─ preview-desktop.png
+└─ preview-pdp.png
 ```
 
 ## Apribojimai

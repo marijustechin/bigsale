@@ -70,6 +70,16 @@ Ne IT specialistas. Fiziškai dirba sandėlyje: priima, fotografuoja, pakuoja, s
 
 🟡 **„Pigiausia“ nėra strategija.** Prieš Vinted dėvėtų drabužių kaina nelaimėsime. Laimime stock'u, technika, pažeistomis pakuotėmis, patikimumu ir greičiu. Dėvėti drabužiai – srauto magnetas, bet marža greičiausiai ateis iš kitur. Tai reikia patikrinti su realia Eimanto asortimento struktūra.
 
+### 4.1 Komercinė filosofija
+
+✅ **BigSale – išparduotuvė, parduodanti prekes patraukliomis kainomis.** Nereikia aiškinti, „kodėl pigu“, ir neugdome pirkėjų įpročio laukti, kol prekė atpigs.
+
+- Nėra viešos kainų istorijos, „kainos kelio“, „kodėl pigiau“ bloko ar „kainų kritimų“ srauto.
+- Nuolatinis viešas kainų mažėjimas nesudaro įspūdžio, kad prekė nepaklausi.
+- Akcijos ir nuolaidos – kampanijos, ne nuolatinė vieša kainodaros mechanika.
+- **Vidinė automatinė kainodara ir vidinė kainų istorija išlieka** – auditui, teisei ir sprendimams. Jos nepublikojamos.
+- Būklė, defektai, komplektacija ir patvirtinti testai rodomi sąžiningai, bet PDP pirmiausia yra prekė, kaina, aprašymas, savybės ir pirkimas.
+
 ## 5. Principai
 
 1. **Mobile-first abiem pusėms** – pirkėjui ir darbuotojui.
@@ -227,11 +237,11 @@ Jei žinoma individuali – naudojama ji.
 
 ❓ Partijos pelningumo, pardavimo žemiau vidutinės savikainos ir konkrečių kainodaros apribojimų **nepatvirtiname** – juos deriname su savininku ir buhalterija.
 
-### 9.4 Kainų istorija ir teisė
+### 9.4 Vidinė kainų istorija ir teisė
 
-✅ Kainų istorija ir sprendimų atsekamumas nuo pradžių.
+✅ Vidinė kainų istorija ir sprendimų atsekamumas nuo pradžių. Ji naudojama auditams, teisiniams reikalavimams ir kainodaros sprendimams, bet **nepublikojama pirkėjui**.
 
-🟡 Teisinis niuansas: skelbiant kainos sumažinimą, „ankstesnė kaina“ turi būti **mažiausia paties pardavėjo kaina per paskutines 30 dienų** ([EUR-Lex](<https://eur-lex.europa.eu/legal-content/LT/TXT/PDF/?uri=CELEX:52021XC1229(06)>)). Tai nereiškia, kad reikia laukti 30 dienų – sumažinti galima bet kada, bet be 30 dienų istorijos negalima skelbti „sumažinimo“. Naujai prekei – „mūsų kaina“, ne „−40 %“.
+🟡 Teisinis niuansas: skelbiant kainos sumažinimą, „ankstesnė kaina“ turi būti **mažiausia paties pardavėjo kaina per paskutines 30 dienų** ([EUR-Lex](<https://eur-lex.europa.eu/legal-content/LT/TXT/PDF/?uri=CELEX:52021XC1229(06)>)). Tai nereiškia, kad reikia laukti 30 dienų – sumažinti galima bet kada, bet be 30 dienų istorijos negalima skelbti „sumažinimo“. Naujai prekei – „mūsų kaina“, ne „−40 %“. Ši istorija – vidinė, ne viešas kainų kelias.
 
 ### 9.5 Partijos ekonomika
 
@@ -239,9 +249,9 @@ Jei žinoma individuali – naudojama ji.
 
 ### 9.6 Akcijos
 
-✅ Kiekio ir krepšelio nuolaidos, teminės akcijos, kainų mažinimas, nemokamo pristatymo slenksčiai, naujų prekių kolekcijos.
+✅ Kiekio ir krepšelio nuolaidos, teminės akcijos, nemokamo pristatymo slenksčiai, naujų prekių ir sezoninės kolekcijos.
 
-🟡 Siūlomi mechanizmai: kiekio nuolaida, krepšelio nuolaida, nemokamas pristatymas, kategorijos/sezono akcija, kuponas, kainos kritimo pranešimas, rinkinio kūrėjas. Nuolaidų kombinavimas – deterministinis, be dvigubų akcijų.
+🟡 Siūlomi mechanizmai: kiekio nuolaida, krepšelio nuolaida, nemokamas pristatymas, kategorijos/sezono akcija, kuponas, rinkinio kūrėjas. Nuolaidų kombinavimas – deterministinis, be dvigubų akcijų. **Nenaudojame kainos kritimo pranešimų** – jie skatina laukti, o ne pirkti dabar.
 
 ### 9.7 Mažos vertės ekonomika
 
@@ -284,18 +294,18 @@ Jei žinoma individuali – naudojama ji.
 |---|---|
 | **Tiesiog naršau** | Įdomios prekės, naujienos, kolekcijos, netikėtumai |
 | **Ieškau konkrečiai** | Paieška, filtrai, tiksli informacija, palyginimas |
-| **Medžioju akcijas** | Kainų kritimai, kiekio nuolaidos, „ką apsimoka pirkti kartu“ |
+| **Ieškau pasiūlymų** | Savaitės akcijos, kiekio nuolaidos, biudžeto kolekcijos, „ką apsimoka pirkti kartu“ |
 | **Noriu greitai pirkti** | Trumpas checkout, aiški suma, greitas pristatymas |
 
 Neoptimizuojame visko vienam scenarijui. Pirmi trys gali būti pagrindinis pranašumas.
 
 ### 11.2 Atradimas
 
-Naujienų srautas, biudžeto kolekcijos („Iki 5 €“, „Iki 10 €“), kainų kritimai, sezoninės kolekcijos, panašūs daiktai.
+Naujienų srautas, savaitės akcijos, biudžeto kolekcijos („Iki 5 €“, „Iki 10 €“), prekės ženklai, sezoninės kolekcijos, panašūs daiktai. **Jokių viešų kainų kritimų ar kainų istorijos.**
 
 ### 11.3 PDP
 
-Galerija su defektų artiniais, būklės blokas, „kodėl pigiau“, kainos kelias, pristatymo data, „į krepšelį“, panašūs.
+Produkto galerija, prekės ženklas, pavadinimas, kaina, trumpas aprašymas, savybės, pristatymas ir „į krepšelį“. Būklė, defektai ir komplektacija – aiškiai prieinami, bet suskleisti žemiau pirkimo veiksmo; tai ne techninės ekspertizės ataskaita. Jokių „kodėl pigiau“ ir kainos kelio.
 
 ### 11.4 Krepšelis
 
@@ -311,7 +321,7 @@ Svečio checkout'as, 7–8 laukai, bankų nuorodos, kortelės, Apple/Google Pay,
 - Faktai turi šaltinį.
 - Defektai rodomi.
 - Komplektacija aiški.
-- Kaina skaidri.
+- Kaina aiški, be viešos kainų istorijos.
 - Grąžinimas paprastas (14 d.).
 - Jokių netikrų laikmačių, išpūstų kainų, melagingų likučių.
 - `AggregateRating` – tik su tikrais atsiliepimais.

@@ -48,12 +48,12 @@
     <nav class="main-nav" aria-label="Pagrindinė navigacija">
       <a href="#feed">Naujausios</a>
       <a href="#categories">Kategorijos</a>
-      <a href="#drops">Kainų kritimai</a>
+      <a href="#collections">Akcijos</a>
       <a href="#sale">Išpardavimas</a>
     </nav>
 
     <div class="header-actions">
-      <button class="icon-btn" data-open="wishlist" aria-label="Norų sąrašas">
+      <button class="icon-btn" data-open="wishlist" aria-label="Mėgstamos">
         <svg class="icon"><use href="#i-heart"/></svg>
         <span class="count" data-wish-count>0</span>
       </button>
@@ -73,7 +73,7 @@
       <p class="hero-sub">Naujos, naudotos ir sandėlio likučių prekės. Sąžininga būklė, aiškios kainos, greitas pristatymas.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#feed">Naršyti prekes <svg class="icon"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost" href="#drops">Kainų kritimai</a>
+        <a class="btn btn-ghost" href="#collections">Savaitės akcijos</a>
       </div>
       <ul class="hero-facts">
         <li><strong>36</strong><span>demo prekės</span></li>
@@ -103,11 +103,23 @@
     </div>
     <div class="category-chips" id="categoryChips"></div>
     <div class="offer-chips" id="offerChips">
+      <button data-budget="5">Iki 5 €</button>
       <button data-budget="10">Iki 10 €</button>
       <button data-budget="20">Iki 20 €</button>
       <button data-budget="new">Nauja</button>
       <button data-budget="used">Naudota</button>
-      <button data-budget="sale">Išpardavimas</button>
+    </div>
+  </section>
+
+  <section class="collections" id="collections">
+    <div class="section-head">
+      <div><p class="eyebrow">Pasiūlymai</p><h2>Kolekcijos</h2></div>
+      <a href="#feed">Visos prekės <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="collection-grid" id="collectionGrid"></div>
+    <div class="brand-row" id="brandRow" hidden>
+      <span class="brand-row-title">Prekės ženklai</span>
+      <div class="brand-strip" id="brandStrip"></div>
     </div>
   </section>
 
@@ -131,14 +143,6 @@
     <div class="filter-chips" id="filterChips"></div>
     <div class="product-grid" id="productGrid"></div>
     <p class="demo-note">Demonstracinis asortimentas · prekės, kainos ir būklė iliustracinės. Realus BigSale asortimentas bus atskirtas.</p>
-  </section>
-
-  <section class="drops" id="drops">
-    <div class="section-head">
-      <div><p class="eyebrow">Sąžiningi nuolaidų ženklai</p><h2>Kainų kritimai</h2></div>
-      <span class="section-note">Tikri kainų pokyčiai, ne laikmačiai</span>
-    </div>
-    <div class="drops-track" id="dropsTrack"></div>
   </section>
 
   <section class="sale-banner" id="sale">
@@ -171,7 +175,7 @@
     <div class="footer-links">
       <a href="#feed">Naujausios prekės</a>
       <a href="#categories">Kategorijos</a>
-      <a href="#drops">Kainų kritimai</a>
+      <a href="#collections">Akcijos</a>
       <a href="#sale">Išpardavimas</a>
     </div>
     <div class="footer-links">
@@ -190,7 +194,7 @@
 <nav class="bottom-nav" aria-label="Mobilioji navigacija">
   <a href="#" class="active"><svg class="icon"><use href="#i-home"/></svg><span>Namai</span></a>
   <button id="navSearch"><svg class="icon"><use href="#i-search"/></svg><span>Paieška</span></button>
-  <button data-open="wishlist"><svg class="icon"><use href="#i-heart"/></svg><span>Norai</span><em data-wish-count>0</em></button>
+  <button data-open="wishlist"><svg class="icon"><use href="#i-heart"/></svg><span>Mėgstamos</span><em data-wish-count>0</em></button>
   <button data-open="cart"><svg class="icon"><use href="#i-bag"/></svg><span>Krepšelis</span><em data-cart-count>0</em></button>
   <button data-open="account"><svg class="icon"><use href="#i-user"/></svg><span>Paskyra</span></button>
 </nav>
@@ -206,9 +210,9 @@
   <footer class="drawer-foot" id="cartFoot"></footer>
 </aside>
 
-<aside class="drawer wishlist-drawer" id="wishlistDrawer" aria-hidden="true" aria-label="Norų sąrašas">
+<aside class="drawer wishlist-drawer" id="wishlistDrawer" aria-hidden="true" aria-label="Mėgstamos">
   <header class="drawer-head">
-    <h2>Norai</h2>
+    <h2>Mėgstamos</h2>
     <button class="icon-btn" data-close aria-label="Uždaryti"><svg class="icon"><use href="#i-close"/></svg></button>
   </header>
   <div class="drawer-body" id="wishlistBody"></div>

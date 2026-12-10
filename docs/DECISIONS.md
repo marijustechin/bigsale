@@ -1,7 +1,7 @@
 # DECISIONS.md
 
 > **Sprendimų žurnalas.** Fiksuoja, ką nusprendėme ir kodėl. Neužgožia `PRODUCT.md`.
-> **Versija:** 2.0 · **Data:** 2026-12-10
+> **Versija:** 2.1 · **Data:** 2026-12-10
 
 ---
 
@@ -33,13 +33,17 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | D-010 | Katalogas: partija → įrašas → vienetas | Priimta | Modelio specifikacijos bendros, fizinė būklė individuali |
 | D-011 | Vienodų prekių specifikacijas galima kopijuoti, būklės – ne | Priimta | Batch taupo AI kaštus, bet ne būklės tikslumą |
 | D-012 | Savikaina – vidutinė partijos vieneto, kaina – rinkos | Priimta | Marža vertinama partijos lygmenyje |
-| D-013 | Kainų istorija ir sprendimų atsekamumas nuo pradžių | Priimta | 30 d. „ankstesnės kainos“ taisyklė įgyvendinama |
+| D-013 | **Vidinė** kainų istorija ir sprendimų atsekamumas nuo pradžių | Priimta | 30 d. „ankstesnės kainos“ taisyklė; istorija nepublikojama |
 | D-014 | Autonominė kainodara tik savininko politikos ribose | Priimta | Už ribų – išimtis žmogui |
 | D-015 | Ne SaaS, ne marketplace, ne universalus konstruktorius | Priimta | Reuse per branduolį + profilį, ne per konfigūratorių |
 | D-016 | Merchant Center feed – P1, iki komercinio paleidimo | Priimta | SEO ir Shopping nuo starto, ne po metų |
 | D-017 | Aiškus dokumentų autoritetas: AGENTS → PRODUCT → DECISIONS → task → ARCHITECTURE | Priimta | Agentas neperskaito 3 000 eilučių prieš mygtuko taisymą |
 | D-018 | Vienas faktas – viena vieta; dokumentai neplėčiami be poreikio | Priimta | Mažiau prieštaravimų |
 | D-019 | ADR – tik sunkiai atsukamiems / kelių modulių sprendimams | Priimta | Jokios „3 failai → ADR“ taisyklės |
+| D-020 | Modern Pop vizualinė kryptis patvirtinta kaip tolesnio dizaino pagrindas | Priimta | Paletė, oficialus logotipas, komiksas tik promo blokuose |
+| D-021 | Jokios viešos kainų istorijos, „kainos kelio“, „kodėl pigiau“ ar „kainų kritimų“ | Priimta | Akcijos – kampanijos; vidinė automatinė kainodara ir vidinė istorija lieka |
+| D-022 | PDP pirmiausia rodo prekę, kainą, aprašymą, savybes ir pirkimą; būklė – suskleista | Priimta | Būklė, defektai ir komplektacija prieinami, bet ne ekspertizės ataskaita |
+| D-023 | „Mėgstamos“ vietoje „Norų“; komercinės kolekcijos vietoje kainų kritimų | Priimta | Savaitės akcijos, biudžetas, prekės ženklai, naujausios |
 
 ## 3. Pakeisti / atšaukti sprendimai
 
@@ -47,13 +51,15 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 |---|---|---|---|
 | S-001 | Madų outlet'as kaip niša | Pakeista | BigSale – įvairių kategorijų nebrangių prekių parduotuvė |
 | S-002 | 65 € AOV tikslas | Atšauktas | Skaičius buvo hipotezė, ne sprendimas |
-| S-003 | Fiksuoti šriftai, spalvos, animacijų trukmė | Atidėta | Sprendžiama pagal prototipą |
+| S-003 | Fiksuoti šriftai, spalvos, animacijų trukmė | Pakeista | Modern Pop patvirtintas (D-020) |
 | S-004 | Absoliutus „jokių trečiųjų šalių servisų“ draudimas | Pakeista | LLM API leidžiamos; savas – tik commerce branduolys |
 | S-005 | AI derybininkas kaip aktyvi funkcija | Atidėta | Reikia sell-through ir kainodaros duomenų |
 | S-006 | „Daugiau nei 3 failai → ADR“ | Atšauktas | Failų skaičius neparodo sprendimo reikšmingumo |
 | S-007 | 21 % PVM kaip standartinis visoms prekėms | Atidėta | Reikia buhalterijos atsakymo dėl naudotų prekių |
 | S-008 | „Reikia laukti 30 dienų prieš mažinant kainą“ | Pakeista | Sumažinti galima bet kada; „ankstesnė kaina“ – mažiausia per 30 d. |
 | S-009 | L3 be vartų / išimčių | Pakeista | L3 su kategorijų vartais, išimtimis ir periodiniu auditu |
+| S-010 | Vieša kainų istorija / kainos kelias / kainų kritimai | Pakeista | D-021: neviešiname; vidinė istorija lieka |
+| S-011 | Kilmės kortelė „Kodėl pigiau“ | Pakeista | D-022: būklė ir komplektacija – suskleistas blokas |
 
 ## 4. Atidėti sprendimai
 

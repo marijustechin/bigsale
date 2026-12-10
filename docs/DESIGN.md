@@ -23,7 +23,7 @@ Pagal juos vertiname kiekvieną sprendimą:
 |---|---|---|
 | **Tiesiog naršau** | Įdomios prekės, naujienos, netikėtumai | Naujienų srautas, kolekcijos, redakciniai blokai |
 | **Ieškau konkrečiai** | Paieška, filtrai, tiksli info, palyginimas | Paieška, filtrai, PDP detalės |
-| **Medžioju akcijas** | Kainų kritimai, kiekio nuolaidos, „ką pirkti kartu“ | Kainos kelias, krepšelio pasiūlymai, kolekcijos |
+| **Ieškau pasiūlymų** | Savaitės akcijos, kiekio nuolaidos, „ką pirkti kartu“ | Krepšelio pasiūlymai, kolekcijos, biudžeto filtrai |
 | **Noriu greitai pirkti** | Trumpas checkout, aiški suma | Checkout, mokėjimai, pristatymas |
 
 **Neoptimizuojame visko vienam scenarijui.** Pirmi trys gali būti pagrindinis BigSale pranašumas.
@@ -32,10 +32,12 @@ Pagal juos vertiname kiekvieną sprendimą:
 
 ### 3.1 Namai / atradimas
 
+**Neviešiname kainų istorijos, kainos kelio, „kodėl pigiau“ ar kainų kritimų.** Akcijos – kampanijos, ne nuolatinis kainų mažėjimas.
+
 - „Naujausios prekės“ – naujausi įrašai.
 - Kategorijų plytelės.
 - Biudžeto kolekcijos: „Iki 5 €“, „Iki 10 €“, „Iki 20 €“.
-- „Kaina krito“ – tikri kritimai.
+- Komercinės kolekcijos: savaitės akcijos, naujausios prekės, prekės ženklai.
 - Sezoninės / teminės kolekcijos.
 - Pasitikėjimo juosta: 14 d. grąžinimas, paštomatai, saugus mokėjimas.
 
@@ -48,13 +50,13 @@ Pagal juos vertiname kiekvieną sprendimą:
 
 ### 3.3 PDP
 
-- Didelė galerija, defektų artiniai.
-- Būklės blokas: lygis, priežastis, testai, komplektacija.
-- „Kodėl pigiau“.
-- Kainos kelias.
+- Prekė pirmiausia: didelė galerija, prekės ženklas, pavadinimas, kaina.
+- Trumpas aprašymas ir svarbiausios savybės.
 - Pristatymo data ir kaina.
-- „Į krepšelį“ / „Pasiūlyti kainą“ (atidėta).
+- Ryškus „į krepšelį“.
+- Būklė, defektai ir komplektacija – aiškiai prieinami, bet suskleisti žemiau pirkimo veiksmo; ne techninės ekspertizės ataskaita.
 - Panašūs daiktai.
+- **Nėra** „kodėl pigiau“ ir kainos kelio.
 
 ### 3.4 Krepšelis
 
@@ -76,7 +78,7 @@ Pagal juos vertiname kiekvieną sprendimą:
 
 ### 3.6 Radaras (ateitis)
 
-Pirkėjas nurodo, ko ieško („belaidis dulkių siurblys iki 70 €“), ir gauna pranešimą, kai atsiranda. Tai ne norų sąrašas – tai nepatenkintos paklausos signalas.
+Pirkėjas nurodo, ko ieško („belaidis dulkių siurblys iki 70 €“), ir gauna pranešimą, kai atsiranda. Tai ne mėgstamų sąrašas – tai nepatenkintos paklausos signalas.
 
 ## 4. Admin patirtis
 
@@ -109,7 +111,7 @@ Pirkėjas nurodo, ko ieško („belaidis dulkių siurblys iki 70 €“), ir gau
 - Prekės, kainos ir būklė dominuoja; tipografija moderni, sąsaja švari.
 - Prekių nuotraukos – realistiškos, įrėmintos neutralioje foto zonoje, kad atsiskirtų nuo puslapio fono.
 - Editorial sluoksnis: kolekcijos su pavadinimais ir trumpais aprašymais.
-- Parašas: būklės blokas ir kainos kelias.
+- Parašas: būklės blokas, be viešos kainų istorijos.
 
 **Ko nedarome:** auto-sukamų karuselių, parallax, popup'ų, dark patterns, netikrų laikmačių, išpūstų kainų, acid lime akcento.
 

@@ -18,26 +18,39 @@ const CONDITION_CLASS = {
   "Su trūkumais": "condition-defect"
 };
 
-const P = (id, brand, name, category, price, oldPrice, condition, reason, stock, extra = {}) => ({
-  id,
-  brand,
-  name,
-  category,
-  categoryLabel: CATEGORIES.find((c) => c.id === category)?.label || category,
-  price,
-  oldPrice,
-  condition,
-  conditionClass: CONDITION_CLASS[condition] || "condition-good",
-  reason,
-  stock,
-  image: `assets/products/${id}.jpg`,
-  checks: extra.checks || ["Patikrinta", "Komplektacija pagal nuotrauką", "Būklė atitinka aprašymą"],
-  included: extra.included || "Prekė ir priedai pagal nuotrauką",
-  defects: extra.defects || "Nėra",
-  priceHistory: [oldPrice, Math.round((oldPrice + price) / 2), price],
-  pathLabels: ["11-10", "11-25", "12-10"],
-  delivery: extra.delivery || "gruodžio 12 d."
-});
+const CATEGORY_COPY = {
+  virtuve: { desc: "Praktiška virtuvės prekė kasdieniam naudojimui.", features: ["Patvari konstrukcija", "Lengva prižiūrėti"] },
+  namai: { desc: "Namų prekė, kurią lengva pritaikyti prie savo erdvės.", features: ["Universalus dizainas", "Tinka kasdieniam naudojimui"] },
+  technika: { desc: "Technikos prekė, patikrinta prieš publikavimą.", features: ["Funkcijos patikrintos", "Komplektacija pagal aprašymą"] },
+  drabuziai: { desc: "Drabužis, kurį lengva derinti kasdien.", features: ["Dydis nurodytas", "Būklė patikrinta"] },
+  avalynes: { desc: "Avalynė, patikrinta ir paruošta nešioti.", features: ["Padas patikrintas", "Dydis nurodytas"] },
+  aksesuarai: { desc: "Aksesuaras, papildantis kasdienį stilių.", features: ["Būklė patikrinta", "Komplektacija pagal aprašymą"] }
+};
+
+const P = (id, brand, name, category, price, oldPrice, condition, reason, stock, extra = {}) => {
+  const included = extra.included || "Prekė ir priedai pagal nuotrauką";
+  const copy = CATEGORY_COPY[category] || { desc: "", features: [] };
+  return {
+    id,
+    brand,
+    name,
+    category,
+    categoryLabel: CATEGORIES.find((c) => c.id === category)?.label || category,
+    price,
+    oldPrice,
+    condition,
+    conditionClass: CONDITION_CLASS[condition] || "condition-good",
+    reason,
+    stock,
+    image: `assets/products/${id}.jpg`,
+    checks: extra.checks || ["Patikrinta", "Komplektacija pagal nuotrauką", "Būklė atitinka aprašymą"],
+    included,
+    defects: extra.defects || "Nėra",
+    description: extra.description || `${name} – ${condition.toLowerCase()} būklė. ${copy.desc}`,
+    features: extra.features || [...copy.features, `Komplektacija: ${included}`],
+    delivery: extra.delivery || "gruodžio 12 d."
+  };
+};
 
 const PRODUCTS = [
   P("pan", "TEFAL", "Keptuvė 24 cm", "virtuve", 1200, 3500, "Kaip nauja", "Pažeista pakuotė", 3, {
@@ -212,6 +225,9 @@ const PRODUCTS = [
   })
 ];
 
+const DEAL_IDS = new Set(["pan", "kettle", "lamp", "headphones", "sneakers", "handbag", "dress", "backpack"]);
+PRODUCTS.forEach((p) => { p.deal = DEAL_IDS.has(p.id); });
+
 const FREE_SHIPPING = 3000;
 const SHIPPING = 249;
 const BUNDLE_MIN = 3;
@@ -221,6 +237,7 @@ const state = {
   wishlist: new Set(),
   category: "visos",
   condition: "visos",
+  brand: "visos",
   budget: null,
   maxPrice: null,
   search: "",
@@ -240,10 +257,11 @@ function filteredProducts() {
 
   if (state.category !== "visos") list = list.filter((p) => p.category === state.category);
   if (state.condition !== "visos") list = list.filter((p) => p.condition === state.condition);
+  if (state.brand !== "visos") list = list.filter((p) => p.brand === state.brand);
   if (state.budget != null) {
     if (state.budget === "new") list = list.filter((p) => p.condition === "Nauja" || p.condition === "Kaip nauja");
     else if (state.budget === "used") list = list.filter((p) => p.condition !== "Nauja" && p.condition !== "Kaip nauja");
-    else if (state.budget === "sale") list = list.filter((p) => discountOf(p) >= 40);
+    else if (state.budget === "deal") list = list.filter((p) => p.deal);
     else list = list.filter((p) => p.price <= Number(state.budget) * 100);
   }
   if (state.maxPrice != null) list = list.filter((p) => p.price <= Number(state.maxPrice) * 100);
@@ -268,7 +286,7 @@ function cardHTML(p) {
         <span class="condition ${p.conditionClass}">${p.condition}</span>
         <span class="discount-pill">−${discountOf(p)} %</span>
         <span class="stock-pill">${p.stock === 1 ? "1 vnt." : `${p.stock} vnt.`}</span>
-        <button class="fav ${wished ? "is-active" : ""}" data-wish="${p.id}" aria-label="${wished ? "Pašalinti iš norų" : "Įdėti į norus"}" aria-pressed="${wished}">
+        <button class="fav ${wished ? "is-active" : ""}" data-wish="${p.id}" aria-label="${wished ? "Pašalinti iš mėgstamų" : "Įdėti į mėgstamas"}" aria-pressed="${wished}">
           ${icon("heart")}
         </button>
       </div>
@@ -297,8 +315,9 @@ function renderFilterChips() {
   const chips = [];
   if (state.category !== "visos") chips.push({ type: "category", label: CATEGORIES.find((c) => c.id === state.category)?.label || state.category });
   if (state.condition !== "visos") chips.push({ type: "condition", label: state.condition });
+  if (state.brand !== "visos") chips.push({ type: "brand", label: state.brand });
   if (state.budget != null) {
-    const labels = { 10: "Iki 10 €", 20: "Iki 20 €", new: "Nauja", used: "Naudota", sale: "Išpardavimas" };
+    const labels = { 5: "Iki 5 €", 10: "Iki 10 €", 20: "Iki 20 €", new: "Nauja", used: "Naudota", deal: "Savaitės akcijos" };
     chips.push({ type: "budget", label: labels[state.budget] || "" });
   }
   if (state.maxPrice != null) chips.push({ type: "price", label: `Iki ${state.maxPrice} €` });
@@ -325,18 +344,48 @@ function renderOfferChips() {
   $$("[data-budget]").forEach((b) => b.classList.toggle("is-active", state.budget === b.dataset.budget));
 }
 
-function renderDrops() {
-  const drops = PRODUCTS.filter((p) => p.oldPrice).sort((a, b) => discountOf(b) - discountOf(a)).slice(0, 8);
-  $("#dropsTrack").innerHTML = drops.map((p) => `
-    <button class="drop-card" data-open-product="${p.id}" aria-label="Atidaryti ${p.name}">
-      <img src="${p.image}" alt="${p.name}" loading="lazy">
-      <div>
-        <span class="drop-label">${icon("arrow")} Kaina krito</span>
-        <strong>${money(p.price)}</strong>
-        <s>${money(p.oldPrice)}</s>
-        <small>${p.brand} · ${p.condition}</small>
-      </div>
+function renderCollections() {
+  const dealCount = PRODUCTS.filter((p) => p.deal).length;
+  const under10 = PRODUCTS.filter((p) => p.price <= 1000).length;
+  const brandCount = new Set(PRODUCTS.map((p) => p.brand)).size;
+  const cards = [
+    { key: "sale", label: "Savaitės akcijos", count: `${dealCount} prekės`, note: "Kuruota savaitės atranka", cls: "collection-sale" },
+    { key: "under10", label: "Iki 10 €", count: `${under10} prekės`, note: "Biudžeto prekės", cls: "collection-under" },
+    { key: "newest", label: "Naujausios prekės", count: `${PRODUCTS.length} prekės`, note: "Ką tik įkelta", cls: "collection-new" },
+    { key: "brands", label: "Prekės ženklai", count: `${brandCount} ženklų`, note: "Nike, Apple, JBL…", cls: "collection-brands" }
+  ];
+  $("#collectionGrid").innerHTML = cards.map((c) => `
+    <button class="collection-card ${c.cls}" data-collection="${c.key}">
+      <span>${c.label}</span>
+      <strong>${c.count}</strong>
+      <em>${c.note}</em>
     </button>`).join("");
+}
+
+function renderBrands() {
+  const counts = {};
+  PRODUCTS.forEach((p) => (counts[p.brand] = (counts[p.brand] || 0) + 1));
+  const brands = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  $("#brandStrip").innerHTML = `<button class="brand-chip ${state.brand === "visos" ? "is-active" : ""}" data-brand="visos">Visi</button>` +
+    brands.map((b) => `<button class="brand-chip ${state.brand === b ? "is-active" : ""}" data-brand="${b}">${b} <em>${counts[b]}</em></button>`).join("");
+}
+
+function applyCollection(type) {
+  if (type === "brands") {
+    resetFilters();
+    $("#brandRow").hidden = false;
+    renderBrands();
+    $("#brandRow").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  resetFilters();
+  if (type === "sale") state.budget = "deal";
+  if (type === "under10") state.budget = "10";
+  if (type === "newest") state.sort = "featured";
+  renderCategories();
+  renderBrands();
+  renderGrid();
+  $("#feed").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* ---------- cart ---------- */
@@ -437,16 +486,16 @@ function toggleWishlist(id) {
   $$(`[data-wish="${id}"]`).forEach((btn) => {
     btn.classList.toggle("is-active", wished);
     btn.setAttribute("aria-pressed", String(wished));
-    btn.setAttribute("aria-label", wished ? "Pašalinti iš norų" : "Įdėti į norus");
+    btn.setAttribute("aria-label", wished ? "Pašalinti iš mėgstamų" : "Įdėti į mėgstamas");
   });
   renderWishlist();
-  toast(wished ? "Išsaugota noruose" : "Pašalinta iš norų");
+  toast(wished ? "Išsaugota mėgstamose" : "Pašalinta iš mėgstamų");
 }
 
 function renderWishlist() {
   const items = [...state.wishlist].map(productById).filter(Boolean);
   if (!items.length) {
-    $("#wishlistBody").innerHTML = `<div class="cart-empty"><h3>Norų dar nėra</h3><p>Paspausk širdį prie prekės – ir ji atsiras čia.</p><a class="btn btn-primary" href="#feed" data-close>Naršyti prekes</a></div>`;
+    $("#wishlistBody").innerHTML = `<div class="cart-empty"><h3>Mėgstamų dar nėra</h3><p>Paspausk širdį prie prekės – ir ji atsiras čia.</p><a class="btn btn-primary" href="#feed" data-close>Naršyti prekes</a></div>`;
     return;
   }
   $("#wishlistBody").innerHTML = items.map((p) => `
@@ -458,17 +507,6 @@ function renderWishlist() {
 }
 
 /* ---------- product modal ---------- */
-
-function pathBars(p) {
-  const max = Math.max(...p.priceHistory);
-  const min = Math.min(...p.priceHistory);
-  return p.priceHistory.map((price, i) => {
-    const height = 18 + ((price - min) / (max - min || 1)) * 72;
-    const isLow = price === min;
-    const isNow = i === p.priceHistory.length - 1;
-    return `<div class="path-bar ${isLow ? "is-low" : ""} ${isNow ? "is-now" : ""}"><i style="height:${height}%"></i><b>${p.pathLabels[i] || ""}</b></div>`;
-  }).join("");
-}
 
 function openProduct(id) {
   const p = productById(id);
@@ -484,25 +522,27 @@ function openProduct(id) {
         <span class="old-price">${money(p.oldPrice)}</span>
         <span class="save">−${discountOf(p)} %</span>
       </div>
-      <div class="passport">
-        <h3>Būklės pasas</h3>
-        <dl>
-          <dt>Būklė</dt><dd>${p.condition}</dd>
-          <dt>Kodėl pigiau</dt><dd>${p.reason}</dd>
-          <dt>Defektai</dt><dd>${p.defects}</dd>
-          <dt>Komplektacija</dt><dd>${p.included}</dd>
-        </dl>
-        <div class="checks">${p.checks.map((c) => `<span>${icon("check")}${c}</span>`).join("")}</div>
-      </div>
-      <div class="price-path">
-        <div class="price-path-head"><span>Kainos kelias</span><span>ne laikmatis</span></div>
-        <div class="path-bars">${pathBars(p)}</div>
-      </div>
+      <p class="modal-desc">${p.description}</p>
+      <ul class="feature-list">
+        ${p.features.map((f) => `<li>${icon("check")}${f}</li>`).join("")}
+      </ul>
       <div class="delivery-line">${icon("arrow")} Pristatymas į paštomatą · <strong>${p.delivery}</strong> · ${money(249)}</div>
       <div class="modal-actions">
         <button class="btn btn-primary" data-add="${p.id}">Į krepšelį · ${money(p.price)}</button>
-        <button class="modal-wish ${wished ? "is-active" : ""}" data-wish="${p.id}" aria-label="Norų sąrašas" aria-pressed="${wished}">${icon("heart")}</button>
+        <button class="modal-wish ${wished ? "is-active" : ""}" data-wish="${p.id}" aria-label="Mėgstamos" aria-pressed="${wished}">${icon("heart")}</button>
       </div>
+      <details class="condition-details">
+        <summary>Būklė ir komplektacija <span class="cond-badge ${p.conditionClass}">${p.condition}</span></summary>
+        <div class="condition-body">
+          <dl>
+            <dt>Būklė</dt><dd>${p.condition}</dd>
+            <dt>Pardavimo tipas</dt><dd>${p.reason}</dd>
+            <dt>Defektai</dt><dd>${p.defects}</dd>
+            <dt>Komplektacija</dt><dd>${p.included}</dd>
+          </dl>
+          <div class="checks">${p.checks.map((c) => `<span>${icon("check")}${c}</span>`).join("")}</div>
+        </div>
+      </details>
       <div class="demo-inline">Demonstracinė prekė · realus BigSale asortimentas bus atskirtas.</div>
       <p class="cart-note">14 d. grąžinimas · Sąžiningai aprašyta būklė · Vietinis pardavėjas</p>
     </div>`;
@@ -541,6 +581,7 @@ function renderFilterOptions() {
 function resetFilters() {
   state.category = "visos";
   state.condition = "visos";
+  state.brand = "visos";
   state.budget = null;
   state.maxPrice = null;
   state.search = "";
@@ -548,8 +589,10 @@ function resetFilters() {
   if (input) input.value = "";
   const clear = $("#searchClear");
   if (clear) clear.hidden = true;
+  $("#brandRow").hidden = true;
   renderFilterOptions();
   renderCategories();
+  renderBrands();
   renderGrid();
 }
 
@@ -666,12 +709,30 @@ document.addEventListener("click", (e) => {
     return;
   }
 
+  const collection = e.target.closest("[data-collection]");
+  if (collection) {
+    e.preventDefault();
+    applyCollection(collection.dataset.collection);
+    return;
+  }
+
+  const brand = e.target.closest("[data-brand]");
+  if (brand) {
+    e.preventDefault();
+    state.brand = brand.dataset.brand;
+    renderBrands();
+    renderGrid();
+    $("#feed").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
   const clear = e.target.closest("[data-clear]");
   if (clear) {
     const type = clear.dataset.clear;
     if (type === "all") resetFilters();
     if (type === "category") { state.category = "visos"; renderCategories(); }
     if (type === "condition") state.condition = "visos";
+    if (type === "brand") { state.brand = "visos"; renderBrands(); }
     if (type === "budget") state.budget = null;
     if (type === "price") state.maxPrice = null;
     if (type === "search") {
@@ -758,7 +819,8 @@ $("#navSearch").addEventListener("click", () => {
 
 renderCategories();
 renderOfferChips();
-renderDrops();
+renderCollections();
+renderBrands();
 renderGrid();
 renderCart();
 renderWishlist();

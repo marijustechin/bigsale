@@ -1,7 +1,7 @@
 # BACKLOG.md
 
 > **Funkcijos ir idėjos.** Prioritetai – hipotezės, ne įsipareigojimai. Produkto tiesa – `PRODUCT.md`.
-> **Versija:** 2.0 · **Data:** 2026-12-10
+> **Versija:** 2.1 · **Data:** 2026-12-10
 
 ---
 
@@ -16,13 +16,13 @@
 | B-005 | Katalogas ir patraukli parduotuvė | P0 | Prototipas |
 | B-006 | Prekių vietos ir identifikavimas | P0 | Grupės ID / QR |
 | B-007 | Krepšelis, užsakymai, mokėjimai | P0 | Fazė 1 |
-| B-008 | Kainų istorija | P0 | Nuo pirmos dienos |
+| B-008 | **Vidinė** kainų istorija | P0 | Nuo pirmos dienos; nepublikojama |
 | B-009 | Būklės informacija | P0 | Paprastas PDP blokas |
 | B-010 | Kiekio ir krepšelio akcijos | P1 | Fazė 2 |
 | B-011 | Automatinė kainodaros politika | P1 | Fazė 3 |
 | B-012 | Merchant Center | P1 | Iki komercinio paleidimo |
 | B-013 | Balso pastabos | P1 | Admin |
-| B-014 | Užsigulėjusių prekių išpardavimas | P1 | Amžiaus laiptai |
+| B-014 | Užsigulėjusių prekių išpardavimas | P1 | Vidinė taisyklė, ne viešas kainų kritimas |
 | B-015 | Partijų ekonomikos suvestinė | P1 | Savininko kokpitas |
 | B-016 | BigSale radaras | P2 | Nepatenkinta paklausa |
 | B-017 | AI komercijos vadybininkas | P2 | Ataskaita, ne prašymai |
@@ -30,6 +30,8 @@
 | B-019 | Natūralios kalbos paieška | P2 | Vėliau |
 | B-020 | AI derybininkas | P3 | Atidėta |
 | B-021 | Šokolado meistrų parduotuvė | P3 | Reuse testas |
+| B-022 | Komercinės kolekcijos | P1 | Savaitės akcijos, biudžetas, prekės ženklai |
+| B-023 | Mėgstamos | P1 | Išsaugotų prekių sąrašas |
 
 P0 – pagrindas ir pirmi bandymai. P1 – komerciniam paleidimui. P2 – augimas. P3 – vėliau.
 
@@ -37,9 +39,9 @@ P0 – pagrindas ir pirmi bandymai. P1 – komerciniam paleidimui. P2 – augima
 
 | ID | Idėja | Vertė | Statusas |
 |---|---|---|---|
-| I-001 | Būklės pasas (Condition Passport) | Pasitikėjimas, mažiau grąžinimų | P0, paprastas blokas |
-| I-002 | Kainos kelias (Price Path) | Sąžiningumas, teisė | P0 |
-| I-003 | Kilmės kortelė | „Kodėl pigiau“ | P0, paprastas blokas |
+| I-001 | Būklės ir komplektacijos blokas | Pasitikėjimas, mažiau grąžinimų | P0, suskleistas PDP blokas |
+| I-002 | Kainos kelias (Price Path) | Sąžiningumas, teisė | Atmesta (D-021) |
+| I-003 | Kilmės kortelė „Kodėl pigiau“ | Sąžiningumas | Atmesta (D-022) |
 | I-004 | Biudžeto kolekcijos | Atradimas | P0 |
 | I-005 | Išmanusis krepšelis | AOV, nemokamas pristatymas | P1 |
 | I-006 | Dienos lašas | Įprotis, sugrįžimas | P1 |
@@ -50,13 +52,14 @@ P0 – pagrindas ir pirmi bandymai. P1 – komerciniam paleidimui. P2 – augima
 | I-011 | Periodinis auditas | Kokybė be peržiūros | P1 |
 | I-012 | Grąžinimo ratas | Vertės atgavimas | P1 |
 | I-013 | Rinkinio kūrėjas | AOV | P2 |
-| I-014 | Kainos kritimo pranešimai | Sugrįžimas | P2 |
+| I-014 | Kainos kritimo pranešimai | Sugrįžimas | Atmesta (D-021) |
 | I-015 | AI merchandising | Automatinės kolekcijos | P2 |
 | I-016 | Radaras | Nepatenkinta paklausa | P2 |
 | I-017 | AI komercijos vadybininkas | Automatizuota prekyba | P2 |
 | I-018 | Natūralios kalbos paieška | Atradimas | P3 |
 | I-019 | Pakavimo sąrašų importas | Admin efektyvumas | P3 |
 | I-020 | AI derybininkas | Sell-through | P3, atidėta |
+| I-021 | Prekės ženklų naršymas | Atradimas | P1 |
 
 ## 3. Ateities galimybės
 

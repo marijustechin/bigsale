@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena:** harness v2 sutvarkytas; paruoštas BS-001 eksperimentas; sukurtas antrasis Modern Pop prototipas, pirmasis išsaugotas palyginimui.
+**Būsena:** harness v2 sutvarkytas; paruoštas BS-001 eksperimentas; Modern Pop prototipas atnaujintas pagal 2026-12-10 verslo patikslinimus, pirmasis prototipas išsaugotas palyginimui.
 
 ## Dokumentai
 
@@ -22,7 +22,7 @@ Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotoja
 
 ## Vizualiniai prototipai
 
-**v2 – Modern Pop (dabartinis):** [`prototype/`](prototype/) – 36 demo prekės su realistiškomis nuotraukomis, oficialus logotipas, paletė #FAF9F6 / #171717 / #F5D840 / #CE2857 / #1599DC, kompaktiškas hero, matomas paieškos laukas, 5 prekių kolonos desktop, 2 – telefone.
+**Modern Pop (dabartinis, po 2026-12-10 patikslinimų):** [`prototype/`](prototype/) – 36 demo prekės su realistiškomis nuotraukomis, oficialus logotipas, paletė #FAF9F6 / #171717 / #F5D840 / #CE2857 / #1599DC, kompaktiškas hero, matomas paieškos laukas, 5 prekių kolonos desktop, 2 – telefone. Prekė pirmiausia; būklė – suskleista. Komercinės kolekcijos vietoje kainų kritimų.
 
 **v1 – pirmasis prototipas (archyvas):** [`prototype-v1/`](prototype-v1/) – išsaugotas palyginimui.
 
@@ -35,6 +35,8 @@ python -m http.server 4173 --directory .
 ```
 
 ![BigSale mobile](prototype/preview-mobile.png)
+
+[PDP peržiūra](prototype/preview-pdp.png)
 
 ## Principai
 

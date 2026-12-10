@@ -1,7 +1,7 @@
 # GLOSSARY.md
 
 > **Terminai ir pavadinimų konvencijos.** Kad dokumentai, kodas ir UI reikštų tą patį.
-> **Versija:** 2.0 · **Data:** 2026-12-10
+> **Versija:** 2.1 · **Data:** 2026-12-10
 
 ---
 
@@ -14,10 +14,10 @@
 | Vienetas | `listing_unit` | Fizinis daiktas su savo būkle, nuotraukomis, vieta |
 | Variantas | `variant` | Dydis / spalva / kitas pasirinkimas |
 | Būklė | `condition` | Daikto fizinė būklė (Nauja … Dalys) |
-| Priežastis | `discount_reason` | Kodėl pigiau (stock, pakuotė, naudota…) |
+| Priežastis | `discount_reason` | Pardavimo tipas (stock, pakuotė, naudota); ne viešas „kodėl pigiau“ |
 | Savikaina | `cost` | Partijos vieneto savikaina |
 | Kaina | `price` | Pardavimo kaina, bruto, centais |
-| Kainų istorija | `price_history` | Append-only kainos pakeitimų žurnalas |
+| Vidinė kainų istorija | `price_history` | Append-only audito / teisinis žurnalas; **nepublikojama** |
 | Rezervacija | `reservation` | Laikinas likučio užblokavimas |
 | Išimtis | `exception` | Prekė, kurios AI neapdorojo patikimai |
 | AI paleidimas | `ai_run` | Vienas AI apdorojimo etapas |
@@ -28,9 +28,10 @@
 | Periodinis auditas | `periodic audit` | Kokybės imtis, ne nuolatinė peržiūra |
 | Radaras | `radar` | Pirkėjo poreikio pranešimas, kai atsiranda prekė |
 | Išmanusis krepšelis | `smart cart` | Pasiūlymas, kaip pasiekti slenkstį / sutaupyti |
-| Kainos kelias | `price path` | Kainos istorijos vizualizacija |
-| Kilmės kortelė | `provenance card` | Iš kur prekė, kodėl pigiau |
-| Būklės pasas | `condition passport` | Standartizuotas būklės dokumentas |
+| Kainos kelias | `price path` | **Nebenaudojama** (D-021) |
+| Būklės ir komplektacijos blokas | `condition details` | Suskleistas PDP blokas: būklė, defektai, komplektacija, testai |
+| Mėgstamos | `wishlist` | Išsaugotų prekių sąrašas (vietoje „Norų“) |
+| Komercinės kolekcijos | `commercial collections` | Savaitės akcijos, biudžetas, prekės ženklai, naujausios |
 
 ## 2. Techniniai terminai
 
