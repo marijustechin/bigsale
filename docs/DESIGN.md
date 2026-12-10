@@ -21,7 +21,7 @@ Pagal juos vertiname kiekvieną sprendimą:
 
 | Scenarijus | Ko reikia | Kur investuojame |
 |---|---|---|
-| **Tiesiog naršau** | Įdomūs radiniai, naujienos, netikėtumai | Naujienų srautas, kolekcijos, redakciniai blokai |
+| **Tiesiog naršau** | Įdomios prekės, naujienos, netikėtumai | Naujienų srautas, kolekcijos, redakciniai blokai |
 | **Ieškau konkrečiai** | Paieška, filtrai, tiksli info, palyginimas | Paieška, filtrai, PDP detalės |
 | **Medžioju akcijas** | Kainų kritimai, kiekio nuolaidos, „ką pirkti kartu“ | Kainos kelias, krepšelio pasiūlymai, kolekcijos |
 | **Noriu greitai pirkti** | Trumpas checkout, aiški suma | Checkout, mokėjimai, pristatymas |
@@ -32,7 +32,7 @@ Pagal juos vertiname kiekvieną sprendimą:
 
 ### 3.1 Namai / atradimas
 
-- „Šiandienos radiniai“ – naujausi įrašai.
+- „Naujausios prekės“ – naujausi įrašai.
 - Kategorijų plytelės.
 - Biudžeto kolekcijos: „Iki 5 €“, „Iki 10 €“, „Iki 20 €“.
 - „Kaina krito“ – tikri kritimai.
@@ -101,16 +101,19 @@ Pirkėjas nurodo, ko ieško („belaidis dulkių siurblys iki 70 €“), ir gau
 
 ## 5. Vizualinė kryptis
 
-🟡 **Nefiksuojame spalvų, šriftų ir tikslių išdėstymų.** Pateikiame kryptį, kurią vertinsime prototipe:
+✅ **Modern Pop** – fizinės parduotuvės Pop Art / Comic Book identiteto modernizacija internetui.
 
-- Tvarkingas sandėlis, ne skelbimų portalas.
-- Šiltas, neutralus fonas; stipri tipografija; vienas signalinis akcentas.
-- Nuotraukos – vienodo stiliaus, tarsi katalogo.
-- Jokių stock nuotraukų, filtrų, netikrų gyvenimo scenarijų.
+- Fonas **#FAF9F6**, juoda **#171717**, geltona **#F5D840**, raudonai rožinė **#CE2857**, mėlyna **#1599DC**.
+- Oficialus BigSale logotipas naudojamas be pakeitimų.
+- Komiksų elementai – tik promo blokuose (geltona kortelė, starburst, halftone), ne prekių kataloge.
+- Prekės, kainos ir būklė dominuoja; tipografija moderni, sąsaja švari.
+- Prekių nuotraukos – realistiškos, įrėmintos neutralioje foto zonoje, kad atsiskirtų nuo puslapio fono.
 - Editorial sluoksnis: kolekcijos su pavadinimais ir trumpais aprašymais.
-- Parašas: būklės blokas, kainos kelias, diskretiškas „rasta“ ženklas.
+- Parašas: būklės blokas ir kainos kelias.
 
-**Ko nedarome:** auto-sukamų karuselių, parallax, popup'ų, dark patterns, netikrų laikmačių, išpūstų kainų.
+**Ko nedarome:** auto-sukamų karuselių, parallax, popup'ų, dark patterns, netikrų laikmačių, išpūstų kainų, acid lime akcento.
+
+**Antrasis prototipas:** [`prototype/`](../prototype/). Pirmasis – [`prototype-v1/`](../prototype-v1/) palyginimui.
 
 ## 6. Prieinamumas ir našumas
 

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BigSale – geri radiniai, mažos kainos</title>
-  <meta name="description" content="BigSale – naujos, naudotos ir sandėlio likučių prekės už gerą kainą. Sąžininga būklė, greitas pristatymas, 14 d. grąžinimas.">
+  <title>BigSale – geros prekės, mažos kainos</title>
+  <meta name="description" content="BigSale – internetinė išparduotuvė: naujos, naudotos ir sandėlio likučių prekės už mažą kainą. Sąžininga būklė, aiškios kainos, greitas pristatymas.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,34 +23,41 @@
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
+<div class="demo-bar">Demonstracinis asortimentas · 36 prekės · tik prototipui</div>
+
 <div class="announce" role="status">
-  <span>Nemokamas pristatymas nuo 30 €</span>
-  <span class="announce-dot"></span>
   <span>14 d. grąžinimas</span>
+  <span class="announce-dot"></span>
+  <span>Sąžininga būklė</span>
   <span class="announce-dot"></span>
   <span>Vietinis pardavėjas</span>
 </div>
 
 <header class="site-header">
   <div class="header-inner">
-    <a class="logo" href="#" aria-label="BigSale pradžia">BIGSALE<span>.</span></a>
+    <a class="brand" href="#" aria-label="BigSale pradžia">
+      <img src="assets/bigsale-logo.webp" alt="BigSale" class="brand-logo">
+    </a>
+
+    <form class="header-search" id="searchForm" role="search">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input id="searchInput" type="search" placeholder="Ieškoti prekių" autocomplete="off" aria-label="Ieškoti prekių">
+      <button type="button" class="search-clear" id="searchClear" aria-label="Išvalyti paiešką" hidden>×</button>
+    </form>
 
     <nav class="main-nav" aria-label="Pagrindinė navigacija">
-      <a href="#feed">Naujiena</a>
+      <a href="#feed">Naujausios</a>
       <a href="#categories">Kategorijos</a>
       <a href="#drops">Kainų kritimai</a>
       <a href="#sale">Išpardavimas</a>
     </nav>
 
     <div class="header-actions">
-      <button class="icon-btn" data-open="search" aria-label="Paieška">
-        <svg class="icon"><use href="#i-search"/></svg>
-      </button>
       <button class="icon-btn" data-open="wishlist" aria-label="Norų sąrašas">
         <svg class="icon"><use href="#i-heart"/></svg>
         <span class="count" data-wish-count>0</span>
       </button>
-      <button class="icon-btn cart-btn" data-open="cart" aria-label="Krepšelis">
+      <button class="icon-btn" data-open="cart" aria-label="Krepšelis">
         <svg class="icon"><use href="#i-bag"/></svg>
         <span class="count" data-cart-count>0</span>
       </button>
@@ -61,65 +68,58 @@
 <main>
   <section class="hero">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="pulse"></span> Nauji radiniai kasdien</p>
-      <h1>Geri radiniai.<br><span class="mark">Mažos</span> kainos.</h1>
-      <p class="hero-sub">Naujos, naudotos ir sandėlio likučių prekės. Sąžiningai aprašytos, greitai pristatomos, be loterijos.</p>
+      <p class="eyebrow"><span class="pulse"></span> Internetinė išparduotuvė</p>
+      <h1>Geros prekės.<br><span class="mark">Mažos</span> kainos.</h1>
+      <p class="hero-sub">Naujos, naudotos ir sandėlio likučių prekės. Sąžininga būklė, aiškios kainos, greitas pristatymas.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#feed">Naršyti radinius <svg class="icon"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-primary" href="#feed">Naršyti prekes <svg class="icon"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-ghost" href="#drops">Kainų kritimai</a>
       </div>
       <ul class="hero-facts">
-        <li><strong>1 vnt.</strong><span>unikalūs daiktai</span></li>
-        <li><strong>14 d.</strong><span>grąžinimas</span></li>
+        <li><strong>36</strong><span>demo prekės</span></li>
+        <li><strong>6</strong><span>kategorijos</span></li>
         <li><strong>1–3 d.</strong><span>pristatymas</span></li>
       </ul>
     </div>
 
-    <div class="hero-art" aria-hidden="true">
-      <figure class="hero-card hero-card-a">
-        <img src="assets/vacuum.svg" alt="">
-        <figcaption><span>Bosch</span><strong>69 €</strong></figcaption>
-      </figure>
-      <figure class="hero-card hero-card-b">
-        <img src="assets/jacket.svg" alt="">
-        <figcaption><span>Regatta</span><strong>25 €</strong></figcaption>
-      </figure>
-      <div class="hero-sticker">Iki<br><strong>−50 %</strong><br>šią savaitę</div>
+    <div class="hero-promo">
+      <div class="promo-card">
+        <span class="promo-kicker">Demo · Šios savaitės</span>
+        <img class="promo-logo" src="assets/bigsale-logo.webp" alt="">
+        <strong class="promo-title">Išpardavimas</strong>
+        <span class="promo-sub">iki −70 %</span>
+        <span class="promo-star">AKCIJA</span>
+        <a class="promo-link" href="#sale">Žiūrėti pasiūlymus <svg class="icon"><use href="#i-arrow"/></svg></a>
+      </div>
+      <figure class="promo-photo promo-photo-a"><img src="assets/products/vacuum.jpg" alt=""></figure>
+      <figure class="promo-photo promo-photo-b"><img src="assets/products/sneakers.jpg" alt=""></figure>
     </div>
   </section>
 
-  <section class="budget-strip" aria-label="Biudžeto kolekcijos">
-    <div class="budget-head">
-      <span>Pagal biudžetą</span>
-      <a href="#feed">Visi radiniai <svg class="icon"><use href="#i-arrow"/></svg></a>
+  <section class="quick-cats" id="categories">
+    <div class="section-head">
+      <div><p class="eyebrow">Naršyk greičiau</p><h2>Kategorijos</h2></div>
+      <a href="#feed">Visos prekės <svg class="icon"><use href="#i-arrow"/></svg></a>
     </div>
-    <div class="budget-chips">
-      <button data-budget="5">Iki 5 €</button>
+    <div class="category-chips" id="categoryChips"></div>
+    <div class="offer-chips" id="offerChips">
       <button data-budget="10">Iki 10 €</button>
       <button data-budget="20">Iki 20 €</button>
-      <button data-budget="50">Iki 50 €</button>
-      <button data-budget="new">Tik naujos</button>
-      <button data-budget="used">Naudotos</button>
+      <button data-budget="new">Nauja</button>
+      <button data-budget="used">Naudota</button>
+      <button data-budget="sale">Išpardavimas</button>
     </div>
-  </section>
-
-  <section class="categories" id="categories">
-    <div class="section-head">
-      <div><p class="eyebrow">Naršyk pagal kryptį</p><h2>Kategorijos</h2></div>
-      <a href="#feed">Visos <svg class="icon"><use href="#i-arrow"/></svg></a>
-    </div>
-    <div class="category-grid" id="categoryGrid"></div>
   </section>
 
   <section class="feed" id="feed">
     <div class="section-head feed-head">
-      <div><p class="eyebrow">Ką tik įkelta</p><h2>Šiandienos radiniai</h2></div>
+      <div><p class="eyebrow">Ką tik įkelta</p><h2>Naujausios prekės</h2></div>
       <div class="feed-tools">
         <button class="tool-btn" id="filterBtn"><svg class="icon"><use href="#i-filter"/></svg> Filtrai</button>
         <label class="sort-wrap">
           <span class="sr-only">Rūšiuoti</span>
           <select id="sortSelect">
-            <option value="featured">Rekomenduojama</option>
+            <option value="featured">Naujausios</option>
             <option value="price-asc">Kaina ↑</option>
             <option value="price-desc">Kaina ↓</option>
             <option value="discount">Didžiausia nuolaida</option>
@@ -130,62 +130,46 @@
 
     <div class="filter-chips" id="filterChips"></div>
     <div class="product-grid" id="productGrid"></div>
-    <p class="demo-note">Prototipas · prekės, kainos ir būklė iliustracinės.</p>
+    <p class="demo-note">Demonstracinis asortimentas · prekės, kainos ir būklė iliustracinės. Realus BigSale asortimentas bus atskirtas.</p>
   </section>
 
   <section class="drops" id="drops">
     <div class="section-head">
-      <div><p class="eyebrow">Sąžiningi nuolaidų ženklai</p><h2>Kaina krito</h2></div>
+      <div><p class="eyebrow">Sąžiningi nuolaidų ženklai</p><h2>Kainų kritimai</h2></div>
       <span class="section-note">Tikri kainų pokyčiai, ne laikmačiai</span>
     </div>
     <div class="drops-track" id="dropsTrack"></div>
   </section>
 
-  <section class="trust" aria-label="Kodėl BigSale">
-    <div class="trust-item">
-      <span class="trust-icon">01</span>
-      <h3>Sąžininga būklė</h3>
-      <p>Būklė, defektai ir komplektacija – aiškiai, su nuotraukomis.</p>
+  <section class="sale-banner" id="sale">
+    <div class="sale-copy">
+      <p class="eyebrow">Demo akcija · Kam mokėti daugiau?</p>
+      <h2>Išpardavimas<br><span>iki −70 %</span></h2>
+      <p>Sandėlio likučiai, paskutiniai dydžiai ir pažeistos pakuotės. Kol yra.</p>
+      <a class="btn btn-dark" href="#feed">Žiūrėti prekes <svg class="icon"><use href="#i-arrow"/></svg></a>
     </div>
-    <div class="trust-item">
-      <span class="trust-icon">02</span>
-      <h3>Vienas pardavėjas</h3>
-      <p>Vienas krepšelis, vienas grąžinimas, viena atsakomybė.</p>
-    </div>
-    <div class="trust-item">
-      <span class="trust-icon">03</span>
-      <h3>Greitas pristatymas</h3>
-      <p>Vietinis sandėlis, paštomatai ir kurjeris per 1–3 d.</p>
-    </div>
-    <div class="trust-item">
-      <span class="trust-icon">04</span>
-      <h3>14 d. grąžinimas</h3>
-      <p>Nepatiko? Grąžink. Be klausimų, kaip ir turi būti.</p>
+    <div class="sale-art">
+      <img src="assets/products/dress.jpg" alt="Suknelė iš išpardavimo">
+      <span class="sale-burst">−70 %</span>
     </div>
   </section>
 
-  <section class="sale" id="sale">
-    <div class="sale-copy">
-      <p class="eyebrow">Šios savaitės</p>
-      <h2>Išpardavimas<br>iki −50 %</h2>
-      <p>Sandėlio likučiai, paskutiniai dydžiai ir pažeistos pakuotės. Kol yra.</p>
-      <a class="btn btn-light" href="#feed">Žiūrėti radinius</a>
-    </div>
-    <div class="sale-art" aria-hidden="true">
-      <img src="assets/lamp.svg" alt="">
-      <span class="sale-tag">−50 %</span>
-    </div>
+  <section class="trust" aria-label="Kodėl BigSale">
+    <div class="trust-item"><span class="trust-icon">01</span><h3>Sąžininga būklė</h3><p>Būklė, defektai ir komplektacija – aiškiai, su nuotraukomis.</p></div>
+    <div class="trust-item"><span class="trust-icon">02</span><h3>Vienas pardavėjas</h3><p>Vienas krepšelis, vienas grąžinimas, viena atsakomybė.</p></div>
+    <div class="trust-item"><span class="trust-icon">03</span><h3>Greitas pristatymas</h3><p>Vietinis sandėlis, paštomatai ir kurjeris per 1–3 d.</p></div>
+    <div class="trust-item"><span class="trust-icon">04</span><h3>14 d. grąžinimas</h3><p>Nepatiko? Grąžink. Be klausimų, kaip ir turi būti.</p></div>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <div>
-      <a class="logo" href="#" aria-label="BigSale pradžia">BIGSALE<span>.</span></a>
-      <p>Geri radiniai už mažesnę kainą. Sąžiningai aprašyti, greitai pristatyti.</p>
+    <div class="footer-brand">
+      <img src="assets/bigsale-logo.webp" alt="BigSale" class="footer-logo">
+      <p>Geros prekės. Mažos kainos. Internetinė išparduotuvė, kurioje būklė ir kaina aiškios.</p>
     </div>
     <div class="footer-links">
-      <a href="#feed">Radiniai</a>
+      <a href="#feed">Naujausios prekės</a>
       <a href="#categories">Kategorijos</a>
       <a href="#drops">Kainų kritimai</a>
       <a href="#sale">Išpardavimas</a>
@@ -199,13 +183,13 @@
   </div>
   <div class="footer-bottom">
     <span>© 2026 BigSale · Prototipas</span>
-    <span>Mokėjimai ir pristatymas demonstraciniai</span>
+    <span>Demonstraciniai duomenys · mokėjimai ir pristatymas neveikia</span>
   </div>
 </footer>
 
 <nav class="bottom-nav" aria-label="Mobilioji navigacija">
   <a href="#" class="active"><svg class="icon"><use href="#i-home"/></svg><span>Namai</span></a>
-  <button data-open="search"><svg class="icon"><use href="#i-search"/></svg><span>Paieška</span></button>
+  <button id="navSearch"><svg class="icon"><use href="#i-search"/></svg><span>Paieška</span></button>
   <button data-open="wishlist"><svg class="icon"><use href="#i-heart"/></svg><span>Norai</span><em data-wish-count>0</em></button>
   <button data-open="cart"><svg class="icon"><use href="#i-bag"/></svg><span>Krepšelis</span><em data-cart-count>0</em></button>
   <button data-open="account"><svg class="icon"><use href="#i-user"/></svg><span>Paskyra</span></button>
@@ -230,44 +214,15 @@
   <div class="drawer-body" id="wishlistBody"></div>
 </aside>
 
-<section class="search-panel" id="searchPanel" aria-hidden="true" aria-label="Paieška">
-  <div class="search-top">
-    <div class="search-input-wrap">
-      <svg class="icon"><use href="#i-search"/></svg>
-      <input id="searchInput" type="search" placeholder="Ko ieškai? Pvz., dulkių siurblys" autocomplete="off">
-    </div>
-    <button class="icon-btn" data-close aria-label="Uždaryti"><svg class="icon"><use href="#i-close"/></svg></button>
-  </div>
-  <div class="search-content">
-    <div class="search-suggest" id="searchSuggest">
-      <span>Populiaru:</span>
-      <button data-q="dulkių siurblys">dulkių siurblys</button>
-      <button data-q="keptuvė">keptuvė</button>
-      <button data-q="striukė">striukė</button>
-      <button data-q="ausinės">ausinės</button>
-    </div>
-    <div class="search-results" id="searchResults"></div>
-  </div>
-</section>
-
 <section class="filter-sheet" id="filterSheet" aria-hidden="true" aria-label="Filtrai">
   <header class="sheet-head">
     <h2>Filtrai</h2>
     <button class="icon-btn" data-close aria-label="Uždaryti"><svg class="icon"><use href="#i-close"/></svg></button>
   </header>
   <div class="sheet-body">
-    <fieldset>
-      <legend>Kategorija</legend>
-      <div class="filter-options" id="filterCategories"></div>
-    </fieldset>
-    <fieldset>
-      <legend>Būklė</legend>
-      <div class="filter-options" id="filterConditions"></div>
-    </fieldset>
-    <fieldset>
-      <legend>Kaina</legend>
-      <div class="filter-options" id="filterPrices"></div>
-    </fieldset>
+    <fieldset><legend>Kategorija</legend><div class="filter-options" id="filterCategories"></div></fieldset>
+    <fieldset><legend>Būklė</legend><div class="filter-options" id="filterConditions"></div></fieldset>
+    <fieldset><legend>Kaina</legend><div class="filter-options" id="filterPrices"></div></fieldset>
   </div>
   <footer class="sheet-foot">
     <button class="btn btn-ghost" id="resetFilters">Išvalyti</button>

@@ -42,7 +42,7 @@ Fazė 0:  AI eksperimentas (BS-001)  ─┐
 - Vertiname pagal keturis scenarijus (DESIGN.md).
 - Jokių spalvų / šriftų įsipareigojimų iki šio etapo.
 
-**Rezultatas:** `prototype/` – pirmoji vizualinė interpretacija (2026-12-10), iliustraciniai duomenys. Po BS-001 atnaujinama realiomis prekėmis.
+**Rezultatas:** `prototype/` – antroji Modern Pop interpretacija su 36 demo prekėmis ir realistiškomis nuotraukomis (2026-12-10). `prototype-v1/` – pirmasis prototipas palyginimui. Po BS-001 atnaujinama realiomis prekėmis.
 
 **Išėjimo kriterijai:**
 - Prototipas atrodo kaip parduotuvė, ne kaip demo.

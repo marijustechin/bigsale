@@ -1,215 +1,215 @@
-/* BigSale prototype behaviour — no backend, no payments. */
-
-const PRODUCTS = [
-  {
-    id: "vacuum",
-    brand: "BOSCH",
-    name: "Dulkių siurblys Serie 4",
-    category: "technika",
-    categoryLabel: "Technika",
-    price: 6900,
-    oldPrice: 12900,
-    condition: "Labai gera",
-    conditionClass: "condition-good",
-    reason: "Naudota · patikrinta",
-    stock: 1,
-    image: "assets/vacuum.svg",
-    checks: ["Įjungtas ir veikia", "Siurbimo galia patikrinta", "Komplektacija pilna"],
-    included: "Siurblys, žarna, 2 antgaliai, instrukcija",
-    defects: "Nedideli kosmetiniai įbrėžimai ant korpuso",
-    priceHistory: [12900, 10900, 8900, 6900],
-    pathLabels: ["09-20", "10-15", "11-10", "12-05"],
-    delivery: "gruodžio 11 d."
-  },
-  {
-    id: "pan",
-    brand: "TEFAL",
-    name: "Keptuvė 24 cm su dangčiu",
-    category: "virtuve",
-    categoryLabel: "Virtuvė",
-    price: 1200,
-    oldPrice: 3500,
-    condition: "Kaip nauja",
-    conditionClass: "condition-like",
-    reason: "Pažeista pakuotė",
-    stock: 3,
-    image: "assets/pan.svg",
-    checks: ["Nenaudota", "Danga nepažeista", "Dangtis pridedamas"],
-    included: "Keptuvė, dangtis, originali dėžė",
-    defects: "Įplėštas pakuotės kampas",
-    priceHistory: [3500, 2900, 1900, 1200],
-    pathLabels: ["09-20", "10-15", "11-10", "12-05"],
-    delivery: "gruodžio 11 d."
-  },
-  {
-    id: "jacket",
-    brand: "REGATTA",
-    name: "Striukė su membrana, L dydis",
-    category: "drabuziai",
-    categoryLabel: "Drabužiai",
-    price: 2500,
-    oldPrice: 4900,
-    condition: "Gera",
-    conditionClass: "condition-good",
-    reason: "Naudota",
-    stock: 1,
-    image: "assets/jacket.svg",
-    checks: ["Užtrauktukai veikia", "Siūlės tvirtos", "Išmatavimai patikrinti"],
-    included: "Striukė",
-    defects: "Nedidelis įbrėžimas prie rankogalio",
-    priceHistory: [4900, 3900, 2900, 2500],
-    pathLabels: ["09-20", "10-15", "11-10", "12-05"],
-    delivery: "gruodžio 12 d."
-  },
-  {
-    id: "headphones",
-    brand: "JBL",
-    name: "Belaidės ausinės Tune 510BT",
-    category: "technika",
-    categoryLabel: "Technika",
-    price: 1900,
-    oldPrice: 3900,
-    condition: "Kaip nauja",
-    conditionClass: "condition-like",
-    reason: "Sandėlio likutis",
-    stock: 5,
-    image: "assets/headphones.svg",
-    checks: ["Įjungtos", "Bluetooth veikia", "Komplektacija pilna"],
-    included: "Ausinės, kabelis, dėžutė",
-    defects: "Nėra",
-    priceHistory: [3900, 2900, 1900],
-    pathLabels: ["10-15", "11-10", "12-05"],
-    delivery: "gruodžio 11 d."
-  },
-  {
-    id: "suitcase",
-    brand: "SAMSONITE",
-    name: "Lagaminas 55 cm, juodas",
-    category: "aksesuarai",
-    categoryLabel: "Aksesuarai",
-    price: 3500,
-    oldPrice: 8900,
-    condition: "Labai gera",
-    conditionClass: "condition-good",
-    reason: "Naudota",
-    stock: 1,
-    image: "assets/suitcase.svg",
-    checks: ["Ratai veikia", "Rankena tvirta", "Užtrauktukai veikia"],
-    included: "Lagaminas",
-    defects: "Kosmetiniai įbrėžimai",
-    priceHistory: [8900, 6900, 4900, 3500],
-    pathLabels: ["09-20", "10-15", "11-10", "12-05"],
-    delivery: "gruodžio 12 d."
-  },
-  {
-    id: "lamp",
-    brand: "NORDLUX",
-    name: "Stalinė lempa, šilta šviesa",
-    category: "namai",
-    categoryLabel: "Namai",
-    price: 800,
-    oldPrice: 2400,
-    condition: "Nauja",
-    conditionClass: "condition-new",
-    reason: "Sandėlio likutis",
-    stock: 12,
-    image: "assets/lamp.svg",
-    checks: ["Nauja", "Pakuotė sveika", "Komplektacija pilna"],
-    included: "Lampa, instrukcija",
-    defects: "Nėra",
-    priceHistory: [2400, 1600, 800],
-    pathLabels: ["10-15", "11-10", "12-05"],
-    delivery: "gruodžio 11 d."
-  },
-  {
-    id: "sneaker",
-    brand: "NIKE",
-    name: "Bėgimo bateliai, 42 dydis",
-    category: "avalynes",
-    categoryLabel: "Avalynė",
-    price: 2200,
-    oldPrice: 6000,
-    condition: "Gera",
-    conditionClass: "condition-good",
-    reason: "Naudota",
-    stock: 1,
-    image: "assets/sneaker.svg",
-    checks: ["Padas tvirtas", "Siūlės tvirtos", "Išvalyti"],
-    included: "Batai",
-    defects: "Nedidelis susidėvėjimas pade",
-    priceHistory: [6000, 4200, 2900, 2200],
-    pathLabels: ["09-20", "10-15", "11-10", "12-05"],
-    delivery: "gruodžio 12 d."
-  },
-  {
-    id: "kettle",
-    brand: "PHILIPS",
-    name: "Elektrinis virdulys 1,7 l",
-    category: "virtuve",
-    categoryLabel: "Virtuvė",
-    price: 900,
-    oldPrice: 2500,
-    condition: "Kaip nauja",
-    conditionClass: "condition-like",
-    reason: "Pažeista pakuotė",
-    stock: 2,
-    image: "assets/kettle.svg",
-    checks: ["Nenaudotas", "Veikia", "Pakuotė pažeista"],
-    included: "Virdulys, pagrindas",
-    defects: "Pakuotės įdubimas",
-    priceHistory: [2500, 1800, 900],
-    pathLabels: ["10-15", "11-10", "12-05"],
-    delivery: "gruodžio 11 d."
-  },
-  {
-    id: "drill",
-    brand: "MAKITA",
-    name: "Akumuliatorinis grąžtas",
-    category: "technika",
-    categoryLabel: "Technika",
-    price: 2800,
-    oldPrice: 7000,
-    condition: "Patenkinama",
-    conditionClass: "condition-fair",
-    reason: "Funkcinis defektas",
-    stock: 1,
-    image: "assets/drill.svg",
-    checks: ["Įjungtas", "Sukasi", "Trūksta vieno grąžto"],
-    included: "Grąžtas, baterija, kroviklis, 2 grąžtai",
-    defects: "Trūksta vieno grąžto, įbrėžimai",
-    priceHistory: [7000, 5000, 3500, 2800],
-    pathLabels: ["09-20", "10-15", "11-10", "12-05"],
-    delivery: "gruodžio 12 d."
-  },
-  {
-    id: "toy",
-    brand: "BIGJIGS",
-    name: "Medinis konstravimo rinkinys",
-    category: "namai",
-    categoryLabel: "Namai",
-    price: 600,
-    oldPrice: 1800,
-    condition: "Kaip nauja",
-    conditionClass: "condition-like",
-    reason: "Grąžinta prekė",
-    stock: 1,
-    image: "assets/toy.svg",
-    checks: ["Visos detalės", "Nenaudota", "Pakuotė atidaryta"],
-    included: "24 detalės, dėžutė",
-    defects: "Atidaryta pakuotė",
-    priceHistory: [1800, 1200, 600],
-    pathLabels: ["10-15", "11-10", "12-05"],
-    delivery: "gruodžio 11 d."
-  }
-];
+/* BigSale prototype v2 — Modern Pop. Demo data only. */
 
 const CATEGORIES = [
-  { id: "virtuve", label: "Virtuvė", image: "assets/pan.svg" },
-  { id: "namai", label: "Namai", image: "assets/lamp.svg" },
-  { id: "technika", label: "Technika", image: "assets/vacuum.svg" },
-  { id: "drabuziai", label: "Drabužiai", image: "assets/jacket.svg" },
-  { id: "avalynes", label: "Avalynė", image: "assets/sneaker.svg" },
-  { id: "aksesuarai", label: "Aksesuarai", image: "assets/suitcase.svg" }
+  { id: "virtuve", label: "Virtuvė", image: "assets/products/pan.jpg" },
+  { id: "namai", label: "Namai", image: "assets/products/lamp.jpg" },
+  { id: "technika", label: "Technika", image: "assets/products/vacuum.jpg" },
+  { id: "drabuziai", label: "Drabužiai", image: "assets/products/jacket.jpg" },
+  { id: "avalynes", label: "Avalynė", image: "assets/products/sneakers.jpg" },
+  { id: "aksesuarai", label: "Aksesuarai", image: "assets/products/handbag.jpg" }
+];
+
+const CONDITION_CLASS = {
+  "Nauja": "condition-new",
+  "Kaip nauja": "condition-like",
+  "Labai gera": "condition-good",
+  "Gera": "condition-good",
+  "Patenkinama": "condition-fair",
+  "Su trūkumais": "condition-defect"
+};
+
+const P = (id, brand, name, category, price, oldPrice, condition, reason, stock, extra = {}) => ({
+  id,
+  brand,
+  name,
+  category,
+  categoryLabel: CATEGORIES.find((c) => c.id === category)?.label || category,
+  price,
+  oldPrice,
+  condition,
+  conditionClass: CONDITION_CLASS[condition] || "condition-good",
+  reason,
+  stock,
+  image: `assets/products/${id}.jpg`,
+  checks: extra.checks || ["Patikrinta", "Komplektacija pagal nuotrauką", "Būklė atitinka aprašymą"],
+  included: extra.included || "Prekė ir priedai pagal nuotrauką",
+  defects: extra.defects || "Nėra",
+  priceHistory: [oldPrice, Math.round((oldPrice + price) / 2), price],
+  pathLabels: ["11-10", "11-25", "12-10"],
+  delivery: extra.delivery || "gruodžio 12 d."
+});
+
+const PRODUCTS = [
+  P("pan", "TEFAL", "Keptuvė 24 cm", "virtuve", 1200, 3500, "Kaip nauja", "Pažeista pakuotė", 3, {
+    checks: ["Nenaudota", "Danga nepažeista", "Dangtis pridedamas"],
+    included: "Keptuvė, dangtis, originali dėžė",
+    defects: "Įplėštas pakuotės kampas"
+  }),
+  P("kettle", "GIMEX", "Virdulys 1,7 l", "virtuve", 900, 2500, "Nauja", "Sandėlio likutis", 4, {
+    checks: ["Naujas", "Pakuotė sveika", "Tinka indukcijai"],
+    included: "Virdulys, dėžutė"
+  }),
+  P("blender", "DELONGHI", "Espreso aparatas", "virtuve", 8900, 19900, "Labai gera", "Naudota", 1, {
+    checks: ["Įjungtas", "Kavos aparatas veikia", "Komplektacija pilna"],
+    included: "Aparatas, vandens bakelis, filtrų dėklas",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("coffee-maker", "LAVAZZA", "Kavos pupelės, 1 kg", "virtuve", 600, 1500, "Nauja", "Sandėlio likutis", 8, {
+    checks: ["Sandariai supakuota", "Galiojimas ilgas", "100 % arabika"],
+    included: "1 kg kavos pupelių"
+  }),
+  P("plates", "IKEA", "Dubenėliai, 4 vnt.", "virtuve", 800, 2400, "Kaip nauja", "Pažeista pakuotė", 2, {
+    checks: ["Nenaudoti", "Be įbrėžimų", "Komplektas pilnas"],
+    included: "4 dubenėliai",
+    defects: "Atidaryta pakuotė"
+  }),
+  P("knives", "ZWILLING", "Peilių rinkinys, 5 vnt.", "virtuve", 1800, 4900, "Nauja", "Sandėlio likutis", 3, {
+    checks: ["Nauji", "Ašmenys aštrūs", "Komplektas pilnas"],
+    included: "5 peiliai, dėklas"
+  }),
+
+  P("lamp", "NORDLUX", "Stalinė lempa", "namai", 800, 2400, "Nauja", "Sandėlio likutis", 12, {
+    checks: ["Nauja", "Pakuotė sveika", "Veikia"],
+    included: "Lampa, instrukcija"
+  }),
+  P("armchair", "IKEA", "Krėslas su porankiais", "namai", 4500, 12000, "Labai gera", "Naudota", 1, {
+    checks: ["Stabilus", "Apšuvimas tvarkingas", "Komplektacija pilna"],
+    included: "Krėslas",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("vase", "IKEA", "Sofa 2 vietų", "namai", 14900, 39900, "Labai gera", "Naudota", 1, {
+    checks: ["Karkasas tvirtas", "Apšuvimas tvarkingas", "Išmatuota"],
+    included: "Sofa",
+    defects: "Nedidelis įbrėžimas ant kojos"
+  }),
+  P("rug", "HOME", "Kilimas 160×230", "namai", 3900, 9900, "Nauja", "Sandėlio likutis", 2, {
+    checks: ["Naujas", "Be defektų", "Švarus"],
+    included: "Kilimas"
+  }),
+  P("bookshelf", "IKEA", "Knygų lentyna", "namai", 5500, 14000, "Patenkinama", "Naudota", 1, {
+    checks: ["Stabili", "Lentynos vientisos", "Surinkta"],
+    included: "Lentyna",
+    defects: "Matomi naudojimo ženklai, viena lentyna įbrėžta"
+  }),
+  P("cushion", "H&M HOME", "Dekoratyvinė pagalvė", "namai", 500, 1500, "Nauja", "Sandėlio likutis", 10, {
+    checks: ["Nauja", "Užvalkalas nuimamas", "Švari"],
+    included: "Pagalvė"
+  }),
+
+  P("vacuum", "XIAOMI", "Robotinis dulkių siurblys", "technika", 9900, 24900, "Labai gera", "Naudota", 1, {
+    checks: ["Įjungtas", "Siurbia", "Bazė veikia"],
+    included: "Siurblys, bazė, adapteris",
+    defects: "Nedideli kosmetiniai įbrėžimai"
+  }),
+  P("headphones", "SONY", "Belaidės ausinės", "technika", 1900, 4900, "Kaip nauja", "Sandėlio likutis", 5, {
+    checks: ["Įjungtos", "Bluetooth veikia", "Komplektacija pilna"],
+    included: "Ausinės, kabelis, dėžutė"
+  }),
+  P("laptop", "APPLE", "Nešiojamas kompiuteris 14″", "technika", 24900, 49900, "Gera", "Naudota", 1, {
+    checks: ["Įjungiamas", "Baterija laiko", "Klaviatūra veikia"],
+    included: "Kompiuteris, kroviklis",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("camera", "CANON", "Fotoaparatas su objektyvu", "technika", 17900, 39900, "Labai gera", "Naudota", 1, {
+    checks: ["Įjungiamas", "Autofokusas veikia", "Objektyvas švarus"],
+    included: "Fotoaparatas, objektyvas, kroviklis",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("speaker", "JBL", "Nešiojama kolonėlė", "technika", 3500, 8900, "Kaip nauja", "Sandėlio likutis", 2, {
+    checks: ["Įjungta", "Bluetooth veikia", "Komplektacija pilna"],
+    included: "Kolonėlė, kabelis"
+  }),
+  P("smartwatch", "APPLE", "Išmanusis laikrodis", "technika", 5900, 14900, "Gera", "Naudota", 1, {
+    checks: ["Įjungiamas", "Ekranas tvarkingas", "Kroviklis yra"],
+    included: "Laikrodis, kroviklis",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+
+  P("jacket", "LEVI'S", "Odinė striukė, M", "drabuziai", 4500, 12000, "Gera", "Naudota", 1, {
+    checks: ["Užtrauktukas veikia", "Siūlės tvirtos", "Išmatuota"],
+    included: "Striukė",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("dress", "ZARA", "Suknelė, S", "drabuziai", 2500, 7900, "Labai gera", "Naudota", 1, {
+    checks: ["Užtrauktukas veikia", "Siūlės tvirtos", "Išmatuota"],
+    included: "Suknelė"
+  }),
+  P("tshirt", "H&M", "Marškinėliai, L", "drabuziai", 400, 1200, "Nauja", "Sandėlio likutis", 6, {
+    checks: ["Nauji", "Be defektų", "Išmatuota"],
+    included: "Marškinėliai"
+  }),
+  P("jeans", "LEVI'S", "Džinsai, 32/32", "drabuziai", 1200, 3900, "Gera", "Naudota", 1, {
+    checks: ["Užtrauktukas veikia", "Siūlės tvirtos", "Išmatuota"],
+    included: "Džinsai",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("sweater", "STOCK", "Marškinėliai su grafika, M", "drabuziai", 600, 1800, "Kaip nauja", "Grąžinta prekė", 2, {
+    checks: ["Nenaudoti", "Be defektų", "Išmatuota"],
+    included: "Marškinėliai"
+  }),
+  P("coat", "MANGO", "Paltas, M", "drabuziai", 3900, 11000, "Labai gera", "Naudota", 1, {
+    checks: ["Sagos tvirtos", "Siūlės tvirtos", "Išmatuota"],
+    included: "Paltas",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("scarf", "MIX", "Drabužių rinkinys, 5 vnt.", "drabuziai", 2000, 6000, "Gera", "Naudota", 1, {
+    checks: ["5 vnt.", "Dydžiai įvairūs", "Išvalyta"],
+    included: "5 drabužiai",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+
+  P("sneakers", "NIKE", "Sportbačiai, 42", "avalynes", 2900, 9000, "Gera", "Naudota", 1, {
+    checks: ["Padas tvirtas", "Siūlės tvirtos", "Išvalyti"],
+    included: "Sportbačiai",
+    defects: "Nedidelis susidėvėjimas pade"
+  }),
+  P("leather-shoes", "ECCO", "Odiniai batai, 43", "avalynes", 3500, 10000, "Labai gera", "Naudota", 1, {
+    checks: ["Padas tvirtas", "Oda tvarkinga", "Išvalyti"],
+    included: "Batai",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("boots", "RED WING", "Auliniai batai, 41", "avalynes", 4900, 13000, "Gera", "Naudota", 1, {
+    checks: ["Padas tvirtas", "Siūlės tvirtos", "Išvalyti"],
+    included: "Batai",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("slippers", "BIRKENSTOCK", "Šlepetės, 40", "avalynes", 800, 2500, "Kaip nauja", "Grąžinta prekė", 2, {
+    checks: ["Nenaudotos", "Padas tvarkingas", "Išvalytos"],
+    included: "Šlepetės"
+  }),
+  P("sandals", "CLARKS", "Odiniai bateliai, 42", "avalynes", 2200, 6500, "Gera", "Naudota", 1, {
+    checks: ["Padas tvirtas", "Oda tvarkinga", "Išvalyti"],
+    included: "Batai",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("kids-shoes", "NIKE", "Vaikiški sportbačiai, 30", "avalynes", 1500, 4500, "Gera", "Naudota", 1, {
+    checks: ["Padas tvirtas", "Siūlės tvirtos", "Išvalyti"],
+    included: "Sportbačiai",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+
+  P("handbag", "GUESS", "Rankinė, raudona", "aksesuarai", 3900, 12000, "Labai gera", "Naudota", 1, {
+    checks: ["Užtrauktukas veikia", "Rankena tvirta", "Išvalyta"],
+    included: "Rankinė",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("backpack", "HERSCHEL", "Kuprinė, juoda", "aksesuarai", 1800, 5500, "Kaip nauja", "Sandėlio likutis", 2, {
+    checks: ["Nauja", "Užtrauktukai veikia", "Komplektacija pilna"],
+    included: "Kuprinė"
+  }),
+  P("sunglasses", "RAY-BAN", "Saulės akiniai", "aksesuarai", 1200, 3500, "Nauja", "Sandėlio likutis", 4, {
+    checks: ["Nauji", "Lęšiai be įbrėžimų", "Dėklas yra"],
+    included: "Akiniai, dėklas"
+  }),
+  P("wallet", "FOSSIL", "Piniginė, odinė", "aksesuarai", 1000, 3000, "Gera", "Naudota", 1, {
+    checks: ["Užtrauktukas veikia", "Oda tvarkinga", "Išvalyta"],
+    included: "Piniginė",
+    defects: "Nedideli naudojimo ženklai"
+  }),
+  P("perfume", "CHANEL", "Kvepalai N°5, 50 ml", "aksesuarai", 6900, 12000, "Nauja", "Sandėlio likutis", 1, {
+    checks: ["Nauji", "Sandariai supakuoti", "Originali pakuotė"],
+    included: "Kvepalai, dėžutė"
+  })
 ];
 
 const FREE_SHIPPING = 3000;
@@ -229,54 +229,34 @@ const state = {
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-
 const icon = (name, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-
-const money = (cents) =>
-  new Intl.NumberFormat("lt-LT", { style: "currency", currency: "EUR" }).format(cents / 100);
-
+const money = (cents) => new Intl.NumberFormat("lt-LT", { style: "currency", currency: "EUR" }).format(cents / 100);
 const productById = (id) => PRODUCTS.find((p) => p.id === id);
-
 const discountOf = (p) => (p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
-
 const cartCount = () => state.cart.reduce((n, i) => n + i.qty, 0);
 
 function filteredProducts() {
   let list = [...PRODUCTS];
 
-  if (state.category !== "visos") {
-    list = list.filter((p) => p.category === state.category);
-  }
-  if (state.condition !== "visos") {
-    list = list.filter((p) => p.condition === state.condition);
-  }
+  if (state.category !== "visos") list = list.filter((p) => p.category === state.category);
+  if (state.condition !== "visos") list = list.filter((p) => p.condition === state.condition);
   if (state.budget != null) {
-    if (state.budget === "new") {
-      list = list.filter((p) => p.condition === "Nauja" || p.condition === "Kaip nauja");
-    } else if (state.budget === "used") {
-      list = list.filter((p) => p.condition !== "Nauja" && p.condition !== "Kaip nauja");
-    } else {
-      list = list.filter((p) => p.price <= Number(state.budget) * 100);
-    }
+    if (state.budget === "new") list = list.filter((p) => p.condition === "Nauja" || p.condition === "Kaip nauja");
+    else if (state.budget === "used") list = list.filter((p) => p.condition !== "Nauja" && p.condition !== "Kaip nauja");
+    else if (state.budget === "sale") list = list.filter((p) => discountOf(p) >= 40);
+    else list = list.filter((p) => p.price <= Number(state.budget) * 100);
   }
-  if (state.maxPrice != null) {
-    list = list.filter((p) => p.price <= Number(state.maxPrice) * 100);
-  }
+  if (state.maxPrice != null) list = list.filter((p) => p.price <= Number(state.maxPrice) * 100);
   if (state.search.trim()) {
     const q = state.search.trim().toLowerCase();
-    list = list.filter((p) =>
-      `${p.brand} ${p.name} ${p.categoryLabel} ${p.condition} ${p.reason}`.toLowerCase().includes(q)
-    );
+    list = list.filter((p) => `${p.brand} ${p.name} ${p.categoryLabel} ${p.condition} ${p.reason}`.toLowerCase().includes(q));
   }
 
   if (state.sort === "price-asc") list.sort((a, b) => a.price - b.price);
   if (state.sort === "price-desc") list.sort((a, b) => b.price - a.price);
   if (state.sort === "discount") list.sort((a, b) => discountOf(b) - discountOf(a));
-
   return list;
 }
-
-/* ---------- product grid ---------- */
 
 function cardHTML(p) {
   const wished = state.wishlist.has(p.id);
@@ -286,19 +266,19 @@ function cardHTML(p) {
       <div class="product-media">
         <img src="${p.image}" alt="${p.brand} ${p.name}" loading="lazy">
         <span class="condition ${p.conditionClass}">${p.condition}</span>
+        <span class="discount-pill">−${discountOf(p)} %</span>
+        <span class="stock-pill">${p.stock === 1 ? "1 vnt." : `${p.stock} vnt.`}</span>
         <button class="fav ${wished ? "is-active" : ""}" data-wish="${p.id}" aria-label="${wished ? "Pašalinti iš norų" : "Įdėti į norus"}" aria-pressed="${wished}">
           ${icon("heart")}
         </button>
-        <span class="stock-pill">${p.stock === 1 ? "1 vnt." : `${p.stock} vnt.`}</span>
       </div>
       <div class="product-info">
         <span class="product-brand">${p.brand}</span>
         <h3 class="product-name">${p.name}</h3>
         <div class="price-row">
           <span class="price">${money(p.price)}</span>
-          ${p.oldPrice ? `<span class="old-price">${money(p.oldPrice)}</span><span class="save">−${discountOf(p)} %</span>` : ""}
+          <span class="old-price">${money(p.oldPrice)}</span>
         </div>
-        <span class="product-meta">${p.reason}</span>
       </div>
     </article>`;
 }
@@ -308,64 +288,55 @@ function renderGrid() {
   const grid = $("#productGrid");
   grid.innerHTML = list.length
     ? list.map(cardHTML).join("")
-    : `<div class="empty-state"><h3>Nieko neradome</h3><p>Pabandyk kitą kategoriją arba išvalyk filtrus.</p><button class="btn btn-primary" data-clear="all" style="margin-top:16px">Išvalyti filtrus</button></div>`;
+    : `<div class="empty-state"><h3>Nieko neradome</h3><p>Pabandyk kitą kategoriją arba išvalyk filtrus.</p><button class="btn btn-primary" data-clear="all" style="margin-top:14px">Išvalyti filtrus</button></div>`;
   renderFilterChips();
+  renderOfferChips();
 }
 
 function renderFilterChips() {
   const chips = [];
-  if (state.category !== "visos") {
-    chips.push({ type: "category", label: CATEGORIES.find((c) => c.id === state.category)?.label || state.category });
-  }
+  if (state.category !== "visos") chips.push({ type: "category", label: CATEGORIES.find((c) => c.id === state.category)?.label || state.category });
   if (state.condition !== "visos") chips.push({ type: "condition", label: state.condition });
   if (state.budget != null) {
-    const labels = { 5: "Iki 5 €", 10: "Iki 10 €", 20: "Iki 20 €", 50: "Iki 50 €", new: "Tik naujos", used: "Naudotos" };
+    const labels = { 10: "Iki 10 €", 20: "Iki 20 €", new: "Nauja", used: "Naudota", sale: "Išpardavimas" };
     chips.push({ type: "budget", label: labels[state.budget] || "" });
   }
   if (state.maxPrice != null) chips.push({ type: "price", label: `Iki ${state.maxPrice} €` });
   if (state.search.trim()) chips.push({ type: "search", label: `„${state.search.trim()}“` });
 
-  const wrap = $("#filterChips");
-  wrap.innerHTML = chips
-    .map(
-      (c) => `<span class="filter-chip">${c.label}<button data-clear="${c.type}" aria-label="Pašalinti filtrą">${icon("close")}</button></span>`
-    )
+  $("#filterChips").innerHTML = chips
+    .map((c) => `<span class="filter-chip">${c.label}<button data-clear="${c.type}" aria-label="Pašalinti filtrą">${icon("close")}</button></span>`)
     .join("");
 }
-
-/* ---------- categories, budget, drops ---------- */
 
 function renderCategories() {
   const counts = {};
   PRODUCTS.forEach((p) => (counts[p.category] = (counts[p.category] || 0) + 1));
-  $("#categoryGrid").innerHTML = CATEGORIES.map(
-    (c) => `
-      <button class="category-card" data-cat="${c.id}">
-        <img src="${c.image}" alt="" loading="lazy">
-        <span>${c.label}<em>${counts[c.id] || 0}</em></span>
-      </button>`
-  ).join("");
+  const all = `<button class="cat-chip ${state.category === "visos" ? "is-active" : ""}" data-cat="visos"><span class="cat-dot"></span><span>Visos</span><em>${PRODUCTS.length}</em></button>`;
+  $("#categoryChips").innerHTML = all + CATEGORIES.map((c) => `
+    <button class="cat-chip ${state.category === c.id ? "is-active" : ""}" data-cat="${c.id}">
+      <img src="${c.image}" alt="">
+      <span>${c.label}</span>
+      <em>${counts[c.id] || 0}</em>
+    </button>`).join("");
+}
+
+function renderOfferChips() {
+  $$("[data-budget]").forEach((b) => b.classList.toggle("is-active", state.budget === b.dataset.budget));
 }
 
 function renderDrops() {
-  const drops = PRODUCTS.filter((p) => p.oldPrice)
-    .sort((a, b) => discountOf(b) - discountOf(a))
-    .slice(0, 6);
-
-  $("#dropsTrack").innerHTML = drops
-    .map(
-      (p) => `
-      <button class="drop-card" data-open-product="${p.id}" aria-label="Atidaryti ${p.name}">
-        <img src="${p.image}" alt="${p.name}" loading="lazy">
-        <div>
-          <span class="drop-label">${icon("arrow", "icon")} Kaina krito</span>
-          <strong>${money(p.price)}</strong>
-          <s>${money(p.oldPrice)}</s>
-          <small>${p.brand} · ${p.condition}</small>
-        </div>
-      </button>`
-    )
-    .join("");
+  const drops = PRODUCTS.filter((p) => p.oldPrice).sort((a, b) => discountOf(b) - discountOf(a)).slice(0, 8);
+  $("#dropsTrack").innerHTML = drops.map((p) => `
+    <button class="drop-card" data-open-product="${p.id}" aria-label="Atidaryti ${p.name}">
+      <img src="${p.image}" alt="${p.name}" loading="lazy">
+      <div>
+        <span class="drop-label">${icon("arrow")} Kaina krito</span>
+        <strong>${money(p.price)}</strong>
+        <s>${money(p.oldPrice)}</s>
+        <small>${p.brand} · ${p.condition}</small>
+      </div>
+    </button>`).join("");
 }
 
 /* ---------- cart ---------- */
@@ -384,42 +355,33 @@ function cartTotals() {
 function renderCart() {
   const body = $("#cartBody");
   const foot = $("#cartFoot");
-
   if (!state.cart.length) {
-    body.innerHTML = `
-      <div class="cart-empty">
-        <h3>Krepšelis tuščias</h3>
-        <p>Pradėk nuo naujausių radinių – kol jie dar yra.</p>
-        <a class="btn btn-primary" href="#feed" data-close>Naršyti radinius</a>
-      </div>`;
+    body.innerHTML = `<div class="cart-empty"><h3>Krepšelis tuščias</h3><p>Pradėk nuo naujausių prekių – kol jų dar yra.</p><a class="btn btn-primary" href="#feed" data-close>Naršyti prekes</a></div>`;
     foot.innerHTML = "";
     return;
   }
 
-  body.innerHTML = state.cart
-    .map((item) => {
-      const p = productById(item.id);
-      if (!p) return "";
-      return `
-        <div class="cart-item">
-          <img src="${p.image}" alt="${p.name}">
-          <div>
-            <div class="cart-brand">${p.brand}</div>
-            <h4>${p.name}</h4>
-            <div class="cart-cond">${p.condition} · ${p.reason}</div>
-            <div class="cart-price">${money(p.price * item.qty)}</div>
-          </div>
-          <div class="cart-side">
-            <div class="qty">
-              <button data-cart="dec" data-id="${p.id}" aria-label="Mažinti kiekį">${icon("minus")}</button>
-              <span>${item.qty}</span>
-              <button data-cart="inc" data-id="${p.id}" aria-label="Didinti kiekį">${icon("plus")}</button>
-            </div>
-            <button class="cart-remove" data-cart="remove" data-id="${p.id}">Pašalinti</button>
-          </div>
-        </div>`;
-    })
-    .join("");
+  body.innerHTML = state.cart.map((item) => {
+    const p = productById(item.id);
+    if (!p) return "";
+    return `<div class="cart-item">
+      <img src="${p.image}" alt="${p.name}">
+      <div>
+        <div class="cart-brand">${p.brand}</div>
+        <h4>${p.name}</h4>
+        <div class="cart-cond">${p.condition} · ${p.reason}</div>
+        <div class="cart-price">${money(p.price * item.qty)}</div>
+      </div>
+      <div class="cart-side">
+        <div class="qty">
+          <button data-cart="dec" data-id="${p.id}" aria-label="Mažinti kiekį">${icon("minus")}</button>
+          <span>${item.qty}</span>
+          <button data-cart="inc" data-id="${p.id}" aria-label="Didinti kiekį">${icon("plus")}</button>
+        </div>
+        <button class="cart-remove" data-cart="remove" data-id="${p.id}">Pašalinti</button>
+      </div>
+    </div>`;
+  }).join("");
 
   const t = cartTotals();
   const remaining = Math.max(0, FREE_SHIPPING - t.subtotal);
@@ -428,18 +390,17 @@ function renderCart() {
 
   foot.innerHTML = `
     <div class="ship-progress">
-      <p><span>${remaining > 0 ? `Iki nemokamo pristatymo liko ${money(remaining)}` : "Nemokamas pristatymas ✓"}</span><span>${progress}%</span></p>
+      <p><span>${remaining > 0 ? `Demo: iki nemokamo pristatymo liko ${money(remaining)}` : "Demo: nemokamas pristatymas ✓"}</span><span>${progress}%</span></p>
       <div class="bar"><span style="width:${progress}%"></span></div>
     </div>
     <div class="cart-totals">
       <div><span>Prekių suma</span><strong>${money(t.subtotal)}</strong></div>
-      ${t.bundle ? `<div><span>Kiekio nuolaida (10 %)</span><strong>−${money(t.bundle)}</strong></div>` : ""}
+      ${t.bundle ? `<div><span>Demo kiekio nuolaida (10 %)</span><strong>−${money(t.bundle)}</strong></div>` : ""}
       <div><span>Pristatymas</span><strong>${t.shipping ? money(t.shipping) : "Nemokamas"}</strong></div>
       <div class="grand"><span>Iš viso</span><strong>${money(t.total)}</strong></div>
     </div>
     <button class="btn btn-primary" id="checkoutBtn">Apmokėti · demo</button>
-    <p class="cart-note">${bundleLeft > 0 ? `Pridėk dar ${bundleLeft} prek${bundleLeft === 1 ? "ę" : "es"} – gausi 10 % nuolaidą.` : "Kiekio nuolaida pritaikyta."} Prototipe mokėjimai neveikia.</p>
-  `;
+    <p class="cart-note">${bundleLeft > 0 ? `Demo taisyklė: dar ${bundleLeft} prek. – 10 % nuolaida.` : "Demo kiekio nuolaida pritaikyta."} Mokėjimai neveikia.</p>`;
 }
 
 function addToCart(id, qty = 1) {
@@ -471,7 +432,6 @@ function removeFromCart(id) {
 function toggleWishlist(id) {
   if (state.wishlist.has(id)) state.wishlist.delete(id);
   else state.wishlist.add(id);
-
   const wished = state.wishlist.has(id);
   updateCounts();
   $$(`[data-wish="${id}"]`).forEach((btn) => {
@@ -484,33 +444,17 @@ function toggleWishlist(id) {
 }
 
 function renderWishlist() {
-  const body = $("#wishlistBody");
   const items = [...state.wishlist].map(productById).filter(Boolean);
-
   if (!items.length) {
-    body.innerHTML = `
-      <div class="cart-empty">
-        <h3>Norų dar nėra</h3>
-        <p>Paspausk širdį prie prekės – ir ji atsiras čia.</p>
-        <a class="btn btn-primary" href="#feed" data-close>Naršyti radinius</a>
-      </div>`;
+    $("#wishlistBody").innerHTML = `<div class="cart-empty"><h3>Norų dar nėra</h3><p>Paspausk širdį prie prekės – ir ji atsiras čia.</p><a class="btn btn-primary" href="#feed" data-close>Naršyti prekes</a></div>`;
     return;
   }
-
-  body.innerHTML = items
-    .map(
-      (p) => `
-      <div class="wish-item">
-        <img src="${p.image}" alt="${p.name}">
-        <div>
-          <div class="cart-brand">${p.brand}</div>
-          <h4>${p.name}</h4>
-          <div class="price">${money(p.price)}</div>
-        </div>
-        <button class="btn btn-primary" data-add="${p.id}">Į krepšelį</button>
-      </div>`
-    )
-    .join("");
+  $("#wishlistBody").innerHTML = items.map((p) => `
+    <div class="wish-item">
+      <img src="${p.image}" alt="${p.name}">
+      <div><div class="cart-brand">${p.brand}</div><h4>${p.name}</h4><div class="price">${money(p.price)}</div></div>
+      <button class="btn btn-primary" data-add="${p.id}">Į krepšelį</button>
+    </div>`).join("");
 }
 
 /* ---------- product modal ---------- */
@@ -518,22 +462,17 @@ function renderWishlist() {
 function pathBars(p) {
   const max = Math.max(...p.priceHistory);
   const min = Math.min(...p.priceHistory);
-  return p.priceHistory
-    .map((price, i) => {
-      const height = 18 + ((price - min) / (max - min || 1)) * 72;
-      const isLow = price === min;
-      const isNow = i === p.priceHistory.length - 1;
-      return `<div class="path-bar ${isLow ? "is-low" : ""} ${isNow ? "is-now" : ""}">
-        <i style="height:${height}%"></i><b>${p.pathLabels[i] || ""}</b>
-      </div>`;
-    })
-    .join("");
+  return p.priceHistory.map((price, i) => {
+    const height = 18 + ((price - min) / (max - min || 1)) * 72;
+    const isLow = price === min;
+    const isNow = i === p.priceHistory.length - 1;
+    return `<div class="path-bar ${isLow ? "is-low" : ""} ${isNow ? "is-now" : ""}"><i style="height:${height}%"></i><b>${p.pathLabels[i] || ""}</b></div>`;
+  }).join("");
 }
 
 function openProduct(id) {
   const p = productById(id);
   if (!p) return;
-
   const wished = state.wishlist.has(p.id);
   $("#modalContent").innerHTML = `
     <div class="modal-media"><img src="${p.image}" alt="${p.brand} ${p.name}"></div>
@@ -542,7 +481,8 @@ function openProduct(id) {
       <h2>${p.name}</h2>
       <div class="modal-price-row">
         <span class="price">${money(p.price)}</span>
-        ${p.oldPrice ? `<span class="old-price">${money(p.oldPrice)}</span><span class="save">−${discountOf(p)} %</span>` : ""}
+        <span class="old-price">${money(p.oldPrice)}</span>
+        <span class="save">−${discountOf(p)} %</span>
       </div>
       <div class="passport">
         <h3>Būklės pasas</h3>
@@ -563,9 +503,9 @@ function openProduct(id) {
         <button class="btn btn-primary" data-add="${p.id}">Į krepšelį · ${money(p.price)}</button>
         <button class="modal-wish ${wished ? "is-active" : ""}" data-wish="${p.id}" aria-label="Norų sąrašas" aria-pressed="${wished}">${icon("heart")}</button>
       </div>
+      <div class="demo-inline">Demonstracinė prekė · realus BigSale asortimentas bus atskirtas.</div>
       <p class="cart-note">14 d. grąžinimas · Sąžiningai aprašyta būklė · Vietinis pardavėjas</p>
     </div>`;
-
   closeAll();
   clearTimeout(scrimTimer);
   activePanel = "product";
@@ -578,35 +518,24 @@ function openProduct(id) {
   $(".modal-close", modal)?.focus();
 }
 
-/* ---------- filter sheet ---------- */
+/* ---------- filters ---------- */
 
 function renderFilterOptions() {
   const cats = [{ id: "visos", label: "Visos" }, ...CATEGORIES];
-  $("#filterCategories").innerHTML = cats
-    .map(
-      (c) => `<button class="${state.category === c.id ? "is-active" : ""}" data-filter-cat="${c.id}">${c.label}</button>`
-    )
-    .join("");
+  $("#filterCategories").innerHTML = cats.map((c) => `<button class="${state.category === c.id ? "is-active" : ""}" data-filter-cat="${c.id}">${c.label}</button>`).join("");
 
   const conditions = ["visos", ...new Set(PRODUCTS.map((p) => p.condition))];
-  $("#filterConditions").innerHTML = conditions
-    .map(
-      (c) => `<button class="${state.condition === c ? "is-active" : ""}" data-filter-cond="${c}">${c === "visos" ? "Visos" : c}</button>`
-    )
-    .join("");
+  $("#filterConditions").innerHTML = conditions.map((c) => `<button class="${state.condition === c ? "is-active" : ""}" data-filter-cond="${c}">${c === "visos" ? "Visos" : c}</button>`).join("");
 
   const prices = [
     { value: null, label: "Visos" },
     { value: 5, label: "Iki 5 €" },
     { value: 10, label: "Iki 10 €" },
     { value: 20, label: "Iki 20 €" },
-    { value: 50, label: "Iki 50 €" }
+    { value: 50, label: "Iki 50 €" },
+    { value: 100, label: "Iki 100 €" }
   ];
-  $("#filterPrices").innerHTML = prices
-    .map(
-      (p) => `<button class="${state.maxPrice === p.value ? "is-active" : ""}" data-filter-price="${p.value ?? ""}">${p.label}</button>`
-    )
-    .join("");
+  $("#filterPrices").innerHTML = prices.map((p) => `<button class="${state.maxPrice === p.value ? "is-active" : ""}" data-filter-price="${p.value ?? ""}">${p.label}</button>`).join("");
 }
 
 function resetFilters() {
@@ -617,38 +546,11 @@ function resetFilters() {
   state.search = "";
   const input = $("#searchInput");
   if (input) input.value = "";
+  const clear = $("#searchClear");
+  if (clear) clear.hidden = true;
   renderFilterOptions();
+  renderCategories();
   renderGrid();
-}
-/* ---------- search ---------- */
-
-function renderSearchResults() {
-  const q = state.search.trim().toLowerCase();
-  const suggest = $("#searchSuggest");
-  const results = $("#searchResults");
-
-  suggest.hidden = q.length > 0;
-
-  if (!q) {
-    results.innerHTML = "";
-    return;
-  }
-
-  const found = PRODUCTS.filter((p) =>
-    `${p.brand} ${p.name} ${p.categoryLabel} ${p.condition} ${p.reason}`.toLowerCase().includes(q)
-  ).slice(0, 8);
-
-  results.innerHTML = found.length
-    ? found
-        .map(
-          (p) => `
-          <button class="search-result" data-open-product="${p.id}">
-            <img src="${p.image}" alt="${p.name}">
-            <div><h4>${p.name}</h4><div class="price">${money(p.price)}</div></div>
-          </button>`
-        )
-        .join("")
-    : `<div class="search-empty">Nieko neradome. Pabandyk „siurblys“, „keptuvė“ arba „striukė“.</div>`;
 }
 
 /* ---------- panels ---------- */
@@ -681,12 +583,6 @@ function openPanel(name) {
     el.setAttribute("aria-hidden", "false");
     renderWishlist();
   }
-  if (name === "search") {
-    const el = $("#searchPanel");
-    el.classList.add("is-open");
-    el.setAttribute("aria-hidden", "false");
-    setTimeout(() => $("#searchInput").focus(), 220);
-  }
   if (name === "filter") {
     renderFilterOptions();
     const el = $("#filterSheet");
@@ -698,7 +594,7 @@ function openPanel(name) {
 function closeAll() {
   activePanel = null;
   document.body.classList.remove("is-locked");
-  ["#cartDrawer", "#wishlistDrawer", "#searchPanel", "#filterSheet", "#productModal"].forEach((sel) => {
+  ["#cartDrawer", "#wishlistDrawer", "#filterSheet", "#productModal"].forEach((sel) => {
     const el = $(sel);
     if (!el) return;
     el.classList.remove("is-open");
@@ -707,9 +603,7 @@ function closeAll() {
   const scrim = $("#scrim");
   scrim.classList.remove("is-open");
   clearTimeout(scrimTimer);
-  scrimTimer = setTimeout(() => {
-    scrim.hidden = true;
-  }, 260);
+  scrimTimer = setTimeout(() => { scrim.hidden = true; }, 240);
 }
 
 /* ---------- toast ---------- */
@@ -720,10 +614,8 @@ function toast(message) {
   el.textContent = message;
   el.classList.add("is-show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("is-show"), 2200);
+  toastTimer = setTimeout(() => el.classList.remove("is-show"), 2100);
 }
-
-/* ---------- counts ---------- */
 
 function updateCounts() {
   const c = cartCount();
@@ -742,44 +634,24 @@ function updateCounts() {
 
 document.addEventListener("click", (e) => {
   const open = e.target.closest("[data-open]");
-  if (open) {
-    e.preventDefault();
-    openPanel(open.dataset.open);
-    return;
-  }
+  if (open) { e.preventDefault(); openPanel(open.dataset.open); return; }
 
   const close = e.target.closest("[data-close]");
-  if (close) {
-    e.preventDefault();
-    closeAll();
-    return;
-  }
+  if (close) { e.preventDefault(); closeAll(); return; }
 
   const product = e.target.closest("[data-open-product]");
-  if (product) {
-    e.preventDefault();
-    openProduct(product.dataset.openProduct);
-    return;
-  }
+  if (product) { e.preventDefault(); openProduct(product.dataset.openProduct); return; }
 
   const wish = e.target.closest("[data-wish]");
-  if (wish) {
-    e.preventDefault();
-    e.stopPropagation();
-    toggleWishlist(wish.dataset.wish);
-    return;
-  }
+  if (wish) { e.preventDefault(); e.stopPropagation(); toggleWishlist(wish.dataset.wish); return; }
 
   const add = e.target.closest("[data-add]");
-  if (add) {
-    e.preventDefault();
-    addToCart(add.dataset.add);
-    return;
-  }
+  if (add) { e.preventDefault(); addToCart(add.dataset.add); return; }
 
   const cat = e.target.closest("[data-cat]");
   if (cat) {
     state.category = cat.dataset.cat;
+    renderCategories();
     renderGrid();
     $("#feed").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
@@ -789,7 +661,6 @@ document.addEventListener("click", (e) => {
   if (budget) {
     const v = budget.dataset.budget;
     state.budget = state.budget === v ? null : v;
-    $$("[data-budget]").forEach((b) => b.classList.toggle("is-active", state.budget === b.dataset.budget));
     renderGrid();
     $("#feed").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
@@ -799,13 +670,14 @@ document.addEventListener("click", (e) => {
   if (clear) {
     const type = clear.dataset.clear;
     if (type === "all") resetFilters();
-    if (type === "category") state.category = "visos";
+    if (type === "category") { state.category = "visos"; renderCategories(); }
     if (type === "condition") state.condition = "visos";
     if (type === "budget") state.budget = null;
     if (type === "price") state.maxPrice = null;
     if (type === "search") {
       state.search = "";
       $("#searchInput").value = "";
+      $("#searchClear").hidden = true;
     }
     if (type !== "all") renderGrid();
     return;
@@ -824,10 +696,10 @@ document.addEventListener("click", (e) => {
   if (filterCat) {
     state.category = filterCat.dataset.filterCat;
     renderFilterOptions();
+    renderCategories();
     renderGrid();
     return;
   }
-
   const filterCond = e.target.closest("[data-filter-cond]");
   if (filterCond) {
     state.condition = filterCond.dataset.filterCond;
@@ -835,7 +707,6 @@ document.addEventListener("click", (e) => {
     renderGrid();
     return;
   }
-
   const filterPrice = e.target.closest("[data-filter-price]");
   if (filterPrice) {
     state.maxPrice = filterPrice.dataset.filterPrice === "" ? null : Number(filterPrice.dataset.filterPrice);
@@ -844,9 +715,7 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  if (e.target.id === "checkoutBtn") {
-    toast("Prototipe mokėjimai neveikia. Tai vizualinė demonstracija.");
-  }
+  if (e.target.id === "checkoutBtn") toast("Prototipe mokėjimai neveikia. Tai vizualinė demonstracija.");
 });
 
 document.addEventListener("keydown", (e) => {
@@ -854,40 +723,41 @@ document.addEventListener("keydown", (e) => {
 });
 
 $("#scrim").addEventListener("click", closeAll);
-$("#productModal").addEventListener("click", (e) => {
-  if (e.target.id === "productModal") closeAll();
-});
-
+$("#productModal").addEventListener("click", (e) => { if (e.target.id === "productModal") closeAll(); });
 $("#filterBtn").addEventListener("click", () => openPanel("filter"));
 $("#applyFilters").addEventListener("click", closeAll);
-$("#resetFilters").addEventListener("click", () => {
-  resetFilters();
-  renderFilterOptions();
-});
+$("#resetFilters").addEventListener("click", () => { resetFilters(); renderFilterOptions(); });
 
-$("#sortSelect").addEventListener("change", (e) => {
-  state.sort = e.target.value;
-  renderGrid();
-});
+$("#sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; renderGrid(); });
 
 $("#searchInput").addEventListener("input", (e) => {
   state.search = e.target.value;
-  renderSearchResults();
+  $("#searchClear").hidden = !state.search;
+  renderGrid();
 });
 
-$("#searchSuggest").addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-q]");
-  if (!btn) return;
-  const input = $("#searchInput");
-  input.value = btn.dataset.q;
-  state.search = btn.dataset.q;
-  renderSearchResults();
-  input.focus();
+$("#searchForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  $("#feed").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+$("#searchClear").addEventListener("click", () => {
+  state.search = "";
+  $("#searchInput").value = "";
+  $("#searchClear").hidden = true;
+  renderGrid();
+  $("#searchInput").focus();
+});
+
+$("#navSearch").addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  setTimeout(() => $("#searchInput").focus(), 250);
 });
 
 /* ---------- init ---------- */
 
 renderCategories();
+renderOfferChips();
 renderDrops();
 renderGrid();
 renderCart();

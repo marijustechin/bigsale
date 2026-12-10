@@ -22,9 +22,9 @@
 
 ## 1. Esmė
 
-**BigSale – vieno pardavėjo nebrangių radinių parduotuvė, kurioje darbuotojas nufotografuoja prekę, o sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.**
+**BigSale – vieno pardavėjo nebrangių prekių išparduotuvė, kurioje darbuotojas nufotografuoja prekę, o sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.**
 
-Tai ne marketplace'as, ne universali platforma, ne madų outlet'as. Tai **radinių parduotuvė su AI administravimu**.
+Tai ne marketplace'as, ne universali platforma, ne madų outlet'as. Tai **internetinė išparduotuvė su AI administravimu**.
 
 > BigSale nėra pigių daiktų sąrašas. Tai vieta, kur žmogus eina ieškoti, randa dažniau nei tikėjosi ir gali pasitikėti tuo, ką gauna.
 
@@ -47,10 +47,10 @@ Pardavėjas gauna mišrias partijas: šimtus skirtingų prekių, dažnai po vien
 | Biudžeto šeima | Namų reikmenų, virtuvės, smulkios technikos | Kad daiktas neveiks ar bus sugadintas |
 | Studentas | Drabužių, aksesuarų, dekoro, dovanų | Kad „pigus“ reiškia „vienkartinis“ |
 | Meistras / DIY | Įrankių, dalių, priedų | Kad trūks komplektacijos |
-| Medžiotojas | Netikėtų radinių, gerų kainų | Kad akcija netikra |
+| Medžiotojas | Netikėtų pasiūlymų, gerų kainų | Kad akcija netikra |
 | Mažo miesto pirkėjas | Viską, ko nėra vietoje | Kad reikės važiuoti ar ilgai laukti |
 
-Pagrindinė auditorija – **LT mažmeniniai pirkėjai, ieškantys nebrangių prekių ir gerų radinių**. ✅
+Pagrindinė auditorija – **LT mažmeniniai pirkėjai, ieškantys nebrangių prekių ir gerų pasiūlymų**. ✅
 
 ### Administratorius
 
@@ -58,7 +58,7 @@ Ne IT specialistas. Fiziškai dirba sandėlyje: priima, fotografuoja, pakuoja, s
 
 ## 4. Vertė ir pozicionavimas
 
-> **Geri radiniai už mažesnę kainą – sąžiningai aprašyti, greitai pristatyti, be loterijos.**
+> **Geros prekės už mažesnę kainą – sąžiningai aprašytos, greitai pristatytos, be loterijos.**
 
 | Dimensija | Vinted | Temu | Skelbiu.lt | **BigSale** |
 |---|---|---|---|---|
@@ -282,7 +282,7 @@ Jei žinoma individuali – naudojama ji.
 
 | Scenarijus | Ko reikia |
 |---|---|
-| **Tiesiog naršau** | Įdomūs radiniai, naujienos, kolekcijos, netikėtumai |
+| **Tiesiog naršau** | Įdomios prekės, naujienos, kolekcijos, netikėtumai |
 | **Ieškau konkrečiai** | Paieška, filtrai, tiksli informacija, palyginimas |
 | **Medžioju akcijas** | Kainų kritimai, kiekio nuolaidos, „ką apsimoka pirkti kartu“ |
 | **Noriu greitai pirkti** | Trumpas checkout, aiški suma, greitas pristatymas |

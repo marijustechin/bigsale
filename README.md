@@ -1,8 +1,8 @@
 # BigSale
 
-Vieno pardavėjo nebrangių radinių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
+Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena:** harness v2 sutvarkytas; paruoštas BS-001 eksperimentas; sukurtas pirmasis vizualinis prototipas.
+**Būsena:** harness v2 sutvarkytas; paruoštas BS-001 eksperimentas; sukurtas antrasis Modern Pop prototipas, pirmasis išsaugotas palyginimui.
 
 ## Dokumentai
 
@@ -20,14 +20,18 @@ Vieno pardavėjo nebrangių radinių parduotuvė su AI administravimu: darbuotoj
 | [docs/research/AI-ECONOMICS.md](docs/research/AI-ECONOMICS.md) | AI kaštų modelis |
 | [docs/research/MARKET-2026.md](docs/research/MARKET-2026.md) | 2026 m. rinkos tyrimas |
 
-## Vizualinis prototipas
+## Vizualiniai prototipai
 
-[`prototype/`](prototype/) – pirmoji mobile-first BigSale interpretacija: atradimo srautas, būklės pasas, kainų kelias, krepšelis ir akcijų logika. Tai vizualinis prototipas be backend'o, mokėjimų ir duomenų bazės.
+**v2 – Modern Pop (dabartinis):** [`prototype/`](prototype/) – 36 demo prekės su realistiškomis nuotraukomis, oficialus logotipas, paletė #FAF9F6 / #171717 / #F5D840 / #CE2857 / #1599DC, kompaktiškas hero, matomas paieškos laukas, 5 prekių kolonos desktop, 2 – telefone.
 
-Atidarykite [`prototype/index.html`](prototype/index.html) arba paleiskite:
+**v1 – pirmasis prototipas (archyvas):** [`prototype-v1/`](prototype-v1/) – išsaugotas palyginimui.
+
+Paleiskite iš repo šaknies:
 
 ```bash
-python -m http.server 4173 --directory prototype
+python -m http.server 4173 --directory .
+# http://127.0.0.1:4173/prototype/
+# http://127.0.0.1:4173/prototype-v1/
 ```
 
 ![BigSale mobile](prototype/preview-mobile.png)
@@ -57,7 +61,8 @@ docs/
   GLOSSARY.md
   research/
   tasks/
-prototype/      # vizualinis prototipas
+prototype/      # v2 Modern Pop
+prototype-v1/   # pirmasis prototipas, archyvas
 src/            # bus sukurta M0
 content/
 public/
@@ -78,8 +83,9 @@ pnpm dev
 
 ## Toliau
 
-1. BS-001 eksperimentas su realiomis Eimanto prekėmis.
-2. Vizualinis prototipas su tomis pačiomis prekėmis.
-3. Pirmasis vertikalus pjūvis: foto → AI → publikavimas → pirkimas → siuntimas.
+1. Antrojo prototipo peržiūra ir korekcijos.
+2. BS-001 eksperimentas su realiomis Eimanto prekėmis.
+3. Prototipo atnaujinimas realiomis nuotraukomis.
+4. Pirmasis vertikalus pjūvis: foto → AI → publikavimas → pirkimas → siuntimas.
 
 Projektas privatus. Turinys ir kodas neplatinami be savininko sutikimo.

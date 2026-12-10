@@ -21,9 +21,9 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 
 ## 1. Kontekstas
 
-**BigSale** – vieno pardavėjo nebrangių radinių parduotuvė su AI administravimu. Savas commerce branduolys (Next.js + PostgreSQL), self-hosted. Išorinės LLM API leidžiamos; mokėjimai ir siuntos – per adapterius.
+**BigSale** – vieno pardavėjo nebrangių prekių išparduotuvė su AI administravimu. Savas commerce branduolys (Next.js + PostgreSQL), self-hosted. Išorinės LLM API leidžiamos; mokėjimai ir siuntos – per adapterius.
 
-**Dabartinė būsena:** harness pertvarkytas, programavimas dar nepradėtas. Pirmoji užduotis – `docs/tasks/BS-001-AI-INTAKE-LAB.md`.
+**Dabartinė būsena:** harness v2; BS-001 paruoštas; sukurtas antrasis Modern Pop prototipas (`prototype/`), pirmasis išsaugotas (`prototype-v1/`).
 
 ## 2. Vaidmenys
 
@@ -63,6 +63,8 @@ bigsale/
 │  ├─ GLOSSARY.md
 │  ├─ research/
 │  └─ tasks/
+├─ prototype/       # v2 Modern Pop
+├─ prototype-v1/    # pirmasis prototipas, archyvas
 ├─ src/            # bus sukurta M0
 ├─ content/
 ├─ public/
