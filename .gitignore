@@ -44,3 +44,6 @@ Thumbs.db
 *.pem
 *.key
 .cache/
+
+# realūs BS-001 eksperimento duomenys
+docs/tasks/BS-001-data/

@@ -1,0 +1,68 @@
+# GLOSSARY.md
+
+> **Terminai ir pavadinimų konvencijos.** Kad dokumentai, kodas ir UI reikštų tą patį.
+> **Versija:** 2.0 · **Data:** 2026-12-10
+
+---
+
+## 1. Produkto terminai
+
+| Lietuviškai | Angliškai / kodas | Reikšmė |
+|---|---|---|
+| Partija | `lot` | Pirkimo vienetas: tiekėjas, data, savikaina, kiekis |
+| Įrašas | `listing` | Pardavimo vienetas, kurį mato pirkėjas |
+| Vienetas | `listing_unit` | Fizinis daiktas su savo būkle, nuotraukomis, vieta |
+| Variantas | `variant` | Dydis / spalva / kitas pasirinkimas |
+| Būklė | `condition` | Daikto fizinė būklė (Nauja … Dalys) |
+| Priežastis | `discount_reason` | Kodėl pigiau (stock, pakuotė, naudota…) |
+| Savikaina | `cost` | Partijos vieneto savikaina |
+| Kaina | `price` | Pardavimo kaina, bruto, centais |
+| Kainų istorija | `price_history` | Append-only kainos pakeitimų žurnalas |
+| Rezervacija | `reservation` | Laikinas likučio užblokavimas |
+| Išimtis | `exception` | Prekė, kurios AI neapdorojo patikimai |
+| AI paleidimas | `ai_run` | Vienas AI apdorojimo etapas |
+| Šaltinis | `ai_source` | URL / dokumentas, pagrindžiantis faktą |
+| Pasitikėjimas | `confidence` | AI užtikrintumo lygis |
+| Autonomijos vartai | `autonomy gates` | Sąlygos, leidžiančios publikavimą be žmogaus |
+| Kritinė klaida | `critical error` | Klaida, blokuojanti publikavimą |
+| Periodinis auditas | `periodic audit` | Kokybės imtis, ne nuolatinė peržiūra |
+| Radaras | `radar` | Pirkėjo poreikio pranešimas, kai atsiranda prekė |
+| Išmanusis krepšelis | `smart cart` | Pasiūlymas, kaip pasiekti slenkstį / sutaupyti |
+| Kainos kelias | `price path` | Kainos istorijos vizualizacija |
+| Kilmės kortelė | `provenance card` | Iš kur prekė, kodėl pigiau |
+| Būklės pasas | `condition passport` | Standartizuotas būklės dokumentas |
+
+## 2. Techniniai terminai
+
+| Terminas | Reikšmė |
+|---|---|
+| RSC | React Server Components |
+| Server Action | Serverinė mutacija iš formos / kliento |
+| PPR | Partial Prerendering – statinis shell + streaminami duomenys |
+| ISR | Incremental Static Regeneration |
+| RUM | Real User Monitoring |
+| CWV | Core Web Vitals (LCP, INP, CLS) |
+| L3 | Autonomijos lygis: AI publikuoja be nuolatinės žmogaus peržiūros |
+| ADR | Architecture Decision Record |
+| DoD | Definition of Done |
+| pg-boss | Darbų eilė PostgreSQL pagrindu |
+
+## 3. Pavadinimų konvencijos
+
+**Kodas:**
+- Failai / katalogai – `kebab-case` (`product-card.tsx`).
+- Kintamieji / funkcijos – `camelCase`; tipai / komponentai – `PascalCase`; konstantos – `SCREAMING_SNAKE_CASE`.
+- DB lentelės / stulpeliai – `snake_case`, lentelės – daugiskaita (`listings`, `order_items`).
+- Server Actions – veiksmažodis + objektas (`addToCart`, `placeOrder`).
+- API – daugiskaita, `kebab-case` (`/api/webhooks/stripe`).
+
+**Turinys:**
+- LT URL – be diakritikos (`/moterims` nenaudojame; kategorijos pagal naują taksonomiją).
+- UI tekstai – lietuvių k., raktai `messages/lt.json`.
+- Valiuta – EUR, centais (`price_cents`).
+- Datos – ISO 8601 UTC; atvaizdavimas `Europe/Vilnius`.
+
+**Git:**
+- Šakos: `feat/…`, `fix/…`, `docs/…`, `chore/…`.
+- Commit: `type(scope): aprašymas`.
+- PR: Ką / Kodėl / Kaip patikrinta / Rizika / Dokumentai.

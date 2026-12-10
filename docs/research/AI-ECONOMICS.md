@@ -1,8 +1,7 @@
-# AI ekonomika: vienos prekės apdorojimo kaštai
+# AI ekonomika
 
-> **Statusas:** tyrimo juodraštis, 2026-12-09
-> **Tikslas:** įvertinti visos AI grandinės kaštą vienai prekei ir pagrįsti adaptyvų resursų naudojimą.
-> **Naudota:** vieši kainų šaltiniai (2026-12-09). Kainos kinta – prieš sutartį tikrinti oficialiai.
+> **Tyrimo juodraštis.** Skaičiai – prielaidos, ne faktai. Tikslūs kaštai matuojami BS-001 eksperimente.
+> **Versija:** 2.0 · **Data:** 2026-12-10
 
 ---
 
@@ -10,10 +9,10 @@
 
 BigSale modelis remiasi nebrangiomis prekėmis. Jei AI apdorojimas vienai prekei kainuoja daugiau nei jos marža, autonominis intake tampa nuostolingu. Todėl kaštas turi būti:
 
-- **matuojamas** kiekvienai prekei;
-- **prognozuojamas** pagal prekės tipą;
-- **ribojamas** biudžeto;
-- **adaptyvus** – pigi prekė neapdorojama kaip brangi.
+- matuojamas kiekvienai prekei;
+- prognozuojamas pagal prekės tipą;
+- ribojamas **pagal kelią**, ne viena bendra luba;
+- vertinamas ne vienai apdorotai, o **vienai parduotai** prekei.
 
 ## 2. Kaštų komponentai
 
@@ -28,41 +27,26 @@ BigSale modelis remiasi nebrangiomis prekėmis. Jei AI apdorojimas vienai prekei
 | Storage / image processing | Nuotraukų variantai | Mažai |
 | Evaluation / QA | Periodinis auditas | Mažai |
 
-## 3. Kainų prielaidos (2026-12-09)
+## 3. Kainų prielaidos
+
+> Kainos kinta. Prieš sutartį tikriname **oficialiuose** tiekėjų kainoraščiuose, ne antriniuose tinklaraščiuose.
 
 | Elementas | Orientacinė kaina | Šaltinis |
 |---|---|---|
-| Pigus vision modelis | $1,35–2,00 / 1M input; $6,75–10 / 1M output | [Gemini pricing](https://cloud.google.com/model-garden/pricing), [GPT-6.2 Sol](https://www.respan.ai/models/gpt-6.2-sol) |
-| Premium modelis | $8 / 1M input; $40 / 1M output | [GPT-6.2 Astra](https://shattered.io/gemini-vs-chatgpt-vs-claude-business-batch-retention-residency-dec-9/) |
-| Claude šeima | Kainos priklauso nuo modelio; žr. oficialų kainoraštį | [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing) |
-| Nuotraukos tokenai | ~258 (Gemini) – ~1 000 (konservatyvu) | [Gemini pricing](https://cloud.google.com/model-garden/pricing) |
-| Web search | $0,01–0,025 / užklausa | [SerpAPI](https://serpapi.com/pricing) |
-| Batch nuolaida | iki 50 % kai kuriems modeliams | Vendor dokumentacija |
-
-> Skaičiai – **orientaciniai**. Tikslą kainą turėsime išmatuoti su pasirinktu tiekėju ir realiomis Eimanto nuotraukomis.
+| Pigus vision modelis | $1–2 / 1M input; $6–10 / 1M output | Gemini / OpenAI oficialūs kainoraščiai |
+| Premium modelis | $8–15 / 1M input; $40–75 / 1M output | OpenAI / Anthropic |
+| Nuotraukos tokenai | ~258–1 000 / nuotraukai | Gemini / OpenAI dokumentacija |
+| Web search | $0,01–0,025 / užklausa | SerpAPI |
+| Batch nuolaida | iki 50 % kai kuriems modeliams | Tiekėjo dokumentacija |
 
 ## 4. Keturi apdorojimo keliai
 
-### Kelias A – barkodas / žinomas modelis
-
-- 1–2 nuotraukos, trumpas tekstas, jokios paieškos.
-- Pigus modelis.
-- **Kaštas: ~$0,003–0,01 / prekei.**
-
-### Kelias B – žinomas prekės ženklas, viena paieška
-
-- 3–5 nuotraukos, 1 paieška, pigus modelis.
-- **Kaštas: ~$0,02–0,05 / prekei.**
-
-### Kelias C – nežinoma prekė, kelios paieškos
-
-- 5–8 nuotraukos, 2–4 paieškos, vidutinis / premium modelis.
-- **Kaštas: ~$0,10–0,25 / prekei.**
-
-### Kelias D – sudėtinga, aukštos vertės arba saugos rizikos prekė
-
-- Daug nuotraukų, daug paieškų, premium modelis, retry, žmogaus išimtis.
-- **Kaštas: ~$0,30–0,70 / prekei + žmogaus laikas.**
+| Kelias | Kada | Apdorojimas | Orientacinis kaštas |
+|---|---|---|---|
+| **A** | Barkodas / žinomas modelis | 1 pigus vision + cache, jokios paieškos | ~$0,003–0,01 |
+| **B** | Žinomas prekės ženklas | pigus modelis + 1 paieška | ~$0,02–0,05 |
+| **C** | Nežinoma prekė | vidutinis modelis + 2–4 paieškos | ~$0,10–0,25 |
+| **D** | Sudėtinga / sauga / aukšta vertė | premium modelis + daug paieškų + žmogaus išimtis | ~$0,30–0,75 |
 
 ## 5. Scenarijai
 
@@ -71,119 +55,171 @@ BigSale modelis remiasi nebrangiomis prekėmis. Jei AI apdorojimas vienai prekei
 | Pasiskirstymas | AI kaštas | Vidurkis / prekei |
 |---|---|---|
 | 60 % A, 30 % B, 10 % C | ~$35–40 | ~$0,04 |
-| 50 % A, 30 % B, 15 % C, 5 % D | ~$75–80 | ~$0,08 |
+| 50 % A, 30 % B, 15 % C, 5 % D | ~$75–85 | ~$0,08 |
 
 ### 5 000 prekių / mėn.
 
 | Pasiskirstymas | AI kaštas | Vidurkis / prekei |
 |---|---|---|
 | 60 % A, 30 % B, 10 % C | ~$175–200 | ~$0,04 |
-| 50 % A, 30 % B, 15 % C, 5 % D | ~$375–400 | ~$0,08 |
+| 50 % A, 30 % B, 15 % C, 5 % D | ~$375–425 | ~$0,08 |
 
-**Išvada:** net ir pesimistiniu scenarijumi AI kaštas yra **$0,04–0,08 už prekę** – apie 0,4–2,7 % tipinės 3–10 € prekės kainos. Brangiausias scenarijus (visos prekės – C/D) kainuotų $0,20–0,50 už prekę ir būtų per brangus mažos vertės prekėms. Todėl **adaptyvus maršrutizavimas yra būtinas, ne optimizacija.**
+**Išvada:** tipinis kaštas – **$0,04–0,08 / apdorotai prekei**. Tai nėra didelis skaičius, bet jis dar nėra verslo metrika.
 
-## 6. Palyginimas su žmogaus darbu
+## 6. Kaštas vienai parduotai prekei
 
-| Scenarijus | Laikas / prekei | Kaštas 1 000 prekių |
-|---|---|---|
-| Rankinis aprašymas | 5–10 min. | €1 000–2 000 |
-| AI + 30 s žmogaus + 10 % išimčių | ~1,1 min. vidurkis | €200–250 |
-| AI be žmogaus (L3) | 0 | €40–80 |
+Verslas uždirba iš parduotų prekių. Jei apdorojome 1 000, o pardavėme 300, viso katalogo AI kaštai tenka tiems 300.
 
-> Darbo kaštas – €12/val. prielaida. Tikslą reikia patikrinti su Eimantu.
+```
+ai_cost_per_sold = total_ai_cost / sold_units
+ai_share = total_ai_cost / revenue
+```
 
-## 7. Adaptyvus resursų naudojimas
+**Pavyzdys:** 1 000 apdorotų prekių, AI kaštas $50, parduota 50 % (500 vnt.), vidutinė kaina €30.
 
-### 7.1 Maršrutizavimas prieš apdorojimą
+- AI kaštas vienai parduotai prekei: **$0,10**.
+- Pajamos: 500 × €30 = €15 000.
+- AI dalis nuo pajamų: **~0,33 %**.
 
-Prieš kviečiant modelį, sistema įvertina:
+Tai gera disproporcija. Tačiau jei parduodama tik 20 %, kaštas vienai parduotai prekei išauga 2,5 karto. Todėl **sell-through yra AI ekonomikos dalis**, ne tik komercijos metrika.
 
-- ar yra barkodas?
-- ar modelis / prekės ženklas atpažįstamas?
-- ar prekė jau yra cache?
-- kokia kategorija ir rizikos lygis?
-- kokia orientacinė vertė?
-- ar nuotraukos pakankamos?
+## 7. Žmogaus laikas L3 nėra nulis
 
-Pagal tai parenkamas kelias A–D.
+L3 panaikina **skaitmeninį** administravimą, ne fizinį darbą:
 
-### 7.2 Pakopinis eskaliavimas
+- fotografavimas;
+- fizinis patikrinimas;
+- ženklinimas;
+- padėjimas į lentyną;
+- paėmimas, pakavimas, siuntimas;
+- grąžinimų apdorojimas.
+
+Todėl matuojame:
+
+- **digital admin time** – kiek laiko žmogus praleidžia prie ekrano;
+- **physical time** – kiek laiko užima fiziniai veiksmai;
+- **total labor per item / per order**.
+
+L3 tikslas – digital admin ≈ 0, ne total labor = 0. 30 s vienai prekei yra **digital** tikslo hipotezė, ne viso darbo.
+
+## 8. Didžiausias sutaupymas – batch, ne pigesnis modelis
+
+50 vienodų naujų ausinių:
+
+- **Vienas** AI paleidimas specifikacijoms, aprašymui, kategorijai, kainai.
+- 50 vienetų registruojami su tuo pačiu modelio aprašymu.
+- Jei būklė vienoda (naujos, sandariai supakuotos) – grupės būklė.
+- Jei naudotos – **būklė kiekvienam vienetui atskirai**, net jei modelis tas pats.
+
+Kaštas vienetui = `AI run cost / batch size + individualios būklės kaštas`.
+
+Tai gali sumažinti kaštą 10–50 kartų. Todėl barkodas ir modelio cache yra svarbiau už modelio kainą.
+
+## 9. Adaptyvus maršrutizavimas
+
+### 9.1 Prieš apdorojimą
+
+- Ar yra barkodas?
+- Ar modelis / prekės ženklas atpažįstamas?
+- Ar prekė jau cache?
+- Kokia kategorija ir rizikos lygis?
+- Kokia orientacinė vertė?
+- Ar nuotraukos pakankamos?
+
+### 9.2 Pakopinis eskaliavimas
 
 1. Pigus modelis bando identifikuoti.
-2. Jei pasitikėjimas žemas – papildoma paieška.
-3. Jei vis dar žema – brangesnis modelis.
-4. Jei vis dar ne – žmogaus išimtis.
+2. Nepakanka – papildoma paieška.
+3. Nepakanka – brangesnis modelis.
+4. Nepakanka – žmogaus išimtis.
 
-Niekada nešvaistomas premium modelis ten, kur užtenka barkodo.
+### 9.3 Cache
 
-### 7.3 Cache
+- Pagal barkodą / modelį.
+- Aprašymas ir specifikacijos – pakartotinai.
+- Paieškos rezultatai – cache.
+- Nuotraukų hash.
 
-- Produktas pagal barkodą / modelį.
-- Aprašymas ir specifikacijos – pakartotinai naudojami.
-- Paieškos rezultatai – cache’inami.
-- Nuotraukų hash – jei ta pati nuotrauka jau apdorota.
+## 10. Biudžeto lubos
 
-### 7.4 Biudžeto ribos
+**Viena bendra $0,15 luba prieštarauja adaptyvumui.** D kelias sąmoningai gali kainuoti daugiau, jei prekė brangi ar rizikinga.
 
-- **Vienos prekės lubos:** $0,15 (viršijus – išimtis).
-- **Mėnesio biudžetas:** pagal apimtį, su alertu.
-- **Search limitas:** max 3 paieškos vienai prekei be priežasties.
-- **Retry limitas:** 2 bandymai laikinoms klaidoms.
-- **Kill switch:** išjungti brangų kelią, jei biudžetas viršytas.
+### 10.1 Lubos pagal kelią
 
-### 7.5 Batch ir asinchroniškumas
+| Kelias | Lubos |
+|---|---|
+| A | ≤ $0,02 |
+| B | ≤ $0,06 |
+| C | ≤ $0,25 |
+| D | ≤ $0,75 |
 
-- Apdorojimas fone, darbuotojas nelaukia.
-- Panašios prekės – grupėmis.
-- Batch API, kur duoda nuolaidą.
+### 10.2 Lubos pagal vertę
 
-## 8. Paslėpti kaštai
+```
+cap = min(0.75, max(0.02, 0.05 * expected_price_usd))
+```
 
-- **Paieška** gali kainuoti daugiau nei modelis, jei daroma 3–5 užklausos.
-- **Nepavykusios prekės** – retry ir žmogaus laikas.
-- **Išimtys** – didžiausias kintamasis.
-- **Nuotraukų saugykla ir variantai** – auga su katalogu.
-- **Periodinis auditas** – žmogaus laikas.
-- **Modelių kainų pokyčiai** – reikia adapterio.
-- **Duomenų tvarka / DPA** – teisinis darbas.
-- **Vendor lock-in** – promptai ir schemos turi būti perkeliami.
+- €3 prekė → ~$0,16.
+- €10 prekė → ~$0,50.
+- €100 prekė → $0,75.
 
-## 9. Metrikos
+### 10.3 Apsaugos
+
+- Mėnesio biudžetas + alertas.
+- Search limitas: max 3 be priežasties.
+- Retry limitas: 2 laikinoms klaidoms.
+- Kill switch brangiam keliui.
+- Kiekvienas kvietimas – `ai_costs` įrašas.
+
+## 11. Paslėpti kaštai
+
+- Paieška gali kainuoti daugiau nei modelis.
+- Nepavykusios prekės – retry + žmogaus laikas.
+- Išimtys – didžiausias kintamasis.
+- Nuotraukų saugykla ir variantai.
+- Periodinis auditas.
+- Modelių kainų pokyčiai.
+- Duomenų tvarka / DPA.
+- Vendor lock-in.
+
+## 12. Metrikos
 
 | Metrika | Kodėl |
 |---|---|
-| AI kaštas vienai publikuotai prekei | Pagrindinė ekonomikos metrika |
-| AI kaštas vienai išimčiai | Parodo, kur brangsta |
-| AI kaštas kaip % prekės kainos | Ar modelis tvarus konkrečiai prekei |
-| AI kaštas 1 000 € pajamų | Ryšys su verslu |
+| AI kaštas vienai apdorotai prekei | Techninė |
+| **AI kaštas vienai parduotai prekei** | **Verslo** |
+| AI kaštas kaip % pajamų | Tvarumas |
 | Auto-publish dalis | Autonomijos nauda |
-| Faktų klaidos | Kokybės kaina |
-| Žmogaus laikas vienai prekei | Tikroji alternatyva |
-| Paieškų skaičius vienai prekei | Paslėptas kaštas |
+| Kritinės klaidos | Kokybės kaina |
+| Digital admin time | Tikrasis sutaupymas |
+| Physical time | Nepamestas darbas |
+| Paieškų skaičius | Paslėptas kaštas |
 
-## 10. Piloto testas
+## 13. BS-001 eksperimentas
 
-1. 100 realių Eimanto prekių, 4 kategorijos.
-2. Fiksuojama: nuotraukos, barkodas, paieškos, modelis, tokenai, laikas, kaina, klaidos.
-3. Lyginami 2–3 modeliai.
-4. Nustatomi kelių A–D slenksčiai.
-5. Patvirtinamas biudžetas ir lubos.
+- 20–30 realių prekių, 4+ kategorijos.
+- 2–3 modeliai / metodai.
+- Fiksuojama: nuotraukos, barkodas, paieškos, modelis, tokenai, trukmė, kaštas, klaidos.
+- Klaidos skirstomos į kritines ir nekritines.
+- Rezultatas – rekomendacija dėl modelio, kelių ir biudžeto.
 
-**Sėkmės kriterijus:** vidutinis AI kaštas ≤ $0,10/prekei ir faktų klaidų ≤ 2 % imtyje.
+**Sėkmės kriterijus:** vidutinis kaštas ≤ $0,10 / apdorotai prekei, kritinių klaidų – 0, ne kritinių – ≤ 10 %.
 
-## 11. Išvados
+## 14. Išvados
 
 1. **AI kaštas nėra pagrindinė problema.** Žmogaus išimtys ir duomenų kokybė – didesni kaštai.
-2. **Adaptyvus maršrutizavimas būtinas.** Be jo mažos vertės prekės bus nuostolingos.
-3. **Biudžeto lubos ir telemetrija nuo pirmos dienos.**
-4. **Paieška – kintamas kaštas.** Riboti užklausas ir cache’inti.
-5. **Pigiausias kelias – barkodas.** Kuo daugiau prekių turi barkodą, tuo pigiau.
-6. **Premium modelį naudoti tik ten, kur jis keičia rezultatą.**
+2. **Adaptyvus maršrutizavimas būtinas.** Viena luba visoms prekėms – klaida.
+3. **Batch ir barkodas – didžiausias sutaupymas.**
+4. **Matuokime kaštą vienai parduotai prekei**, ne vienai apdorotai.
+5. **L3 nereiškia nulio žmogaus darbo.**
+6. **Biudžeto lubos – pagal kelią ir vertę, ne viena visiems.**
 
-## 12. Šaltiniai
+## 15. Šaltiniai
 
-- Gemini modelių kainos: <https://cloud.google.com/model-garden/pricing>
-- GPT-6.2 Sol kaina: <https://www.respan.ai/models/gpt-6.2-sol>
-- GPT-6.2 Astra kaina: <https://shattered.io/gemini-vs-chatgpt-vs-claude-business-batch-retention-residency-dec-9/>
-- Claude kainos: <https://platform.claude.com/docs/en/about-claude/pricing>
+- OpenAI kainos: <https://openai.com/api/pricing/>
+- Google Gemini kainos: <https://ai.google.dev/gemini-api/docs/pricing>
+- Anthropic Claude kainos: <https://www.anthropic.com/pricing>
 - SerpAPI kainos: <https://serpapi.com/pricing>
+- Gemini modelių kainos (Model Garden): <https://cloud.google.com/model-garden/pricing>
+
+> Dalis ankstesnių skaičių buvo paimti iš antrinių šaltinių. Prieš sutartį tikriname oficialiai.

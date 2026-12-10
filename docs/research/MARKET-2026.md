@@ -1,10 +1,10 @@
-# 08 · Tyrimų santrauka (2026-12)
+# Rinkos tyrimas (2026-12)
 
-> **Statusas:** informacinis priedas – padeda pagrįsti sprendimus, bet nėra taisyklės
+> **Statusas:** informacinis tyrimas, ne taisyklės
 > **Tyrimo data:** 2026-12-09
 > **Naudota:** vieši šaltiniai, oficiali dokumentacija, npm registras
 
-Šis dokumentas saugo tyrimo išvadas, kuriomis remiasi [00-PROJECT.md](00-PROJECT.md), [01-PRD.md](01-PRD.md) ir [06-DECISIONS.md](06-DECISIONS.md). Pasenus informacijai – atnaujinti arba pažymėti.
+Šis dokumentas saugo tyrimo išvadas, kuriomis rėmėmės kurdami `PRODUCT.md` ir `DECISIONS.md`. Jis nepakeičia produkto tiesos: jei prieštarauja `PRODUCT.md`, viršesnis `PRODUCT.md`. Pasenus informacijai – atnaujinti arba pažymėti.
 
 ## 1. Checkout ir konversija
 
@@ -14,7 +14,7 @@
 - Mažiau akivaizdūs, bet veikiantys patternai: paskyros kūrimas **po** patvirtinimo; užpildytų žingsnių sukleidimas į suvestinę; **konkreti pristatymo data**, ne „2 d. d.“; kiekis **− / +** mygtukais; privalomų ir neprivalomų laukų žymėjimas; telefono lauko paaiškinimas.
 - Krepšelio vertė: 7–8 laukai laikomi patogiais; vidutinis JAV checkout'as – 23,48 lauko.
 
-**Pasekmės mums:** FR-CO-02…07, FR-CO-14, ADR-011.
+**Pasekmės:** `PRODUCT.md` §11.5; `QUALITY.md` §6 (E2E).
 
 ## 2. Našumas
 
@@ -25,7 +25,7 @@
 - Šriftai: savo hostinami, `latin` + `latin-ext`, `font-display: swap`, vienas preload.
 - Next.js 16 Cache Components / PPR: prerenderintas statinis shell'as + streaminami dinaminiai duomenys ([Next.js docs](https://nextjs.org/docs/app/getting-started/cache-components)).
 
-**Pasekmės mums:** ADR-017, [04-QUALITY.md §2](04-QUALITY.md#2-našumo-biudžetai).
+**Pasekmės:** [QUALITY.md](../QUALITY.md#3-našumas).
 
 ## 3. Mokėjimai ir pristatymas Lietuvoje
 
@@ -35,7 +35,7 @@
 - PSD2/SCA: kortelių mokėjimams gali prireikti 3-D Secure; tai daro įtaką konversijai ([Stripe](https://docs.stripe.com/payments/3d-secure)).
 - 14 dienų atsisakymo teisė – rodoma PDP ir checkout'e, ne tik taisyklėse ([ES direktyva 2011/83/ES](https://eur-lex.europa.eu/legal-content/en/ALL/?uri=LEGISSUM:0904_4)).
 
-**Pasekmės mums:** ADR-006, ADR-013, FR-CO-04/05/06.
+**Pasekmės:** `DECISIONS.md` D-006, D-009; `BACKLOG.md` B-007.
 
 ## 4. Stack'as (versijos, 2026-12-09)
 
@@ -56,7 +56,7 @@ Alternatyvos: Medusa 2.23.x (brandi, bet trečioji šalis – atmesta), Shopify 
 - **WCAG 2.2 AA** nauji kriterijai, aktualūs parduotuvei: 2.4.11 (fokusas nepadengtas), 2.5.7 (tempimas), 2.5.8 (24×24 px tikslas), 3.3.7 (perteklinis įvedimas), 3.3.8 (prieinamas autentifikavimas), 3.2.6 (nuosekli pagalba) ([W3C](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/)).
 - EN 301 549 versija, susieta su WCAG 2.1, ne 2.2 – todėl statome pagal 2.2 AA.
 
-**Pasekmės mums:** ADR-016, [04-QUALITY.md §3](04-QUALITY.md#3-prieinamumas).
+**Pasekmės:** [QUALITY.md](../QUALITY.md#4-prieinamumas).
 
 ## 6. SEO ir AI era
 
@@ -65,7 +65,7 @@ Alternatyvos: Medusa 2.23.x (brandi, bet trečioji šalis – atmesta), Shopify 
 - `llms.txt`: Google oficialiai nurodo, kad jo nenaudoja ([Google AI features](https://developers.google.com/search/docs/appearance/ai-features)); leidžiame tik kaip neprioritetinį eksperimentą ([llmstxt.org](https://llmstxt.org/)).
 - **UCP (Universal Commerce Protocol)** – Google iniciatyva su Shopify, Etsy, Stripe ir kt.; agentinė prekyba standardizuojasi, bet naujai parduotuvei tai 2027 m. klausimas ([Google blog](https://developers.googleblog.com/under-the-hood-universal-commerce-protocol-ucp/)).
 
-**Pasekmės mums:** FR-SEO-07, [04-QUALITY.md §4](04-QUALITY.md#4-seo).
+**Pasekmės:** [QUALITY.md](../QUALITY.md#5-seo); `BACKLOG.md` B-012.
 
 ## 7. Privatumas ir sutikimas
 
@@ -73,7 +73,7 @@ Alternatyvos: Medusa 2.23.x (brandi, bet trečioji šalis – atmesta), Shopify 
 - Consent Mode v2 – būtinas naudojant Google rinkodaros įrankius EEE nuo 2025 m. liepos.
 - Server-side tracking nesumažina sutikimo reikalavimo – tai tik duomenų minimizavimas.
 
-**Pasekmės mums:** ADR-008, [04-QUALITY.md §5](04-QUALITY.md#5-analitika).
+**Pasekmės:** [QUALITY.md](../QUALITY.md#11-analitika).
 
 ## 8. Ką darėme su šiuo tyrimu
 

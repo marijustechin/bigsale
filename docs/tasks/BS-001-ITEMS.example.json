@@ -1,0 +1,35 @@
+{
+  "experiment": "BS-001",
+  "instructions": "Kiekvienai prekei užpildykite laukus. Nuotraukas dėkite į tą patį katalogą kaip ir šis failas (arba nurodykite kelią).",
+  "items": [
+    {
+      "item_id": "BS001-001",
+      "category": "buitinė technika",
+      "title_hint": "",
+      "barcode": "",
+      "photos": [
+        "photos/BS001-001-front.jpg",
+        "photos/BS001-001-label.jpg",
+        "photos/BS001-001-defect.jpg"
+      ],
+      "physical_check": "Įjungtas, veikia. Komplektacija pilna.",
+      "condition_hint": "naudota, labai gera",
+      "cost_eur": 5.0,
+      "notes": ""
+    },
+    {
+      "item_id": "BS001-002",
+      "category": "virtuvė",
+      "title_hint": "",
+      "barcode": "",
+      "photos": [
+        "photos/BS001-002-front.jpg",
+        "photos/BS001-002-label.jpg"
+      ],
+      "physical_check": "Nenaudota, pakuotė pažeista.",
+      "condition_hint": "kaip nauja",
+      "cost_eur": 2.5,
+      "notes": "Pakuotės kampas įplėštas."
+    }
+  ]
+}

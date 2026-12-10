@@ -1,49 +1,60 @@
 # BigSale
 
-Mobilus pirmiausia kuruojamo madų outlet'o el. parduotuvė Lietuvos rinkai.
+Vieno pardavėjo nebrangių radinių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena:** dokumentacijos etapas. Kodo dar nėra – šiuo metu kuriamas projekto harness ir architektūros pagrindas.
-
-## Kryptis
-
-- **Rinka:** Lietuva, lietuvių kalba (EN – architektūroje).
-- **Modelis:** savas commerce branduolys, self-hosted VPS, jokių trečiųjų šalių parduotuvės platformų.
-- **Stack:** Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL 18 · Drizzle ORM · Docker.
-- **Mokėjimai:** Stripe, Paysera, PayPal.
-- **Pristatymas:** paštomatai (Omniva, LP Express, DPD, Venipak), kurjeris, atsiėmimas.
-- **Principai:** mobile-first, greitis kaip biudžetas, WCAG 2.2 AA, jokių sekimo skriptų.
+**Būsena:** harness v2 sutvarkytas, programavimas dar nepradėtas. Pirmoji užduotis – [BS-001 AI Product Intake Lab](docs/tasks/BS-001-AI-INTAKE-LAB.md).
 
 ## Dokumentai
 
-| Dokumentas | Turinys |
+| Dokumentas | Ką atsako |
 |---|---|
-| [AGENTS.md](AGENTS.md) | Agentų darbo sutartis: taisyklės, komandos, DoD, draudimai |
-| [docs/00-PROJECT.md](docs/00-PROJECT.md) | Vizija, niša, auditorija, KPI, apimtis |
-| [docs/01-PRD.md](docs/01-PRD.md) | Funkciniai reikalavimai, srautai, priėmimo kriterijai |
-| [docs/02-ARCHITECTURE.md](docs/02-ARCHITECTURE.md) | Stack, schema, duomenų modelis, saugumas, deploy |
-| [docs/03-DESIGN-SYSTEM.md](docs/03-DESIGN-SYSTEM.md) | Mobile-first UX, tokenai, komponentai, tonas |
-| [docs/04-QUALITY.md](docs/04-QUALITY.md) | Našumo biudžetai, a11y, SEO, analitika, testai |
-| [docs/05-ROADMAP.md](docs/05-ROADMAP.md) | Etapai M0–M5 ir išėjimo kriterijai |
-| [docs/06-DECISIONS.md](docs/06-DECISIONS.md) | ADR žurnalas ir atviri sprendimai |
-| [docs/07-GLOSSARY.md](docs/07-GLOSSARY.md) | Terminai ir pavadinimų konvencijos |
-| [docs/08-RESEARCH.md](docs/08-RESEARCH.md) | 2026 m. tyrimų santrauka ir šaltiniai |
+| [AGENTS.md](AGENTS.md) | Kaip dirbame: autoritetai, užduoties eiga, taisyklės |
+| [PRODUCT.md](PRODUCT.md) | Ką kuriame, kam ir kodėl |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Kaip sistema sudaryta |
+| [docs/DESIGN.md](docs/DESIGN.md) | Kaip atrodo ir veikia pirkėjui / darbuotojui |
+| [docs/QUALITY.md](docs/QUALITY.md) | Kokybės vartai, AI testavimas, SEO |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Ką darome ir kokia tvarka |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Kokie sprendimai priimti |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | Funkcijos ir idėjos |
+| [docs/GLOSSARY.md](docs/GLOSSARY.md) | Terminai ir konvencijos |
+| [docs/research/AI-ECONOMICS.md](docs/research/AI-ECONOMICS.md) | AI kaštų modelis |
+| [docs/research/MARKET-2026.md](docs/research/MARKET-2026.md) | 2026 m. rinkos tyrimas |
 
-## Struktūra (planuojama)
+## Principai
+
+- Mobile-first pirkėjui ir darbuotojui.
+- AI administravimas – pirmoji hipotezė, ne antras etapas.
+- Savas commerce branduolys; išorinės LLM API leidžiamos.
+- Sąžininga būklė, kaina ir grąžinimas.
+- Jokių trečiųjų šalių sekimo skriptų.
+- Paprastumas: vienas faktas – viena vieta.
+
+## Struktūra
 
 ```
-src/app/[locale]/   storefront
-src/app/admin/      admin panelė
-src/app/api/        webhook'ai, health, analytics
-src/components/     ui, storefront, admin
-src/db/             schema, migrations, queries
-src/lib/            auth, payments, shipping, email, search…
-content/            MDX puslapiai
-docs/               dokumentacija
+AGENTS.md
+PRODUCT.md
+README.md
+docs/
+  ARCHITECTURE.md
+  DESIGN.md
+  QUALITY.md
+  ROADMAP.md
+  DECISIONS.md
+  BACKLOG.md
+  GLOSSARY.md
+  research/
+  tasks/
+src/            # bus sukurta M0
+content/
+public/
+scripts/
+tests/
 ```
 
 ## Greitas startas
 
-Bus prieinamas po M0 etapo:
+Bus prieinamas po M0:
 
 ```bash
 pnpm install
@@ -52,8 +63,10 @@ pnpm db:migrate && pnpm db:seed
 pnpm dev
 ```
 
-## Apie šį README
+## Toliau
 
-README – trumpa orientacija. Detalus aprašymas – `docs/` kataloge; darbo taisyklės – `AGENTS.md`. Prieštaravimo atveju prioritetas: `AGENTS.md` → `docs/06-DECISIONS.md` → `docs/01-PRD.md`.
+1. BS-001 eksperimentas su realiomis Eimanto prekėmis.
+2. Vizualinis prototipas su tomis pačiomis prekėmis.
+3. Pirmasis vertikalus pjūvis: foto → AI → publikavimas → pirkimas → siuntimas.
 
-Projektas – privatus. Turinys ir kodas neplatinami be savininko sutikimo.
+Projektas privatus. Turinys ir kodas neplatinami be savininko sutikimo.
