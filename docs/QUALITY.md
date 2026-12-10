@@ -47,7 +47,11 @@ Vieno bendro „2 % klaidų“ nepakanka. Skiriame:
 | Kritinės klaidos | 0 |
 | Nekritinės klaidos | ≤ 10 % |
 | Kainos pasiūlymas politikos ribose | 100 % |
+| Kainos šaltiniai | 100 % |
 | Faktų su šaltiniu dalis | 100 % (arba „nežinoma“) |
+| Aprašymo komercinė kokybė | ≥ 4 / 5 |
+| Lietuvių kalbos kokybė | ≥ 4 / 5 |
+| Žmogaus laikas vienai prekei | matuojama, neįsipareigojama |
 | Vidutinis apdorojimo laikas | matuojama, neįsipareigojama |
 | AI kaštas vienai prekei | pagal kelią A–D |
 
