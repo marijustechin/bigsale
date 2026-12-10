@@ -298,6 +298,7 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 - Storage: local volume BS-003; S3/MinIO vėliau (T-004).
 - Backup: `pg_dump` + `uploads/`; restore testas.
 - Monitoring: `/api/health`, 5xx, queue depth, AI kaštai.
+- PILOT diegimas sdr-node serveryje (HTTPS, izoliuotas compose projektas, atnaujinimo/rollback procedūra): [`docs/deploy/PILOT-DEPLOYMENT.md`](deploy/PILOT-DEPLOYMENT.md).
 
 ## 11. Našumas
 

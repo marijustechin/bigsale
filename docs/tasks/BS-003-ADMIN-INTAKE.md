@@ -445,3 +445,5 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 - Lighthouse matavimuose buvo 1,52–2,20 s LCP išsibarstymas dėl host apkrovos; pateikta 3 bandymų medianos (1,56–1,67 s). Visi bandymai CLS ≤ 0,001.
 - Prisma 6.19 ir Docker image strategija nekeista (pagal audito pastabą); `pnpm check` naudoja atskirą testinę DB, E2E – papildomas vartas.
 
+**PILOT diegimas:** [`docs/deploy/PILOT-DEPLOYMENT.md`](../deploy/PILOT-DEPLOYMENT.md) – sdr-node `https://bigsale.alfasis.lt/` reikalavimai Sakrui Admin (HTTPS, izoliuotas compose projektas, `.env`, migracijos, pirmas admin, healthcheck, išlikimas, atnaujinimas/rollback, commit identifikavimas). Aplinka dar neįdiegta; serverio konfigūracija nekeista.
+

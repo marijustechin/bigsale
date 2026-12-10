@@ -154,6 +154,7 @@ python -m http.server 4173 --directory prototype
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Terminai ir konvencijos |
 | [docs/tasks/BS-002-MINIMAL-FOUNDATION.md](docs/tasks/BS-002-MINIMAL-FOUNDATION.md) | BS-002 DONE · HUMAN_APPROVED |
 | [docs/tasks/BS-003-ADMIN-INTAKE.md](docs/tasks/BS-003-ADMIN-INTAKE.md) | BS-003 kontraktas, rezultatas ir įrodymai |
+| [docs/deploy/PILOT-DEPLOYMENT.md](docs/deploy/PILOT-DEPLOYMENT.md) | PILOT diegimas sdr-node (Sakrui Admin) |
 | [docs/tasks/BS-001-2A-READINESS.md](docs/tasks/BS-001-2A-READINESS.md) | BS-001 2A pasirengimas |
 | [docs/research/AI-ECONOMICS.md](docs/research/AI-ECONOMICS.md) | AI kaštų modelis |
 

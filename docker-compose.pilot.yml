@@ -1,0 +1,35 @@
+# PILOT deployment overlay for sdr-node (bigsale.alfasis.lt).
+#
+# Usage:
+#   docker compose -p bigsale-pilot \
+#     -f docker-compose.yml -f docker-compose.pilot.yml up -d --build
+#
+# This overlay:
+#   - requires a generated POSTGRES_PASSWORD (no demo DB password),
+#   - removes the DB host port (DB is reachable only inside the compose network),
+#   - binds web to loopback only; the existing reverse proxy terminates HTTPS,
+#   - keeps the API unpublished.
+#
+# Required .env values are documented in docs/deploy/PILOT-DEPLOYMENT.md.
+
+services:
+  db:
+    ports: !override []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required for PILOT}
+
+  migrate:
+    environment:
+      DATABASE_URL: "postgresql://bigsale:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required for PILOT}@db:5432/bigsale"
+
+  api:
+    environment:
+      DATABASE_URL: "postgresql://bigsale:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required for PILOT}@db:5432/bigsale"
+
+  worker:
+    environment:
+      DATABASE_URL: "postgresql://bigsale:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required for PILOT}@db:5432/bigsale"
+
+  web:
+    ports: !override
+      - '127.0.0.1:3000:3000'
