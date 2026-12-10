@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių radinių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena:** harness v2 sutvarkytas, programavimas dar nepradėtas. Pirmoji užduotis – [BS-001 AI Product Intake Lab](docs/tasks/BS-001-AI-INTAKE-LAB.md).
+**Būsena:** harness v2 sutvarkytas; paruoštas BS-001 eksperimentas; sukurtas pirmasis vizualinis prototipas.
 
 ## Dokumentai
 
@@ -19,6 +19,18 @@ Vieno pardavėjo nebrangių radinių parduotuvė su AI administravimu: darbuotoj
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Terminai ir konvencijos |
 | [docs/research/AI-ECONOMICS.md](docs/research/AI-ECONOMICS.md) | AI kaštų modelis |
 | [docs/research/MARKET-2026.md](docs/research/MARKET-2026.md) | 2026 m. rinkos tyrimas |
+
+## Vizualinis prototipas
+
+[`prototype/`](prototype/) – pirmoji mobile-first BigSale interpretacija: atradimo srautas, būklės pasas, kainų kelias, krepšelis ir akcijų logika. Tai vizualinis prototipas be backend'o, mokėjimų ir duomenų bazės.
+
+Atidarykite [`prototype/index.html`](prototype/index.html) arba paleiskite:
+
+```bash
+python -m http.server 4173 --directory prototype
+```
+
+![BigSale mobile](prototype/preview-mobile.png)
 
 ## Principai
 
@@ -45,6 +57,7 @@ docs/
   GLOSSARY.md
   research/
   tasks/
+prototype/      # vizualinis prototipas
 src/            # bus sukurta M0
 content/
 public/
