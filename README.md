@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena (2026-12-10):** **BS-002 minimalus pamatas įgyvendintas** ir laukia Mariaus / Današo peržiūros. Veikia monorepo, PostgreSQL + Prisma migracija, NestJS API, Next.js admin shell, pg-boss worker ir `pnpm check`. Mokamų AI kvietimų nebuvo; `prototype/` neliestas. Kitas žingsnis – **BS-003** (admin auth, prekės įvedimas, nuotraukos).
+**Būsena (2026-12-10):** **BS-002 minimalus pamatas įgyvendintas** ir laukia Mariaus patvirtinimo (`READY_FOR_HUMAN_REVIEW`). Veikia monorepo, PostgreSQL + Prisma migracija, NestJS API, Next.js admin shell, pg-boss worker ir `pnpm check`. Mokamų AI kvietimų nebuvo; `prototype/` neliestas. **BS-003 kontraktas pasiūlytas** (admin auth, prekės įvedimas, nuotraukos) ir laukia patvirtinimo.
 
 ## Reikalavimai
 
@@ -122,6 +122,7 @@ python -m http.server 4173 --directory prototype
 | [docs/BACKLOG.md](docs/BACKLOG.md) | Funkcijos ir idėjos |
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Terminai ir konvencijos |
 | [docs/tasks/BS-002-MINIMAL-FOUNDATION.md](docs/tasks/BS-002-MINIMAL-FOUNDATION.md) | Šios užduoties kontraktas ir įrodymai |
+| [docs/tasks/BS-003-ADMIN-INTAKE.md](docs/tasks/BS-003-ADMIN-INTAKE.md) | BS-003 pasiūlytas kontraktas (admin intake) |
 | [docs/tasks/BS-001-2A-READINESS.md](docs/tasks/BS-001-2A-READINESS.md) | BS-001 2A pasirengimas |
 | [docs/research/AI-ECONOMICS.md](docs/research/AI-ECONOMICS.md) | AI kaštų modelis |
 

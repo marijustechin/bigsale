@@ -2,6 +2,7 @@
 
 > **Užduotis:** sukurti monorepo, trijų procesų (web, api, worker) pamatą ir kanoninę patikrą, ant kurio bus statomas admin intake ir BS-001 workbench.
 > **Statusas:** įgyvendintas 2026-12-10; **READY_FOR_HUMAN_REVIEW**
+> **Peržiūra:** Današas 2026-12-10 rekomendavo priimti; laukia Mariaus patvirtinimo
 > **Data:** 2026-12-10
 > **Priklauso nuo:** — (pirmoji realizacijos užduotis)
 > **Biudžetas:** $0 (jokių AI kvietimų)
@@ -172,7 +173,7 @@ packages/
 
 ## 10. Realizacijos rezultatas (2026-12-10)
 
-**Būsena:** READY_FOR_HUMAN_REVIEW. Užduoties apimtis neperžengta: jokių auth, upload, AI, BS-001 workbench ar storefront integracijos.
+**Būsena:** READY_FOR_HUMAN_REVIEW. Današas 2026-12-10 rekomendavo priimti; laukia Mariaus patvirtinimo. Užduoties apimtis neperžengta: jokių auth, upload, AI, BS-001 workbench ar storefront integracijos.
 
 **Įrodyta:**
 
