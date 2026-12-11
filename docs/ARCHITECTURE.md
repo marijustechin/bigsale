@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 4.3 · **Data:** 2026-12-11 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 kryptis patvirtinta, laukia Mariaus autorizacijos pradėti
+> **Versija:** 4.4 · **Data:** 2026-12-11 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota (mock laboratorija), laukia žmogaus peržiūros
 
 ---
 
@@ -119,7 +119,7 @@ tests/e2e/                  # Playwright + axe
 - `packages/contracts` – request/response schemas; API validuoja jais. Naršyklės komponentai naudoja `@bigsale/contracts/client` (be Zod), kad admin JS išliktų biudžete (D-036).
 - `packages/security` – Argon2id, sesijos tokeno HMAC, IP/UA pseudonimizavimas; naudoja API ir seed.
 - `packages/config` – env schema; jokio `process.env` sklaidos po kodą. Išimtys – `next.config` / Docker ribose.
-- `experiments`, `ai` moduliai atsiras BS-004–BS-005; BS-003 jų nekuria.
+- `experiments` modulis sukurtas BS-004; `ai` adapteris gyvena worker'yje (`AI_ADAPTER`), BS-005 keičia tik jį.
 
 ## 5. Ribos ir moduliai
 
@@ -133,15 +133,16 @@ tests/e2e/                  # Playwright + axe
 | `intake` | Prekė, nuotraukos, būsena, retry, foto atsakymai | ✅ |
 | `queue` | pg-boss producer (`media.process`) | ✅ |
 | `audit` | `audit_log` įrašai be PII | ✅ |
-| `experiments` | BS-001 item, ground truth, mode runs, evaluation, costs | BS-004 |
-| `ai` | Adapteris (mock/OpenAI), promptai, structured output, budget guard | BS-004–005 |
+| `experiments` | BS-001 item, ground truth, mode runs, evaluation, kaštų stulpeliai | ✅ (BS-004) |
+| `ai` | Adapteris (mock/OpenAI), structured output, budget guard | mock ✅ (BS-004); OpenAI – BS-005 |
 | `catalog` (vėliau) | Publikavimas, listing, inventory | vėliau |
 
 ### 5.2 Worker job'ai
 
 - `system.noop` – smoke testas; logina `requestId`.
 - `media.process` – BS-003: orientacijos normalizavimas, EXIF/GPS šalinimas, `main` ≤2048 px ir `thumb` ≤480 px, būsenų atnaujinimas. Idempotentinis: `ready` nuotraukos praleidžiamos.
-- `ai.identify` – identifikacija pagal režimą A/B/C (BS-004–005).
+- `experiment.run` – BS-004: mock adapteris, `input_snapshot` validacija, output validacija, kaštų stulpeliai (mock – 0). Idempotentinis: `succeeded` run'as neapdorojamas antrą kartą. `retryLimit=0`; naujas bandymas paleidžiamas iš laboratorijos.
+- `ai.identify` – identifikacija pagal režimą A/B/C (BS-005, toje pačioje `experiment.run` eilėje).
 - `ai.research` – specifikacijos ir kainos su `web_search` šaltiniais (BS-005).
 - `ai.describe` – LT aprašymas, kategorija, atributai (BS-005).
 - `ai.price` – kainos pasiūlymas politikos ribose (BS-005).
@@ -167,7 +168,7 @@ tests/e2e/                  # Playwright + axe
 | `intake_items` | Darbuotojo prekė: `created_by`, `client_request_id` (idempotencija), būsena, optional barkodas/būklė/pastaba/savikaina; **be pavadinimo, kategorijos, pardavimo kainos** |
 | `intake_photos` | Originalas → `main` / `thumb`; MIME, matmenys, SHA-256, `sort_order`, būsena, klaidos kodas |
 | `audit_log` | Veiksmas, entity, `request_id`, metadata; be slaptažodžių/tokenų/raw IP/UA |
-| `app_meta` | Schemos versija (`schema_version=2`) / seed žymė |
+| `app_meta` | Schemos versija (`schema_version=3`) / seed žymė |
 
 **Taisyklės:**
 - `intake_items` unikalus (`created_by`, `client_request_id`); pakartotinis įkėlimas grąžina tą patį įrašą.
@@ -177,24 +178,21 @@ tests/e2e/                  # Playwright + axe
 
 ### 6.2 BS-001 eksperimentas
 
-> BS-004 kryptis patvirtinta (Današas, 2026-12-11); kontraktas siūlo `exp_items` 1:1 su `intake_items` ir atsisakyti atskiros `exp_photos` lentelės – naudojamos BS-003 nuotraukos. Realizacija nepradėta, laukia Mariaus autorizacijos; patvirtinus bus atnaujinta ši lentelė.
+> Realizuota BS-004 (D-038). Laboratorija naudoja tas pačias `intake_items` / `intake_photos`; atskirų `exp_photos` nėra. Būsena išvedama, o ne saugoma; kaštai – `exp_runs` stulpeliuose; šaltiniai – `output.sources` (jsonb).
 
 | Lentelė | Esmė |
 |---|---|
-| `exp_items` | Realios prekės: `item_id`, category, title_hint, barcode, condition_hint, physical_check, cost_eur, status, created_by |
-| `exp_photos` | `item_id`, role (`front`/`label`/`defect`/`other`), storage_key, mime, width, height, checksum, order |
-| `exp_ground_truth` | `item_id` unique: model, manufacturer, attributes jsonb, condition, defects, included, market_price_eur, safety_flags, evaluator, recorded_at, locked_at |
-| `exp_runs` | `item_id`, mode (`A`/`B`/`C`), model, prompt_version, status, input_snapshot jsonb, output jsonb, latency_ms, tokens, cost_usd, error |
-| `exp_sources` | `run_id`, URL, title, quote, fetched_at |
-| `exp_evaluations` | `run_id`, commercial_score, lithuanian_score, identification_ok, attributes_ok, price_ok, critical_errors, notes, evaluator |
-| `exp_costs` | `run_id`, input/output/reasoning tokens, search calls, model price, total; budget ledger |
+| `exp_items` | 1:1 su `intake_items` (`intake_item_id` unique): category, title_hint, created_by, laikai. **Jokių kopijuojamų intake laukų, jokio status stulpelio** |
+| `exp_ground_truth` | `exp_item_id` unique: model, manufacturer, attributes jsonb, condition, defects, included, market_price_cents, price_sources jsonb, safety_flags jsonb, evaluator, recorded_at, locked_at |
+| `exp_runs` | `exp_item_id`, mode (`A`/`B`/`C`), attempt, status, provider, model_id, prompt_version, parameters jsonb, input_snapshot jsonb, output jsonb, error, laikai, duration_ms ir kaštų stulpeliai (input/output/reasoning tokens, search_calls, cost_micro_usd) |
+| `exp_evaluations` | `run_id` unique: verdict (`PUBLISH`/`CORRECTION_REQUIRED`/`REJECT`), 1–5 balai, boolean vėliavos, **atskiri** critical_factual_errors / critical_safety_errors / noncritical_errors (jsonb), notes, evaluator, evaluated_at |
 
 **Taisyklės:**
 - Ground truth užrakinamas prieš pirmą AI run; po to nekeičiamas be naujos versijos.
-- Režimo payload'as statomas tik iš leidžiamų laukų; minimalus režimas nemato barkodo, fizinės pastabos, būklės ar savikainos.
+- Režimo payload'as statomas tik iš leidžiamų laukų; minimalus režimas nemato barkodo, fizinės pastabos, būklės ar savikainos. Etalonas nepatenka į jokį payload'ą.
 - Eksperimentinės prekės **nepublikuojamos** ir nepatenka į storefront.
-- Kiekvienas run turi šaltinius arba `null` / „nežinoma“.
-- Kiekvienas mokamas kvietimas turi `exp_costs` įrašą ir biudžeto patikrą prieš kvietimą.
+- `exp_runs` unikalus (`exp_item_id`, `mode`, `attempt`); kiekvienas bandymas – nauja eilutė, output neperrašomas.
+- Kaštai – sveikieji mikro-USD; BS-004 mock visada 0. BS-005 biudžeto guard tikrina juos prieš kvietimą.
 
 ### 6.3 Commerce (vėliau)
 
@@ -231,15 +229,15 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 
 ### 7.2 Kaštai ir biudžetas
 
-- Kiekvienas kvietimas → `exp_costs`: modelis, input/output/reasoning tokens, search calls, trukmė, kaštas.
+- Kiekvienas kvietimas → `exp_runs` kaštų stulpeliai: modelis, input/output/reasoning tokens, search calls, trukmė, kaštas.
 - Prieš kvietimą worker'is tikrina `BS001_BUDGET_USD` ir likutį; viršijus – job'as `blocked_budget`, ne kvietimas.
 - 2A lubos – **$5**; 2B – **$30** atskirai, tik Marijui patvirtinus.
 - Kill switch: `AI_ENABLED=false` numatytas; realūs kvietimai tik su aiškiu vėliavėliu.
 
 ### 7.3 Idempotencija
 
-- `exp_runs` unikalus (`item_id`, `mode`, `attempt`).
-- Pakartotinis job'as grąžina esamą run, ne naują.
+- `exp_runs` unikalus (`exp_item_id`, `mode`, `attempt`).
+- Pakartotinis job'as `succeeded` run'ą palieka nepakeistą; naujas bandymas – nauja eilutė.
 - Vienos prekės klaida – `exp_runs.error`, kitos tęsiamos.
 
 ## 8. Admin flow
@@ -257,15 +255,16 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 9. „Įkelti ir pridėti kitą“ išvalo formą ir grąžina fokusą į „Fotografuoti“; darbas tęsiamas.
 10. Klaida – tekstu; nuotraukos ir laukai išlieka; pakartojimas naudoja tą patį `Idempotency-Key`. `needs_attention` atveju – „Bandyti dar kartą“ (`POST /api/admin/items/:id/retry`).
 
-### 8.2 BS-001 workbench (BS-004, vėliau)
+### 8.2 BS-001 laboratorija (BS-004, realizuota)
 
-> Kontraktas: [`docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md`](tasks/BS-004-EXPERIMENT-WORKBENCH.md) – laboratorija atskirta nuo kasdienio intake, tik mock AI. Kryptis patvirtinta; realizacija laukia Mariaus autorizacijos.
+> Kontraktas: [`docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md`](tasks/BS-004-EXPERIMENT-WORKBENCH.md) – atskira zona `/admin/lab`, nuoroda tik iš „Mano paskyra“, tik mock AI.
 
-1. Iš `intake_items` sukuriamas BS-001 eksperimento įrašas.
-2. Prieš AI užpildomas ir užrakinamas `exp_ground_truth` (atskiras žmogus / vertintojas).
-3. Paleidžiami A/B/C run'ai; UI rodo palyginimą, šaltinius, kaštus, trukmę.
-4. Vertintojas įveda 1–5 balus ir kritines klaidas.
-5. Rezultatai eksportuojami į `BS-001-RESULTS.md`; jokio publikavimo.
+1. Iš paruoštos `intake_items` prekės sukuriamas `exp_items` įrašas (`GET /api/admin/lab/candidates` siūlo sąrašą).
+2. Prieš AI užpildomas ir užrakinamas `exp_ground_truth` (nepriklausomas vertintojas); po lock `PUT` grąžina 409.
+3. Paleidžiami A/B/C run'ai (`POST /api/admin/lab/items/:id/runs`); API statyto payload'ą tik allowlist'u, worker'is iškviečia `MockAiAdapter` ir validuoja output.
+4. UI rodo būseną, trukmę, tokenus, kaštą, palyginimą su etalonu ir MOCK žymėjimą; vykdomi run'ai atnaujinami automatiškai (2 s).
+5. Vertintojas įveda verdiktą, 1–5 balus ir atskirus kritinių faktinių / saugos klaidų sąrašus.
+6. Jokio publikavimo ir jokio eksporto; rezultatai lieka DB.
 
 ## 9. Saugumas
 

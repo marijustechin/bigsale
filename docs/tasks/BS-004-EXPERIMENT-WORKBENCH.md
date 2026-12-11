@@ -1,7 +1,7 @@
 # BS-004 · BS-001 eksperimentų laboratorija (mock AI)
 
 > **Užduotis:** atskira BS-001 eksperimentų laboratorija: nepriklausomas etalonas, A/B/C įvesties režimai, run'ai, šaltiniai, kaštai, vertinimai ir mock AI adapteris.
-> **Statusas:** **architektūrinė kryptis patvirtinta (Današas, 2026-12-11); sprendimai įtraukti. Laukia Mariaus autorizacijos pradėti realizaciją; realizacija nepradėta.**
+> **Statusas:** **REALIZUOTA (2026-12-11) · READY_FOR_HUMAN_REVIEW.** Marijus autorizavo 2026-12-11; kontraktas supaprastintas (S1–S4, žr. §14). `pnpm check` ir `pnpm test:e2e` žali; laukia Mariaus / Današo peržiūros.
 > **Data:** 2026-12-11
 > **Priklauso nuo:** BS-003 **DONE · HUMAN_APPROVED**
 > **Biudžetas:** **$0** – tik mock AI; jokių mokamų API kvietimų
@@ -79,7 +79,7 @@ Sukurti realią, bet lokaliai veikiančią BS-001 eksperimento aplinką, kurioje
 | `defects` | Defektai / trūkumai |
 | `included` | Komplektacija |
 | `marketPriceCents` | Orientacinė rinkos kaina, sveikieji centai |
-| `priceSources` | `jsonb` – URL / šaltinis / data |
+| `priceSources` | `jsonb` – sąrašas `{ label, url }`; šaltinio data = etalono `recordedAt` |
 | `safetyFlags` | `jsonb` – saugos vėliavos |
 | `evaluator` | Kas fiksavo etaloną; laisvas tekstas, pagal nutylėjimą – prisijungusio admin el. paštas |
 | `recordedAt` | Kada užfiksuota |
@@ -109,16 +109,16 @@ Sukurti realią, bet lokaliai veikiančią BS-001 eksperimento aplinką, kurioje
 ### 3.5. Run'ai
 
 - Run'as vykdomas vienam `exp_items` ir vienam režimui; UI leidžia paleisti **vieną pasirinktą režimą arba visus tris vienu veiksmu**.
-- Kiekvienas paleidimas, įskaitant retry, kuria **naują `exp_runs` įrašą** su nauju `attempt`; ankstesni run'ai ir jų output niekada neperrašomi.
+- Kiekvienas paleidimas, įskaitant pakartotinį, kuria **naują `exp_runs` įrašą** su nauju `attempt`; ankstesni run'ai ir jų output niekada neperrašomi.
 - Unikalumas: (`expItemId`, `mode`, `attempt`).
 - Kūrimas negalimas be užrakinto etalono → 409 `GROUND_TRUTH_NOT_LOCKED`.
-- Pakartotinis prašymas tam pačiam esamam `runId` negrąžina naujo darbo; grąžinamas esamas (idempotencija). Retry endpointas kuria naują `attempt`.
+- Pakartotinis paleidimas **nereikalauja atskiro retry endpoint'o** (S3): tas pats `POST /runs` su tuo pačiu režimu sukuria naują `attempt`, o UI tai vadina „Bandyti dar kartą“.
 - `input_snapshot` – tik faktiškai naudoti allowlist'o laukai + nuotraukų ID + `mode` + `promptVersion`; jokio etalono, jokių slaptažodžių, jokių išgalvotų laukų.
 - Fiksuojama: `input_snapshot`, `prompt_version`, `model_id`, `parameters` (jsonb), `provider`, trukmė, tokenai, search calls, kaštas.
 - `output` – validuotas `AiRunOutput` (žr. §6).
 - `status`: `queued`, `running`, `succeeded`, `failed`.
 - Run'o klaida negali paveikti intake, kitų run'ų ar media processing.
-- Retry endpointas – tik `failed` run'ams; sukuria naują `attempt`; ankstesnis `failed` lieka istorijoje.
+- Pakartotinis vykdymas – naujas `attempt`; ankstesnis `failed` lieka istorijoje.
 
 ### 3.6. Vertinimas
 
@@ -165,26 +165,25 @@ Išvadų reikšmė:
 
 ## 4. Duomenų modelis
 
-Naujos lentelės (migracija į priekį, `app_meta.schema_version=3`):
+Naujos lentelės (migracija į priekį, `app_meta.schema_version=3`). **Supaprastinta (S1–S4): 4 lentelės, ne 6.**
 
 | Lentelė | Esmė |
 |---|---|
-| `exp_items` | 1:1 su `intake_items`; `category`, `title_hint`, `status`, `created_by`, laikai |
+| `exp_items` | 1:1 su `intake_items` (`intake_item_id` unique); `category`, `title_hint`, `created_by`, laikai. Statuso stulpelio nėra |
 | `exp_ground_truth` | vienas įrašas vienai `exp_items`; §3.3 laukai; `locked_at` |
-| `exp_runs` | `exp_item_id`, `mode`, `attempt`, `status`, `provider`, `model_id`, `prompt_version`, `parameters` jsonb, `input_snapshot` jsonb, `output` jsonb, `error`, `started_at`, `finished_at`, `duration_ms` |
-| `exp_sources` | `run_id`, `url` (nullable mock), `title`, `quote`, `fetched_at` |
-| `exp_costs` | `run_id` unique, `provider`, `model`, `input_tokens`, `output_tokens`, `reasoning_tokens`, `search_calls`, `cost_micro_usd` (integer), `duration_ms` |
+| `exp_runs` | `exp_item_id`, `mode`, `attempt`, `status`, `provider`, `model_id`, `prompt_version`, `parameters` jsonb, `input_snapshot` jsonb, `output` jsonb, `error`, `started_at`, `finished_at`, `duration_ms` **ir kaštų stulpeliai** (`input_tokens`, `output_tokens`, `reasoning_tokens`, `search_calls`, `cost_micro_usd`) |
 | `exp_evaluations` | `run_id` unique, `verdict`, §3.6 laukai, `evaluator`, `evaluated_at` |
 
 Taisyklės:
 
 - `exp_items.intake_item_id` unikalus; nuotraukos – tik per `intake_photos`.
 - `exp_items.category` – laisvas tekstas; atskiro kategorijų valdymo nėra.
+- Būsena **išvedama** iš etalono užrakinimo + run'ų (`draft` / `ground_truth_locked` / `running` / `completed` / `needs_attention`), o ne saugoma (S4) – nėra ką sinchronizuoti.
 - `exp_ground_truth.exp_item_id` unikalus; `locked_at` užrakinamas.
 - `exp_runs` unikalus (`exp_item_id`, `mode`, `attempt`); `attempt` prasideda nuo 1 ir didėja.
-- `exp_runs` output ir input snapshot po `succeeded` / `failed` neperrašomi; retry kuria naują eilutę.
-- `exp_sources` ir `exp_costs` priklauso run'ui; trynimas – tik per aiškią administracinę procedūrą.
-- Pinigai / kaštai – sveikieji skaičiai; `cost_micro_usd` (mikro-USD) vietoje `float`.
+- `exp_runs` output ir input snapshot po `succeeded` / `failed` neperrašomi; pakartotinis paleidimas kuria naują eilutę.
+- Kaštai – `exp_runs` stulpeliuose (S1), ne atskiroje `exp_costs`; sveikieji skaičiai, `cost_micro_usd` (mikro-USD) vietoje `float`.
+- Šaltiniai – `exp_runs.output.sources` (jsonb), ne atskira `exp_sources` lentelė (S2). Lentelė atsiras BS-005 tik jei reikės užklausų per run'us.
 - Jokių `title`, `description`, `category`, `price` stulpelių `intake_items` lentelėje nepridedama.
 - `exp_evaluations.criticalFactualErrors` ir `criticalSafetyErrors` – atskiri jsonb sąrašai; `verdict` – vienas iš trijų.
 
@@ -197,12 +196,12 @@ Visi keliai po `/api/admin/lab`, reikalauja admin sesijos ir CSRF.
 | Metodas | Kelias | Paskirtis |
 |---|---|---|
 | `GET` | `/api/admin/lab/items?status=&limit=` | eksperimento prekių sąrašas |
+| `GET` | `/api/admin/lab/candidates` | paruoštos prekės be eksperimento (naujo eksperimento pasirinkimui) |
 | `POST` | `/api/admin/lab/items` | `{ intakeItemId, category, titleHint? }` → 201 `exp_item` |
 | `GET` | `/api/admin/lab/items/:id` | detalė: intake, etalonas, run'ai, vertinimai |
 | `PUT` | `/api/admin/lab/items/:id/ground-truth` | etalono upsert iki užrakinimo |
 | `POST` | `/api/admin/lab/items/:id/ground-truth/lock` | užrakinti etaloną → 200 |
-| `POST` | `/api/admin/lab/items/:id/runs` | `{ modes: ["A" \| "B" \| "C"] }` (1–3) → 202 run'ai; vienu veiksmu galima paleisti visus tris |
-| `POST` | `/api/admin/lab/runs/:id/retry` | pakartoti `failed` run'ą → 202 **naujas attempt** |
+| `POST` | `/api/admin/lab/items/:id/runs` | `{ modes: ["A" \| "B" \| "C"] }` (1–3) → 202 run'ai; vienu veiksmu galima paleisti visus tris; pakartotinis to paties režimo paleidimas = naujas `attempt` |
 | `PUT` | `/api/admin/lab/runs/:id/evaluation` | išsaugoti vertinimą → 200 |
 
 Klaidos (mažiausiai):
@@ -213,7 +212,6 @@ Klaidos (mažiausiai):
 - `GROUND_TRUTH_NOT_LOCKED`;
 - `GROUND_TRUTH_ALREADY_LOCKED`;
 - `RUN_NOT_FOUND`;
-- `RUN_NOT_RETRYABLE`;
 - `RUN_NOT_EVALUABLE`;
 - `NOT_FOUND`.
 
@@ -269,7 +267,7 @@ Mock reikšmės aiškiai pažymėtos ir neturi atrodyti kaip tikri faktai:
   2. patikrina, kad run'as dar ne `succeeded`;
   3. iškviečia `MockAiAdapter`;
   4. validuoja output pagal Zod;
-  5. išsaugo `output`, `exp_costs` (0), `duration_ms`, status `succeeded`;
+  5. išsaugo `output`, kaštų stulpelius (0), `duration_ms`, status `succeeded`;
   6. klaida → `failed`, `error` tekstu; kiti run'ai tęsiami.
 - Job'as idempotentinis: pakartotinis `succeeded` run'as negrąžina naujo output.
 - Mock neturi `web_search`; `search_calls=0`.
@@ -290,7 +288,7 @@ Sekcijos:
 
 1. **Prekė** – nuotraukos, intake barkodas / būklė / pastaba / savikaina; tik skaitymui.
 2. **Etalonas** – forma iki užrakinimo; po užrakinimo – read-only su `lockedAt`.
-3. **Run'ai** – A/B/C mygtukai ir „Paleisti visus tris“ (disabled be užrakinto etalono); būsena, trukmė, tokenai, kaštas, modelio / prompto versija.
+3. **Run'ai** – A/B/C mygtukai ir „Paleisti visus tris“ (disabled be užrakinto etalono); būsena, trukmė, tokenai, kaštas, modelio / prompto versija; vykdomi run'ai atsinaujina automatiškai (2 s), yra ir „Atnaujinti būseną“.
 4. **Rezultatas** – `AiRunOutput`, aiškus MOCK žymėjimas.
 5. **Vertinimas** – `PUBLISH` / `CORRECTION_REQUIRED` / `REJECT`, 1–5 balai, boolean vėliavos, **atskirai** kritinės faktinės ir kritinės saugos klaidos, pastabos.
 6. **Palyginimas** – etalonas vs A/B/C žmogui skirtoje lentelėje; išvados ir kritinės klaidos matomos be JSON; jokio automatinio nugalėtojo.
@@ -346,11 +344,11 @@ Sekcijos:
 - [ ] Run be užrakinto etalono → 409; etalonas nepatenka į `input_snapshot`.
 - [ ] A/B/C payload'ai izoliuoti; nuotraukų rinkinys identiškas; trūkstami laukai neįtraukiami, o ne išgalvojami.
 - [ ] Galima paleisti vieną režimą arba visus tris vienu veiksmu.
-- [ ] Pakartotinis paleidimas / retry kuria naują run įrašą; ankstesni output neperrašomi.
+- [ ] Pakartotinis paleidimas kuria naują run įrašą; ankstesni output neperrašomi.
 - [ ] Fiksuojama faktinė įvestis, prompto versija, modelio identifikatorius ir `parameters`.
 - [ ] Mock adapteris veikia be tinklo, be OpenAI rakto, be mokamų kvietimų; output aiškiai `isMock`, be netikrų šaltinių / kainų.
-- [ ] `exp_runs`, `exp_costs` (0), `exp_sources`, `exp_evaluations` išsaugomi; UI rodo būseną, trukmę, tokenus, kaštą.
-- [ ] Run klaida neblokuoja intake ar kitų run'ų; retry veikia.
+- [ ] `exp_runs` (su kaštų stulpeliais), `exp_evaluations` išsaugomi; UI rodo būseną, trukmę, tokenus, kaštą.
+- [ ] Run klaida neblokuoja intake ar kitų run'ų; pakartotinis paleidimas veikia.
 - [ ] Vertinimas turi `PUBLISH` / `CORRECTION_REQUIRED` / `REJECT`, 1–5 balus ir **atskirus** kritinės faktinės bei saugos klaidų sąrašus.
 - [ ] Palyginimas patogus žmogui be neapdoroto JSON; išvados ir klaidos matomos tekstu.
 - [ ] `AI_ENABLED=false`; jokių realių LLM kvietimų, jokio publikavimo.
@@ -405,18 +403,26 @@ Sekcijos:
 | 3 | Naudojamos visos 1–8 įkeltos nuotraukos; A/B/C nuotraukų rinkinys identiškas |
 | 4 | Mock AI – deterministiniai, aiškiai pažymėti testiniai rezultatai, atitinkantys būsimo adapterio struktūrą; jokių išgalvotų rinkos šaltinių ar tariamai patikrintų kainų |
 | 5 | Laboratorijos nuoroda – iš „Mano paskyra“; ne pagrindinėje darbuotojo navigacijoje |
+| S1 | `exp_costs` sujungta į `exp_runs` stulpelius – viena eilutė = vienas run'as, be join'o |
+| S2 | `exp_sources` lentelė nekuriama; šaltiniai – `output.sources` jsonb, kaip apibrėžia §6.2 |
+| S3 | Retry endpointas nekuriamas; „Bandyti dar kartą“ = tas pats `POST /runs` → naujas `attempt` (append-only išlieka) |
+| S4 | `exp_items.status` stulpelio nėra; būsena išvedama iš etalono + run'ų |
+| S5 | `priceSources` – `{ label, url }`; data imama iš `recordedAt` (atskiro datos lauko UI nekuria) |
+| S6 | „Naujas eksperimentas“ pasirinkimas – atskiras `GET /api/admin/lab/candidates` (nepainiojant intake modulio) |
 
-**Statusas:** architektūrinė kryptis patvirtinta Današo 2026-12-11; sprendimai įtraukti. **Realizacija nepradėta – reikia Mariaus autorizacijos pradėti.** Gavus ją, dirbama pagal §13 seką; rezultatas pateikiamas `READY_FOR_HUMAN_REVIEW` su `pnpm check` ir E2E įrodymais.
+**Statusas:** Marijus autorizavo realizaciją 2026-12-11; S1–S6 patvirtinti tame pačiame etape. Realizuota per §13 seką; rezultatas pateiktas `READY_FOR_HUMAN_REVIEW` su `pnpm check` ir E2E įrodymais.
 
 ---
 
 ## 15. Įrodymai atsiskaitymui
 
-- `pnpm check` išvestis (unit + API integration).
-- `pnpm test:e2e` (lab flow, axe, 390 px, BS-003 regresija).
-- A/B/C payload snapshot'ai iš testų (be etalono).
-- Mock run output + `exp_costs` (0) DB pavyzdžiai.
-- Etalono lock / run / evaluation DB pavyzdžiai.
-- Screenshot'ai: lab sąrašas, etalonas, A/B/C palyginimas, vertinimas, `/admin/items/new` be lab laukų.
-- `git diff --stat`, commit SHA.
-- Patvirtinimas, kad nėra OpenAI rakto / tinklo kvietimo / publikavimo.
+- **`pnpm check` – žalia (2026-12-11):** typecheck, lint, `build` ir visi Vitest testai.
+  - `packages/config` 16, `packages/contracts` 36 (įsk. 13 BS-004 allowlist / output / vertinimo testų), `packages/security` 9.
+  - `apps/api` 87 (įsk. `experiments.test.ts` 17), `apps/worker` 22 (įsk. `experiment-processor.test.ts` 9).
+- **`pnpm test:e2e` – 20 passed:** laboratorijos kelias (etalonas → lock → A/B/C → palyginimas → vertinimas), 390 px be horizontalaus scroll, axe serious/critical = 0, BS-003 regresija (intake forma be laboratorijos laukų, laboratorija ne pagrindinėje navigacijoje).
+- **A/B/C payload izoliacija:** `packages/contracts/test/lab.test.ts` + `apps/api/test/experiments.test.ts` – A turi tik `mode`/`photos`/`promptVersion`; B prideda `barcode`; C prideda `condition`/`physicalCheck`/`costCents`; nuotraukų rinkinys identiškas; etalonas nepatenka.
+- **Mock output ir kaštai:** `apps/worker/test/experiment-processor.test.ts` – `isMock=true`, `sources=[]`, `priceSuggestion=null`, `search_calls=0`, `cost_micro_usd=0`, deterministiškumas.
+- **Etalonas / run / vertinimas DB:** E2E patikrina 3 `exp_runs` (`A`,`B`,`C`) `succeeded`, `exp_evaluations.verdict=CORRECTION_REQUIRED`, `critical_factual_errors=["wrong_model"]`, `input_snapshot` be etalono.
+- **Ekranai:** `.tmp/lab-evidence/` – `01-intake-detail`, `02-account-lab-link`, `03-lab-item-empty`, `04-ground-truth-form`, `05-results-comparison`, `06-evaluation`, `07-lab-list`, `08-lab-list-390`.
+- **Jokio OpenAI rakto / tinklo kvietimo / publikavimo:** `MockAiAdapter` be `fetch`, jokio `openai` paketo, `AI_ENABLED=false`, jokių storefront / `listings` pakeitimų.
+- **Commit:** `feat(bs-004): add mock experiment laboratory with ground truth, modes and evaluation`.

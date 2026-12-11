@@ -1,7 +1,7 @@
 # BS-001 · AI Product Intake Lab
 
 > **Užduotis:** praktinis AI prekių identifikavimo, informacijos paieškos, kainodaros ir turinio generavimo eksperimentas.
-> **Statusas:** metodika paruošta; BS-002 ir BS-003 **DONE · HUMAN_APPROVED**; BS-004 kryptis patvirtinta (Današas), kontraktas atnaujintas; laukia Mariaus autorizacijos, BS-005 ir biudžeto
+> **Statusas:** metodika paruošta; BS-002 ir BS-003 **DONE · HUMAN_APPROVED**; BS-004 **realizuota (2026-12-11), laukia peržiūros**; toliau – BS-005 (OpenAI adapteris) ir 2A biudžeto patvirtinimas
 > **Data:** 2026-12-10
 > **Biudžetas:** derinamas su Marijumi prieš bet kokį mokamą bandymą
 
