@@ -45,7 +45,7 @@
 | Eksperimento run | `exp_run` | Vienas AI bandymas su konkrečiu režimu A/B/C |
 | Laboratorija | `lab` | Atskira BS-001 eksperimentų zona (`/admin/lab`), ne darbuotojo intake |
 | Mock AI | `mock adapter` | Deterministinis AI adapteris be tinklo ir mokamų kvietimų |
-| Etalonas | `ground_truth` | Nepriklausomas žmogaus atsakymas prieš AI, užrakinamas |
+| Etalonas | `ground_truth` | Nepriklausomas žmogaus atsakymas; **neprivaloma** priemonė (D-040), ne vartai |
 | Režimas A/B/C | `input_mode` | Minimalus / informatyvus / praturtintas įvesties rinkinys |
 | API | `apps/api` | NestJS + Fastify domeno servisas |
 | Worker | `apps/worker` | pg-boss foninių užduočių procesas |

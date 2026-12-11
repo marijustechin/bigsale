@@ -1,7 +1,7 @@
 # BS-001 2A · Pasirengimo peržiūra
 
-> **Statusas:** peržiūra atnaujinta 2026-12-10. OpenAI `gpt-6.2-sol` ir admin UI kelias patvirtinti; **2A biudžetas dar nepatvirtintas**; mokamų kvietimų nebuvo.
-> **Kontraktas:** [BS-001-AI-INTAKE-LAB.md](BS-001-AI-INTAKE-LAB.md) – metodika nekeista; realizacija per admin UI.
+> **Statusas:** peržiūra atnaujinta 2026-12-10; **kryptis pakoreguota 2026-12-11 (D-040)** – nepriklausomas etalonas ir A/B/C nėra privalomi, todėl žemiau esantys §2.2 / §2.3 reikalavimai laikomi **neprivalomais**; galioja supaprastintas protokolas ([BS-001-AI-INTAKE-LAB.md](BS-001-AI-INTAKE-LAB.md) §5). **2A biudžetas dar nepatvirtintas**; mokamų kvietimų nebuvo.
+> **Kontraktas:** [BS-001-AI-INTAKE-LAB.md](BS-001-AI-INTAKE-LAB.md); artimiausia užduotis – [BS-005-OPENAI-INTAKE.md](BS-005-OPENAI-INTAKE.md).
 > **Tikslas:** suvesti, kas dar turi būti sutvarkyta prieš pirmą mokamą kvietimą.
 
 ---

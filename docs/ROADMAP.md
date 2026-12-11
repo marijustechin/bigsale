@@ -56,18 +56,19 @@ Fazė 0C: minimali reali sistema   ─┘
 |---|---|---|
 | **BS-002** | Monorepo, Docker, PostgreSQL/Prisma, Nest API, Next admin shell, worker, `pnpm check` | — |
 | **BS-003** | Admin auth, mobilus `Pridėti prekę`, multi-photo upload, storage, pg-boss, statusas | BS-002 |
-| **BS-004** | BS-001 workbench: etalonas, A/B/C režimai, run'ai, šaltiniai, kaštai, vertinimai, mock AI | BS-003 |
-| **BS-005** | OpenAI `gpt-6.2-sol` adapteris, `web_search`, biudžeto guard, realūs kvietimai už vėliavos | BS-004 + biudžetas |
+| **BS-004** | BS-001 laboratorija: mock AI, run'ai, šaltiniai, kaštai (etalonas ir A/B/C – neprivalomi, D-040) | BS-003 |
+| **BS-005** | OpenAI SOL adapteris + `web_search` + biudžeto guard + prekės kortelė + priėmimas / pastaba | BS-004 |
 | **BS-001 2A** | 3–5 realios prekės, paleidimas, rezultatai | BS-005 + Marijaus biudžetas |
 
-**Būsena 2026-12-11:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED** (Marijus, po realaus telefono ir kompiuterio testo): admin auth, „Mano paskyra“ ir slaptažodžio keitimas, mobilus prekės įvedimas, nuotraukos, foninis apdorojimas, Docker portų izoliacija. **BS-004 architektūrinė kryptis patvirtinta (Današas); kontraktas atnaujintas; laukia Mariaus autorizacijos pradėti; realizacija nepradėta.** Mokamų AI kvietimų nebuvo.
+**Būsena 2026-12-11:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED** (Marijus, po realaus telefono ir kompiuterio testo). BS-004 **realizuota** (mock laboratorija), bet **privalomas laboratorinis procesas atmestas** po Mariaus realaus testo (D-040) – laboratorija lieka kaip neprivalomas įrankis, o tikslas – prekės kortelė iš nuotraukų. Mokamų AI kvietimų nebuvo.
 
-**BS-004 kontraktas:** [`docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md`](tasks/BS-004-EXPERIMENT-WORKBENCH.md) – atskira eksperimentų laboratorija, mock AI, etalonas, A/B/C, run'ai, kaštai, vertinimai; nekeičia kasdienio prekės įkėlimo.
+**Kryptis:** [`docs/tasks/BS-005-OPENAI-INTAKE.md`](tasks/BS-005-OPENAI-INTAKE.md) – viena maža užduotis: OpenAI SOL adapteris, prekės kortelė, priėmimas / pastaba. Laboratorijos dokumentas (`BS-004-EXPERIMENT-WORKBENCH.md`) – istorija ir neprivalomos priemonės, ne privalomas kelias.
 
 **Išėjimo kriterijai:**
 - Admin telefone įkelia realią prekę su keliomis nuotraukomis ir iškart pereina prie kitos.
-- Etalonas užrakinamas prieš AI; A/B/C režimai izoliuoti.
-- Rezultatai, šaltiniai, kaštai ir vertinimai matomi UI.
+- Vienu veiksmu paleistas AI grąžina prekės kortelę su šaltiniais, trukme ir kaštu.
+- Trūkstami faktai pateikiami kaip konkretūs klausimai, ne išgalvotos reikšmės.
+- Rezultatą galima priimti arba palikti laisvą pastabą; etalonas ir anketos – neprivalomi.
 - `pnpm check` žalias; jokių mokamų kvietimų be biudžeto.
 - Jokių užsakymų, mokėjimų, pristatymo ar viešo publikavimo.
 

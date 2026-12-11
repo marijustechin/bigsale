@@ -178,7 +178,7 @@ tests/e2e/                  # Playwright + axe
 
 ### 6.2 BS-001 eksperimentas
 
-> Realizuota BS-004 (D-038). Laboratorija naudoja tas pačias `intake_items` / `intake_photos`; atskirų `exp_photos` nėra. Būsena išvedama, o ne saugoma; kaštai – `exp_runs` stulpeliuose; šaltiniai – `output.sources` (jsonb).
+> Realizuota BS-004 (D-038). Laboratorija naudoja tas pačias `intake_items` / `intake_photos`; atskirų `exp_photos` nėra. Būsena išvedama, o ne saugoma; kaštai – `exp_runs` stulpeliuose; šaltiniai – `output.sources` (jsonb). **Etalonas ir `exp_evaluations` – neprivalomi (D-040)**; etalonas niekada nepatenka į AI payload'ą.
 
 | Lentelė | Esmė |
 |---|---|
@@ -230,7 +230,7 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 ### 7.2 Kaštai ir biudžetas
 
 - Kiekvienas kvietimas → `exp_runs` kaštų stulpeliai: modelis, input/output/reasoning tokens, search calls, trukmė, kaštas.
-- Prieš kvietimą worker'is tikrina `BS001_BUDGET_USD` ir likutį; viršijus – job'as `blocked_budget`, ne kvietimas.
+- Prieš kvietimą worker'is tikrina `AI_BUDGET_USD` (vieno run'o lubas) ir bendrą `exp_runs.cost_micro_usd` sumą; viršijus – job'as `blocked_budget`, ne kvietimas.
 - 2A lubos – **$5**; 2B – **$30** atskirai, tik Marijui patvirtinus.
 - Kill switch: `AI_ENABLED=false` numatytas; realūs kvietimai tik su aiškiu vėliavėliu.
 
@@ -255,16 +255,18 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 9. „Įkelti ir pridėti kitą“ išvalo formą ir grąžina fokusą į „Fotografuoti“; darbas tęsiamas.
 10. Klaida – tekstu; nuotraukos ir laukai išlieka; pakartojimas naudoja tą patį `Idempotency-Key`. `needs_attention` atveju – „Bandyti dar kartą“ (`POST /api/admin/items/:id/retry`).
 
-### 8.2 BS-001 laboratorija (BS-004, realizuota)
+### 8.2 Prekės kortelė iš nuotraukų (BS-005; laboratorija – neprivaloma)
 
-> Kontraktas: [`docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md`](tasks/BS-004-EXPERIMENT-WORKBENCH.md) – atskira zona `/admin/lab`, nuoroda tik iš „Mano paskyra“, tik mock AI.
+> Kryptis: D-040. Privalomo etalono → A/B/C → anketų proceso nėra. Kontraktas: [`docs/tasks/BS-005-OPENAI-INTAKE.md`](tasks/BS-005-OPENAI-INTAKE.md).
 
-1. Iš paruoštos `intake_items` prekės sukuriamas `exp_items` įrašas (`GET /api/admin/lab/candidates` siūlo sąrašą).
-2. Prieš AI užpildomas ir užrakinamas `exp_ground_truth` (nepriklausomas vertintojas); po lock `PUT` grąžina 409.
-3. Paleidžiami A/B/C run'ai (`POST /api/admin/lab/items/:id/runs`); API statyto payload'ą tik allowlist'u, worker'is iškviečia `MockAiAdapter` ir validuoja output.
-4. UI rodo būseną, trukmę, tokenus, kaštą, palyginimą su etalonu ir MOCK žymėjimą; vykdomi run'ai atnaujinami automatiškai (2 s).
-5. Vertintojas įveda verdiktą, 1–5 balus ir atskirus kritinių faktinių / saugos klaidų sąrašus.
-6. Jokio publikavimo ir jokio eksporto; rezultatai lieka DB.
+1. Įkelta prekė (BS-003) atsidaro laboratorijoje; eksperimentas sukuriamas iš paruoštos prekės.
+2. **Vienas AI paleidimas** (režimas C, visi turimi faktai) – be privalomo etalono. Etalonas, jei užpildytas, niekada nesiunčiamas AI.
+3. Worker'is su `AI_ENABLED` / `OPENAI_API_KEY` / biudžeto vartais kviečia OpenAI SOL adapterį su nuotraukomis ir `web_search`.
+4. Rezultatas validuojamas pagal `AiRunOutput` ir saugomas `exp_runs` (output, šaltiniai, trukmė, tokenai, kaštas).
+5. UI rodo prekės kortelę žmogui: pavadinimas, aprašymas, kategorija, atributai su šaltiniais, būklė, kaina, `missingInformation`, AI pastabos, trukmė, kaštas.
+6. Žmogus **priima** arba palieka laisvos formos pastabą (`exp_runs.accepted_at` / `feedback`). Jokio publikavimo.
+
+Neprivalomos priemonės: etalonas, A/B/C režimai, 1–5 rubrika – lieka kaip atskiri įrankiai, niekada kaip vartai.
 
 ## 9. Saugumas
 

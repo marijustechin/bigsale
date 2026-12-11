@@ -95,13 +95,13 @@ Pirkėjas nurodo, ko ieško („belaidis dulkių siurblys iki 70 €“), ir gau
 - Adaptyvus nuotraukų skaičius pagal kategoriją; nereikalaujama užpildyti visko.
 - Išimtys – atskira dėžė, ne nuolatinė peržiūra.
 
-### 4.2 BS-001 eksperimento workbench
+### 4.2 AI apdorojimas ir prekės kortelė (D-040)
 
-- Atsekti prekę → atskiras **nepriklausomas etalonas** (užrakinamas prieš AI).
-- Trys režimai A/B/C; kiekvienas run atskirai, su aiškiu „ką AI matė“.
-- Rezultatų palyginimas: identifikacija, atributai, aprašymas, LT kalba, kaina, šaltiniai.
-- Kaštai, trukmė, tokenai, paieškos; biudžeto likutis.
-- Vertinimas 1–5 ir kritinės klaidos; eksportas į BS-001 ataskaitą.
+- Atsekti prekę → vienas mygtukas „Paleisti AI“ → prekės kortelė žmogui.
+- Kortelė: pavadinimas, aprašymas, kategorija, atributai su šaltiniais, būklė/defektai, kaina su šaltiniu arba „nepasiūlyta“.
+- „Trūksta informacijos“ – konkretūs klausimai (pvz., avalynės dydis); AI pastabos ir šaltiniai matomi žmogui.
+- Kaštai, trukmė, tokenai, paieškos; priėmimas arba laisva pastaba.
+- Etalonas, A/B/C ir 1–5 rubrika – neprivalomi įrankiai (susklę), niekada vartai.
 - **Jokio publikavimo į storefront.**
 
 ### 4.3 Sandėlis

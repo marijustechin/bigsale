@@ -1,7 +1,8 @@
 # BS-004 · BS-001 eksperimentų laboratorija (mock AI)
 
+> **⚠ Krypties pataisa (2026-12-11, D-040).** Šis dokumentas aprašo **jau realizuotą** laboratoriją. Nuo 2026-12-11 **privalomas etalonas, A/B/C palyginimas ir vertinimo anketos nebėra reikalavimas**: praktinis kelias – nuotraukos → AI → prekės kortelė → priėmimas arba pastaba (`docs/tasks/BS-005-OPENAI-INTAKE.md`). Skyriai apie etaloną, režimus ir vertinimą lieka kaip **neprivalomų priemonių** aprašymas ir negali būti vėl paversti vartais. Naujos laboratorijos iteracijos nekuriame.
 > **Užduotis:** atskira BS-001 eksperimentų laboratorija: nepriklausomas etalonas, A/B/C įvesties režimai, run'ai, šaltiniai, kaštai, vertinimai ir mock AI adapteris.
-> **Statusas:** **REALIZUOTA (2026-12-11) · READY_FOR_HUMAN_REVIEW.** Marijus autorizavo 2026-12-11; kontraktas supaprastintas (S1–S4, žr. §14). `pnpm check` ir `pnpm test:e2e` žali; laukia Mariaus / Današo peržiūros.
+> **Statusas:** **REALIZUOTA (2026-12-11).** Marijus autorizavo, laboratorija išbandyta realiai; **privalomas procesas atmestas (D-040)** – realizuoti komponentai naudojami BS-005. `pnpm check` ir `pnpm test:e2e` žali.
 > **Data:** 2026-12-11
 > **Priklauso nuo:** BS-003 **DONE · HUMAN_APPROVED**
 > **Biudžetas:** **$0** – tik mock AI; jokių mokamų API kvietimų
@@ -31,7 +32,7 @@ Sukurti realią, bet lokaliai veikiančią BS-001 eksperimento aplinką, kurioje
 2. **Laboratorija – atskira zona.** `/admin/lab` ir `/admin/lab/items/[id]` turi atskirą layout'ą ir navigaciją. Nuoroda į laboratoriją nėra pagrindinėje darbuotojo navigacijoje; ji dedama tik į „Mano paskyra“ kaip atskiras „BS-001 laboratorija“ blokas.
 3. **Vienkryptė priklausomybė.** Laboratorija skaito `intake_items` / `intake_photos`; intake modulis apie laboratoriją nieko nežino ir jos nekviečia.
 4. **Jokių nuotraukų dublikatų.** Laboratorija naudoja tas pačias BS-003 nuotraukas ir failus; nauja `exp_photos` lentelė nekuria. Visos 1–8 nuotraukos naudojamos visuose A/B/C režimuose – nuotraukų rinkinys identiškas.
-5. **Etalonas prieš AI ir niekada AI kontekste.** Run'as neleidžiamas, kol etalonas neužrakintas. Užrakinimas negrįžtamas. Etalonas nepatenka į jokį AI užklausos kontekstą.
+5. **Etalonas prieš AI ir niekada AI kontekste.** *(Neprivaloma priemonė nuo D-040.)* Jei etalonas naudojamas, run'as neleidžiamas, kol jis neužrakintas; užrakinimas negrįžtamas. Etalonas nepatenka į jokį AI užklausos kontekstą.
 6. **Režimo izoliacija.** Į mock adapterį patenka tik to režimo allowlist'o laukai; etalonas nepatenka jokiu režimu. Jei papildomų įvesties duomenų nėra, jų neišgalvojame ir neplaceholder'iname.
 7. **Mock tik.** BS-004 neturi OpenAI priklausomybės, raktų, `fetch` į LLM ir mokamų kvietimų. `AI_ENABLED=false`.
 8. **Nekeičiama istorija.** Kiekvienas paleidimas (įskaitant retry) kuria naują `exp_runs` įrašą su nauju `attempt`; ankstesni rezultatai niekada neperrašomi.

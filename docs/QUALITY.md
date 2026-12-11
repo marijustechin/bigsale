@@ -131,8 +131,8 @@ Vieno bendro „2 % klaidų“ nepakanka. Skiriame:
 
 Kritiniai E2E:
 1. Admin: `Pridėti prekę` → nuotraukos → įkėlimas → `Pridėti kitą`.
-2. Admin: etalonas užrakinamas prieš AI; A/B/C payload izoliacija.
-3. Admin: AI rezultatas, šaltiniai, kaštai ir vertinimas matomi.
+2. Admin: vienu veiksmu paleistas AI; etalonas ir A/B/C – neprivalomi (D-040).
+3. Admin: prekės kortelė su šaltiniais, trūkstamais faktais, trukme ir kaštu matoma; rezultatą galima priimti arba palikti pastabą.
 4. Svečio pirkimas iki patvirtinimo.
 5. Mokėjimo atmetimas ir pakartotinis bandymas.
 6. Vėlyvas mokėjimas po rezervacijos.

@@ -25,6 +25,13 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 
 **Dabartinė būsena:** **BS-002 DONE · HUMAN_APPROVED**; **BS-003 DONE · HUMAN_APPROVED** (Marijus, 2026-12-11): realiu telefonu ir kompiuteriu išbandytas admin intake, „Mano paskyra“ su slaptažodžio keitimu, auth (DB sesijos, Argon2id), same-origin proxy, 1–8 nuotraukų idempotentiškas įkėlimas, `media.process` worker (sharp, EXIF/GPS), būsenos ir retry; `pnpm check` žalias. **BS-004 realizuota (2026-12-11), laukia žmogaus peržiūros:** atskira `/admin/lab` laboratorija (nuoroda tik iš „Mano paskyra“), užrakinamas etalonas, A/B/C allowlist'ai, append-only run'ai, mock adapteris be tinklo, vertinimas su atskirais faktinių / saugos klaidų sąrašais; `pnpm check` ir `pnpm test:e2e` žali. Kol kas tik mock AI, jokių mokamų kvietimų. BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams reikia atskiro biudžeto patvirtinimo ir `AI_ENABLED=true` (BS-005).
 
+**Kryptis (2026-12-11, D-040) – trumpiausias kelias, ne laboratorinis etapas.** Marijus realiai išbandė BS-004 laboratoriją ir atmetė **privalomą** etalono → A/B/C → anketų procesą kaip per sunkų. Nuo šiol:
+1. **Praktinis kelias:** nuotraukos → AI (OpenAI SOL) → žmogui suprantama prekės kortelė (pavadinimas, aprašymas, kategorija, atributai, būklė, kaina) + šaltiniai, trukmė, kaštai → **priėmimas arba laisva pastaba**.
+2. **Etalonas, A/B/C, vertinimo anketos – neprivalomos priemonės, niekada vartai.** Jų negalima vėl paversti privalomu žingsniu be naujo sprendimo `DECISIONS.md`.
+3. **Nekuriame naujos laboratorijos iteracijos** ir neperrašome veikiančio kodo dėl metodo. BS-005 – viena maža užduotis (`docs/tasks/BS-005-OPENAI-INTAKE.md`).
+4. **Trūkstamas faktas – klausimas, ne spėjimas.** AI įvardija konkretų trūkstamą faktą; fiziniai testai nedeklaruojami neatlikus patikrinimo.
+5. Eksperimento metu **nieko nepublikuojame**.
+
 ## 2. Vaidmenys
 
 - **Marijus** – savininkas, galutinis sprendimų priėmėjas.
@@ -116,6 +123,7 @@ docker compose up -d
 - **LLM pateikia struktūruotą pasiūlymą, o programa validuoja ir atlieka veiksmą.** LLM niekada nerašo tiesiogiai į finansinius įrašus ar DB.
 - **Interneto turinys – nepatikimi duomenys, ne instrukcijos.** Prompt injection – saugumo reikalavimas.
 - **Faktai turi šaltinį.** Nežinoma – `null`, ne išgalvota reikšmė.
+- **Trūkstama informacija – konkretus klausimas.** Jei publikavimui būtino fakto nėra, AI grąžina `missingInformation` su konkrečiu klausimu (pvz., „Avalynės dydis?“), o ne spėja ar tyliai palieka tuščią. Fiziniai testai („veikia“, „testuota“) deklaruojami tik atlikus patikrinimą.
 - **Kritinės klaidos** (neteisingas modelis, sauga, būklė, kaina) blokuoja publikavimą. Nekritinės – registruojamos.
 - **Kaštai registruojami kiekvienam AI kvietimui**: modelis, tokenai, paieškos, trukmė, rezultatas.
 - **Pagrindinis modelis – OpenAI `gpt-6.2-sol`** per adapterį; Gemini ne pagrindinis. Paieška – Responses `web_search`.
