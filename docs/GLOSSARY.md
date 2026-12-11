@@ -1,7 +1,7 @@
 # GLOSSARY.md
 
 > **Terminai ir pavadinimų konvencijos.** Kad dokumentai, kodas ir UI reikštų tą patį.
-> **Versija:** 2.1 · **Data:** 2026-12-10
+> **Versija:** 2.3 · **Data:** 2026-12-11
 
 ---
 
@@ -43,6 +43,8 @@
 | Idempotencijos raktas | `Idempotency-Key` | UUID v4, kuris pakartotinį įkėlimą susieja su ta pačia preke |
 | Media procesas | `media.process` | pg-boss job'as: orientacija, EXIF/GPS šalinimas, main + thumb |
 | Eksperimento run | `exp_run` | Vienas AI bandymas su konkrečiu režimu A/B/C |
+| Laboratorija | `lab` | Atskira BS-001 eksperimentų zona (`/admin/lab`), ne darbuotojo intake |
+| Mock AI | `mock adapter` | Deterministinis AI adapteris be tinklo ir mokamų kvietimų |
 | Etalonas | `ground_truth` | Nepriklausomas žmogaus atsakymas prieš AI, užrakinamas |
 | Režimas A/B/C | `input_mode` | Minimalus / informatyvus / praturtintas įvesties rinkinys |
 | API | `apps/api` | NestJS + Fastify domeno servisas |

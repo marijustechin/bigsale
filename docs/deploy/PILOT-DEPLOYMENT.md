@@ -1,6 +1,6 @@
 # BigSale PILOT diegimas sdr-node (Sakrui Admin)
 
-> **Statusas:** diegimo reikalavimai / runbook; **aplikacija dar neįdiegta**.
+> **Statusas:** diegimo reikalavimai / runbook. PILOT aplinka paruošta ir naudojama praktiniam testavimui (2026-12-11); serverio konfigūraciją tvarko Sakras Admin.
 > **Data:** 2026-12-11
 > **Aplinka:** PILOT testavimui ir demonstravimui Eimantui, ne produkcija.
 > **Adresai:** `https://bigsale.alfasis.lt/` · `https://bigsale.alfasis.lt/admin`

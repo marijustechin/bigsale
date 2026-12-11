@@ -1,8 +1,8 @@
 # BS-003 · Darbuotojo prekės įvedimas (admin intake)
 
 > **Užduotis:** darbuotojas telefone prisijungia, įkelia prekę su nuotraukomis ir pasirenkama papildoma informacija, iškart tęsia darbą; sistema saugiai išsaugo failus ir fone paruošia nuotraukas.
-> **Statusas:** įgyvendintas 2026-12-10; 2026-12-11 papildytas „Mano paskyra“ ir slaptažodžio keitimas; **READY_FOR_HUMAN_REVIEW**; laukia fizinio telefono testo
-> **Peržiūra:** autorizuota Mariaus / Današo 2026-12-10 su pastabomis (HEIC, kamera, LAN HTTP, proxy, idempotencija); 2026-12-11 papildymas pagal praktinio priėmimo trūkumą
+> **Statusas:** **DONE · HUMAN_APPROVED** (Marijus, 2026-12-11); realus telefonas ir kompiuteris išbandyti
+> **Peržiūra:** Današas 2026-12-11 rekomendavo priimti; Marijus 2026-12-11 patvirtino. 2026-12-11 papildytas „Mano paskyra“ ir slaptažodžio keitimas
 > **Data:** 2026-12-10 (papildyta 2026-12-11)
 > **Priklauso nuo:** BS-002 **DONE · HUMAN_APPROVED**
 > **Biudžetas:** $0 (jokių AI kvietimų)
@@ -331,7 +331,7 @@ Klaidų kodai (mažiausiai): `UNAUTHORIZED`, `CSRF_REJECTED`, `RATE_LIMITED`, `V
 
 - [x] Naršyklė visus API prašymus siunčia į tą patį origin (`/api/...`); tinkle nėra tiesioginių `localhost:3001` ar LAN API prašymų.
 - [x] `docker compose ps` / `docker compose port`: `web` publikuojamas `0.0.0.0:3000`; `api` neturi host porto; `db` – tik `127.0.0.1:5432`.
-- [ ] Telefonas LAN'e atidaro `http://<LAN-IP>:3000/admin`, prisijungia ir įkelia prekę. **Laukia fizinio telefono testo**; LAN origin, cookies ir mobilus 390 px kelias patikrinti Playwright Chromium. **Fizinis Eimanto telefonas – galutinio žmogaus priėmimo dalis.**
+- [x] Telefonas LAN'e atidaro `http://<LAN-IP>:3000/admin`, prisijungia ir įkelia prekę. **Patvirtinta realiu telefonu 2026-12-11**; LAN origin, cookies ir mobilus 390 px kelias taip pat patikrinti Playwright Chromium.
 - [x] API/DB portai iš kito LAN įrenginio nepasiekiami.
 - [x] Cross-origin POST be leidžiamo `Origin` → 403; same-origin → praeina.
 - [x] Proxy atmeta ne `/api` kelius ir neperduoda hop-by-hop antraščių; `Set-Cookie` praeina.
@@ -437,9 +437,9 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 6. Intake UI + naujausių prekių sąrašas + būsenos.
 7. Testai, E2E, Docker restart, a11y/Lighthouse, dokumentacija, įrodymai.
 
-## 17. Realizacijos rezultatas (2026-12-10; papildyta 2026-12-11)
+## 17. Realizacijos rezultatas (2026-12-10; DONE 2026-12-11)
 
-**Būsena:** **READY_FOR_HUMAN_REVIEW**. Užduoties apimtis neperžengta: jokių realių AI kvietimų, mokamų API, BS-001 workbench, publikavimo į storefront, užsakymų ar mokėjimų. `AI_ENABLED=false`.
+**Būsena:** **DONE · HUMAN_APPROVED** (Marijus, 2026-12-11). Današas 2026-12-11 rekomendavo priimti. Praktinis testas atliktas realiu telefonu ir kompiuteriu; slaptažodžio keitimas išbandytas praktiškai. Užduoties apimtis neperžengta: jokių realių AI kvietimų, mokamų API, BS-001 workbench, publikavimo į storefront, užsakymų ar mokėjimų. `AI_ENABLED=false`.
 
 **2026-12-11 papildymas (praktinio priėmimo trūkumas):** į BS-003 įtraukta „Mano paskyra“ ir slaptažodžio keitimas. Sugeneruotas pirmo admin slaptažodis gali būti per sudėtingas rankiniam įvedimui telefone, todėl prisijungęs admin gali jį pasikeisti: tikrinamas dabartinis slaptažodis, naujas – bent 8 simboliai be kompozicijos reikalavimų, pakartojimas, rodymas/slėpimas, `autocomplete`, o pakeitus – kitos aktyvios sesijos panaikinamos. Slaptažodžio atkūrimo el. paštu ir 2FA nėra.
 
@@ -476,7 +476,7 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 **Nukrypimai / žinomos ribos:**
 
 - **HEIC/HEIF nepalaikomas** (pagal patvirtintą išlygą); atmetamas aiškiu pranešimu, unit testas tikrina `ftyp` atpažinimą. Jei fizinis telefonas naudos HEIC ir tai trukdys darbui, konversija įtraukiama dar BS-003 metu.
-- **Fizinis telefonas dar netestuotas.** LAN origin, cookie, same-origin proxy ir 390 px capture/upload kelias patikrinti Playwright Chromium per LAN IP; galutinis priėmimas – Eimanto telefonu.
+- **Fizinis telefonas išbandytas 2026-12-11** realiu telefonu ir kompiuteriu; Mariaus patvirtinimas gautas. Likę UX pastabos registruojamos atskirai (žr. BACKLOG B-030 dėl nuotraukų rikiavimo horizontaliame tinklelyje).
 - CSP su nonce dar neįgyvendinta (žinomas trūkumas prieš produkciją). Kitos antraštės (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) įjungtos.
 - Login rate limit – atmintyje, vienam API procesui. Bendra saugykla (DB/Redis) – kai atsiras antras API procesas.
 - **Slaptažodžio atkūrimo el. paštu ir 2FA nėra** (pagal šios iteracijos apimtį); 2FA – prieš produkciją.
@@ -484,5 +484,5 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 - Lighthouse matavimuose buvo 1,52–2,20 s LCP išsibarstymas dėl host apkrovos; pateikta 3 bandymų medianos (1,56–1,67 s). Visi bandymai CLS ≤ 0,001.
 - Prisma 6.19 ir Docker image strategija nekeista (pagal audito pastabą); `pnpm check` naudoja atskirą testinę DB, E2E – papildomas vartas.
 
-**PILOT diegimas:** [`docs/deploy/PILOT-DEPLOYMENT.md`](../deploy/PILOT-DEPLOYMENT.md) – sdr-node `https://bigsale.alfasis.lt/` reikalavimai Sakrui Admin (HTTPS, izoliuotas compose projektas, `.env`, migracijos, pirmas admin, healthcheck, išlikimas, atnaujinimas/rollback, commit identifikavimas). Aplinka dar neįdiegta; serverio konfigūracija nekeista.
+**PILOT diegimas:** [`docs/deploy/PILOT-DEPLOYMENT.md`](../deploy/PILOT-DEPLOYMENT.md) – sdr-node `https://bigsale.alfasis.lt/` reikalavimai Sakrui Admin (HTTPS, izoliuotas compose projektas, `.env`, migracijos, pirmas admin, healthcheck, išlikimas, atnaujinimas/rollback, commit identifikavimas). PILOT aplinka naudojama praktiniam testavimui; serverio konfigūraciją tvarko Sakras Admin.
 

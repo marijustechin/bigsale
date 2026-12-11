@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 4.1 · **Data:** 2026-12-11 · **Būsena:** BS-002 DONE · HUMAN_APPROVED; BS-003 admin intake įgyvendintas (įsk. „Mano paskyra“), READY_FOR_HUMAN_REVIEW
+> **Versija:** 4.2 · **Data:** 2026-12-11 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 kontraktas pasiūlytas, laukia patvirtinimo
 
 ---
 
@@ -177,6 +177,8 @@ tests/e2e/                  # Playwright + axe
 
 ### 6.2 BS-001 eksperimentas
 
+> BS-004 kontraktas (pasiūlytas, dar nepatvirtintas) siūlo `exp_items` 1:1 su `intake_items` ir atsisakyti atskiros `exp_photos` lentelės – naudojamos BS-003 nuotraukos. Patvirtinus kontraktą, ši lentelė bus atnaujinta.
+
 | Lentelė | Esmė |
 |---|---|
 | `exp_items` | Realios prekės: `item_id`, category, title_hint, barcode, condition_hint, physical_check, cost_eur, status, created_by |
@@ -256,6 +258,8 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 10. Klaida – tekstu; nuotraukos ir laukai išlieka; pakartojimas naudoja tą patį `Idempotency-Key`. `needs_attention` atveju – „Bandyti dar kartą“ (`POST /api/admin/items/:id/retry`).
 
 ### 8.2 BS-001 workbench (BS-004, vėliau)
+
+> Kontraktas: [`docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md`](tasks/BS-004-EXPERIMENT-WORKBENCH.md) – laboratorija atskirta nuo kasdienio intake, tik mock AI.
 
 1. Iš `intake_items` sukuriamas BS-001 eksperimento įrašas.
 2. Prieš AI užpildomas ir užrakinamas `exp_ground_truth` (atskiras žmogus / vertintojas).

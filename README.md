@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena (2026-12-11):** **BS-002 DONE · HUMAN_APPROVED** (Marijus). **BS-003 admin intake įgyvendintas ir pateiktas `READY_FOR_HUMAN_REVIEW`**: admin auth su DB sesijomis, mobilus prekės įvedimas, 1–8 nuotraukų įkėlimas, idempotencija, `media.process` worker su EXIF/GPS šalinimu, būsenos ir retry. **2026-12-11 papildytas „Mano paskyra“ ir slaptažodžio keitimas** (`/admin/account`: dabartinio patikra, naujas bent 8 simboliai, kitų sesijų atjungimas). Laukia Mariaus / Današo peržiūros ir fizinio telefono testo. Mokamų AI kvietimų nebuvo; `prototype/` neliestas.
+**Būsena (2026-12-11):** **BS-002 DONE · HUMAN_APPROVED**. **BS-003 DONE · HUMAN_APPROVED** (Marijus, 2026-12-11): admin auth su DB sesijomis, mobilus prekės įvedimas, 1–8 nuotraukų įkėlimas, idempotencija, `media.process` worker su EXIF/GPS šalinimu, būsenos ir retry, „Mano paskyra“ ir slaptažodžio keitimas. Testuota realiu telefonu ir kompiuteriu. **BS-004 kontraktas pasiūlytas ir laukia patvirtinimo; realizacija nepradėta.** Mokamų AI kvietimų nebuvo; `prototype/` neliestas.
 
 ## Reikalavimai
 
@@ -154,16 +154,17 @@ python -m http.server 4173 --directory prototype
 | [docs/BACKLOG.md](docs/BACKLOG.md) | Funkcijos ir idėjos |
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Terminai ir konvencijos |
 | [docs/tasks/BS-002-MINIMAL-FOUNDATION.md](docs/tasks/BS-002-MINIMAL-FOUNDATION.md) | BS-002 DONE · HUMAN_APPROVED |
-| [docs/tasks/BS-003-ADMIN-INTAKE.md](docs/tasks/BS-003-ADMIN-INTAKE.md) | BS-003 kontraktas, rezultatas ir įrodymai |
+| [docs/tasks/BS-003-ADMIN-INTAKE.md](docs/tasks/BS-003-ADMIN-INTAKE.md) | BS-003 DONE · HUMAN_APPROVED; kontraktas ir įrodymai |
+| [docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md](docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md) | BS-004 kontraktas (pasiūlytas): atskira eksperimentų laboratorija, mock AI |
 | [docs/deploy/PILOT-DEPLOYMENT.md](docs/deploy/PILOT-DEPLOYMENT.md) | PILOT diegimas sdr-node (Sakrui Admin) |
 | [docs/tasks/BS-001-2A-READINESS.md](docs/tasks/BS-001-2A-READINESS.md) | BS-001 2A pasirengimas |
 | [docs/research/AI-ECONOMICS.md](docs/research/AI-ECONOMICS.md) | AI kaštų modelis |
 
 ## Toliau
 
-1. **BS-003 priėmimas** – Mariaus / Današo peržiūra ir fizinis telefono testas.
-2. **BS-004** – BS-001 workbench: etalonas, A/B/C, run'ai, kaštai, vertintojai, mock AI.
+1. **BS-004** – patvirtinti kontraktą, tada atskira eksperimentų laboratorija su mock AI; kasdienis prekės įkėlimas nesikeičia.
+2. **BS-001 2A** – 3–5 realios prekės, paleidimas, rezultatai (tik po BS-005 ir biudžeto).
 3. **BS-005** – OpenAI `gpt-6.2-sol` adapteris, `web_search`, biudžeto guard.
-4. **BS-001 2A** – 5 realios prekės, 3 kategorijos, $5 biudžetas po atskiro Mariaus patvirtinimo.
+4. **PILOT** – Mariaus / Današo priėmimas ir Sakro Admin atliekamas atnaujinimas.
 
 Projektas privatus. Turinys ir kodas neplatinami be savininko sutikimo.

@@ -60,7 +60,9 @@ Fazė 0C: minimali reali sistema   ─┘
 | **BS-005** | OpenAI `gpt-6.2-sol` adapteris, `web_search`, biudžeto guard, realūs kvietimai už vėliavos | BS-004 + biudžetas |
 | **BS-001 2A** | 3–5 realios prekės, paleidimas, rezultatai | BS-005 + Marijaus biudžetas |
 
-**Būsena 2026-12-10:** BS-002 **DONE · HUMAN_APPROVED** (Marijus). BS-003 **įgyvendintas ir pateiktas `READY_FOR_HUMAN_REVIEW`**: admin auth, „Mano paskyra“ ir slaptažodžio keitimas (2026-12-11), mobilus prekės įvedimas, nuotraukos, foninis apdorojimas, Docker portų izoliacija, `pnpm check` žalias. Laukia fizinio telefono testo ir Mariaus / Današo priėmimo. Mokamų AI kvietimų nebuvo.
+**Būsena 2026-12-11:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED** (Marijus, po realaus telefono ir kompiuterio testo): admin auth, „Mano paskyra“ ir slaptažodžio keitimas, mobilus prekės įvedimas, nuotraukos, foninis apdorojimas, Docker portų izoliacija. **BS-004 kontraktas pasiūlytas ir laukia patvirtinimo; realizacija nepradėta.** Mokamų AI kvietimų nebuvo.
+
+**BS-004 kontraktas:** [`docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md`](tasks/BS-004-EXPERIMENT-WORKBENCH.md) – atskira eksperimentų laboratorija, mock AI, etalonas, A/B/C, run'ai, kaštai, vertinimai; nekeičia kasdienio prekės įkėlimo.
 
 **Išėjimo kriterijai:**
 - Admin telefone įkelia realią prekę su keliomis nuotraukomis ir iškart pereina prie kitos.

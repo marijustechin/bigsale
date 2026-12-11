@@ -2,7 +2,7 @@
 
 > **Kaip dirbame.** Šis dokumentas neaprašo produkto – jį aprašo `PRODUCT.md`.
 > **Galioja:** visiems agentams ir žmonėms, dirbantiems `bigsale` repo.
-> **Atnaujinta:** 2026-12-10
+> **Atnaujinta:** 2026-12-11
 
 ---
 
@@ -23,7 +23,7 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 
 **BigSale** – vieno pardavėjo nebrangių prekių išparduotuvė su AI administravimu. Savas commerce branduolys: NestJS + Fastify API, Next.js App Router web, PostgreSQL + Prisma, pg-boss worker. Self-hosted; išorinės LLM API per adapterį.
 
-**Dabartinė būsena:** **BS-002 DONE · HUMAN_APPROVED** (Marijus, 2026-12-10): monorepo, PostgreSQL 18 + Prisma migracija, NestJS + Fastify API, Next.js admin shell, pg-boss worker, `pnpm check`. **BS-003 admin intake įgyvendintas 2026-12-10 ir pateiktas `READY_FOR_HUMAN_REVIEW`**: admin auth (DB sesijos, Argon2id), „Mano paskyra“ su slaptažodžio keitimu (2026-12-11), same-origin proxy, mobilus prekės įvedimas su 1–8 nuotraukų, idempotentiškas multipart įkėlimas, `media.process` worker (sharp, EXIF/GPS šalinimas), būsenos ir retry. Laukia Mariaus / Današo peržiūros ir fizinio telefono testo. Modern Pop prototipas priimtas ir neliestas. BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams reikia atskiro biudžeto patvirtinimo ir `AI_ENABLED=true`.
+**Dabartinė būsena:** **BS-002 DONE · HUMAN_APPROVED**; **BS-003 DONE · HUMAN_APPROVED** (Marijus, 2026-12-11): realiu telefonu ir kompiuteriu išbandytas admin intake, „Mano paskyra“ su slaptažodžio keitimu, auth (DB sesijos, Argon2id), same-origin proxy, 1–8 nuotraukų idempotentiškas įkėlimas, `media.process` worker (sharp, EXIF/GPS), būsenos ir retry; `pnpm check` žalias. **BS-004 kontraktas pasiūlytas 2026-12-11 ir laukia Mariaus / Današo patvirtinimo; realizacija dar nepradėta.** BS-004 turi būti atskira eksperimentų laboratorija, ne kasdienio įkėlimo apsunkinimas; kol kas tik mock AI, jokių mokamų kvietimų. BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams reikia atskiro biudžeto patvirtinimo ir `AI_ENABLED=true`.
 
 ## 2. Vaidmenys
 
