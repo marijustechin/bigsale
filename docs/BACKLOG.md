@@ -36,7 +36,7 @@
 | B-025 | Būklės testų žurnalas | P0 | Tik faktiniai fiziniai testai |
 | B-026 | Svarbūs defektai virš CTA | P0 | Prieš pirkimo veiksmą |
 | B-027 | Admin intake UI | P0 | Kamera / galerija, kelios nuotraukos, „kitas“ |
-| B-028 | BS-001 workbench | P0 | Etalonas, A/B/C, run'ai, kaštai, vertinimai; BS-004 kontraktas pasiūlytas |
+| B-028 | BS-001 workbench | P0 | Etalonas, A/B/C, run'ai, kaštai, vertinimai; BS-004 kryptis patvirtinta, laukia Mariaus autorizacijos |
 | B-029 | OpenAI adapteris + biudžeto guard | P0 | `gpt-6.2-sol`, `web_search`, `AI_ENABLED` |
 | B-030 | Nuotraukų rikiavimo UX horizontalioje peržiūroje | P3 | „Aukštyn/Žemyn“ nelogiški horizontaliame tinklelyje; ateityje drag & drop arba pagrindinės nuotraukos pasirinkimas. Užregistruota 2026-12-11, dabar netaisoma. |
 

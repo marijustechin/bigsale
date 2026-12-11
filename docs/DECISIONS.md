@@ -1,7 +1,7 @@
 # DECISIONS.md
 
 > **Sprendimų žurnalas.** Fiksuoja, ką nusprendėme ir kodėl. Neužgožia `PRODUCT.md`.
-> **Versija:** 2.4 · **Data:** 2026-12-11
+> **Versija:** 2.5 · **Data:** 2026-12-11
 
 ---
 
@@ -58,6 +58,7 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | D-035 | BS-003 nepalaiko HEIC/HEIF; atmetama aiškiu pranešimu. Konversija įtraukiama tik jei realaus telefono testas parodys, kad tai trukdo darbui | Priimta (BS-003) | Telefono testas – priėmimo dalis; konversija – atskiras sprendimas |
 | D-036 | Naršyklės komponentai naudoja `@bigsale/contracts/client` (type guards ir grynos funkcijos) be Zod; Zod lieka API/serveriui | Priimta (BS-003) | Admin JS bundle išlieka QUALITY biudžete; LCP medianos 1,56–1,67 s |
 | D-037 | Slaptažodžio keitimas prisijungus: dabartinio patikra, naujas bent 8 simboliai be kompozicijos reikalavimų, pakartojimas UI, rodymas/slėpimas, `autocomplete`; kitos aktyvios sesijos trinamos, dabartinė lieka. Slaptažodžio atkūrimo el. paštu ir 2FA nėra | Priimta (BS-003, 2026-12-11) | Admin gali susikurti telefonui patogų slaptažodį; pametus slaptažodį – operatoriaus seed, ne self-service |
+| D-038 | BS-004 – atskira eksperimentų laboratorija (`/admin/lab`) su mock AI: `exp_items` 1:1 su `intake_items`, užrakintas etalonas niekada nepatenka į AI kontekstą, A/B/C allowlist'ai, append-only run'ai, `PUBLISH`/`CORRECTION_REQUIRED`/`REJECT` vertinimas ir atskiri faktinių / saugos kritinių klaidų sąrašai. Kasdienis intake nekeičiamas; jokių rolių, kategorijų valdymo, mokėjimų ar publikavimo | Pasiūlyta (Današas pritarė 2026-12-11; laukia Mariaus autorizacijos pradėti) | Realizacija nepradėta; tik mock AI, jokių mokamų kvietimų; BS-005 keičia adapterį, ne laboratorijos modelį |
 
 ## 3. Pakeisti / atšaukti sprendimai
 

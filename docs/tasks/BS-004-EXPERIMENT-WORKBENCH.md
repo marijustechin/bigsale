@@ -1,7 +1,7 @@
 # BS-004 · BS-001 eksperimentų laboratorija (mock AI)
 
 > **Užduotis:** atskira BS-001 eksperimentų laboratorija: nepriklausomas etalonas, A/B/C įvesties režimai, run'ai, šaltiniai, kaštai, vertinimai ir mock AI adapteris.
-> **Statusas:** **pasiūlytas kontraktas; laukia Mariaus / Današo patvirtinimo; realizacija nepradėta**
+> **Statusas:** **architektūrinė kryptis patvirtinta (Današas, 2026-12-11); sprendimai įtraukti. Laukia Mariaus autorizacijos pradėti realizaciją; realizacija nepradėta.**
 > **Data:** 2026-12-11
 > **Priklauso nuo:** BS-003 **DONE · HUMAN_APPROVED**
 > **Biudžetas:** **$0** – tik mock AI; jokių mokamų API kvietimų
@@ -21,7 +21,7 @@ Sukurti realią, bet lokaliai veikiančią BS-001 eksperimento aplinką, kurioje
 6. įvertinti rezultatą pagal BS-001 rubriką ir palyginti su etalonu;
 7. turėti audituojamus duomenis būsimam BS-005 OpenAI adapteriui.
 
-**Tai ne produkcinė AI, ne publikavimas ir ne BS-001 2A paleidimas.** BS-004 tik paruošia ir ištestuoja protokolą su mock duomenimis.
+**Tai ne produkcinė AI, ne publikavimas ir ne BS-001 2A paleidimas.** BS-004 tik paruošia ir ištestuoja protokolą su mock duomenimis. **BS-004 nėra tikro AI kokybės eksperimentas** – tikriname, kad laboratorija, duomenų modelis, vertinimo protokolas ir adapterio sąsaja veikia ir yra pasiruošę BS-005 integracijai.
 
 ---
 
@@ -30,11 +30,15 @@ Sukurti realią, bet lokaliai veikiančią BS-001 eksperimento aplinką, kurioje
 1. **Kasdienis intake nesikeičia.** `/admin`, `/admin/items/new`, `/admin/items/[id]`, `/admin/account` lieka tokie patys. Jokių eksperimento laukų, žingsnių ar privalomų veiksmų darbuotojo kelyje.
 2. **Laboratorija – atskira zona.** `/admin/lab` ir `/admin/lab/items/[id]` turi atskirą layout'ą ir navigaciją. Nuoroda į laboratoriją nėra pagrindinėje darbuotojo navigacijoje; ji dedama tik į „Mano paskyra“ kaip atskiras „BS-001 laboratorija“ blokas.
 3. **Vienkryptė priklausomybė.** Laboratorija skaito `intake_items` / `intake_photos`; intake modulis apie laboratoriją nieko nežino ir jos nekviečia.
-4. **Jokių nuotraukų dublikatų.** Laboratorija naudoja tas pačias BS-003 nuotraukas ir failus; nauja `exp_photos` lentelė nekuria.
-5. **Etalonas prieš AI.** Run'as neleidžiamas, kol etalonas neužrakintas. Užrakinimas negrįžtamas.
-6. **Režimo izoliacija.** Į mock adapterį patenka tik to režimo allowlist'o laukai; etalonas nepatenka jokiu režimu.
+4. **Jokių nuotraukų dublikatų.** Laboratorija naudoja tas pačias BS-003 nuotraukas ir failus; nauja `exp_photos` lentelė nekuria. Visos 1–8 nuotraukos naudojamos visuose A/B/C režimuose – nuotraukų rinkinys identiškas.
+5. **Etalonas prieš AI ir niekada AI kontekste.** Run'as neleidžiamas, kol etalonas neužrakintas. Užrakinimas negrįžtamas. Etalonas nepatenka į jokį AI užklausos kontekstą.
+6. **Režimo izoliacija.** Į mock adapterį patenka tik to režimo allowlist'o laukai; etalonas nepatenka jokiu režimu. Jei papildomų įvesties duomenų nėra, jų neišgalvojame ir neplaceholder'iname.
 7. **Mock tik.** BS-004 neturi OpenAI priklausomybės, raktų, `fetch` į LLM ir mokamų kvietimų. `AI_ENABLED=false`.
-8. **Jokio publikavimo.** Eksperimentinės prekės nepatenka į storefront, `listings`, užsakymus ar mokėjimus.
+8. **Nekeičiama istorija.** Kiekvienas paleidimas (įskaitant retry) kuria naują `exp_runs` įrašą su nauju `attempt`; ankstesni rezultatai niekada neperrašomi.
+9. **Faktinė įvestis ir parametrai.** Fiksuojame faktiškai naudotą įvestį, prompto versiją, modelio identifikatorių ir parametrus (`parameters` jsonb).
+10. **Žmogui skirta palyginimo sąsaja.** Rezultatai pateikiami lentelėmis / kortelėmis, be poreikio skaityti neapdorotą JSON.
+11. **Jokio publikavimo.** Eksperimentinės prekės nepatenka į storefront, `listings`, užsakymus ar mokėjimus.
+12. **Jokių papildomų sistemų.** Nekuriame rolių, kategorijų valdymo, atskiros autentifikacijos, mokėjimų ar viešo publikavimo.
 
 ---
 
@@ -77,15 +81,15 @@ Sukurti realią, bet lokaliai veikiančią BS-001 eksperimento aplinką, kurioje
 | `marketPriceCents` | Orientacinė rinkos kaina, sveikieji centai |
 | `priceSources` | `jsonb` – URL / šaltinis / data |
 | `safetyFlags` | `jsonb` – saugos vėliavos |
-| `evaluator` | Kas fiksavo etaloną |
+| `evaluator` | Kas fiksavo etaloną; laisvas tekstas, pagal nutylėjimą – prisijungusio admin el. paštas |
 | `recordedAt` | Kada užfiksuota |
 | `lockedAt` | Kada užrakinta |
 
 - Etaloną fiksuoja nuo prompt autoriaus nepriklausomas žmogus (Marijus arba Današas); Eimantas pateikia fizinio patikrinimo faktus.
+- `evaluator` – laisvo teksto laukas; UI gali pasiūlyti prisijungusio admin el. paštą, bet vertintojas gali jį pakeisti.
 - Etalonas gali būti taisomas tik iki `lockedAt`.
 - Užrakinus etaloną, joks `PUT` negalimas; keitimas – tik aiški nauja eksperimento versija (ne BS-004 apimtis).
-- **Etalonas niekada nesiunčiamas mock adapteriui** ir neįtraukiamas į `input_snapshot`.
-- `evaluator` yra atskiras laukas; vienas admin gali atstovauti Marijų / Današą, bet neutralumas fiksuojamas tekste.
+- **Etalonas niekada nesiunčiamas mock adapteriui** ir neįtraukiamas į `input_snapshot`; tai testuojama unit ir API lygmenyje.
 
 ### 3.4. Įvesties režimai A/B/C
 
@@ -95,37 +99,51 @@ Sukurti realią, bet lokaliai veikiančią BS-001 eksperimento aplinką, kurioje
 | **B – informatyvus** | nuotraukos + barkodas | būklė, fizinė pastaba, savikaina |
 | **C – praturtintas** | nuotraukos + barkodas + būklė + fizinė pastaba + savikaina | — |
 
-- 2A metu rekomenduojama 2–3 nuotraukos, bet laboratorija naudoja visas įkeltas; papildomo nuotraukų rinkimo lab'e nėra.
+- 2A metu rekomenduojama 2–3 nuotraukos, bet laboratorija naudoja **visas 1–8 įkeltas nuotraukas**; papildomo nuotraukų rinkimo lab'e nėra.
+- **Nuotraukų rinkinys identiškas visuose A/B/C režimuose** – keičiasi tik leidžiami papildomi laukai.
 - Payload'as statomas tik allowlist'u; draudžiamų laukų nebuvimas testuojamas unit + API lygmenyje.
+- Jei barkodo / būklės / fizinės pastabos / savikainos nėra, laukas į payload neįtraukiamas (ne `""`, ne `null` placeholder, ne išgalvota reikšmė).
 - `condition` ir `costCents` imami iš intake; etalono `condition` nepatenka į payload.
 - Režimas A/B/C yra run'o atributas, ne atskiras prekės tipas.
 
 ### 3.5. Run'ai
 
-- Run'as vykdomas vienam `exp_items` ir vienam režimui; leidžiama keli `attempt` (retry / pakartotinis paleidimas).
+- Run'as vykdomas vienam `exp_items` ir vienam režimui; UI leidžia paleisti **vieną pasirinktą režimą arba visus tris vienu veiksmu**.
+- Kiekvienas paleidimas, įskaitant retry, kuria **naują `exp_runs` įrašą** su nauju `attempt`; ankstesni run'ai ir jų output niekada neperrašomi.
 - Unikalumas: (`expItemId`, `mode`, `attempt`).
 - Kūrimas negalimas be užrakinto etalono → 409 `GROUND_TRUTH_NOT_LOCKED`.
-- Pakartotinis run'as tam pačiam mode/attempt negrąžina naujo darbo; grąžinamas esamas (idempotencija).
-- `input_snapshot` – tik allowlist'o laukai + nuotraukų ID + `mode` + `promptVersion`; jokio etalono, jokių slaptažodžių.
+- Pakartotinis prašymas tam pačiam esamam `runId` negrąžina naujo darbo; grąžinamas esamas (idempotencija). Retry endpointas kuria naują `attempt`.
+- `input_snapshot` – tik faktiškai naudoti allowlist'o laukai + nuotraukų ID + `mode` + `promptVersion`; jokio etalono, jokių slaptažodžių, jokių išgalvotų laukų.
+- Fiksuojama: `input_snapshot`, `prompt_version`, `model_id`, `parameters` (jsonb), `provider`, trukmė, tokenai, search calls, kaštas.
 - `output` – validuotas `AiRunOutput` (žr. §6).
 - `status`: `queued`, `running`, `succeeded`, `failed`.
 - Run'o klaida negali paveikti intake, kitų run'ų ar media processing.
-- Retry endpointas – tik `failed` run'ams; sukuria naują `attempt` arba pakartoja tą patį pagal aiškiai apibrėžtą taisyklę.
+- Retry endpointas – tik `failed` run'ams; sukuria naują `attempt`; ankstesnis `failed` lieka istorijoje.
 
 ### 3.6. Vertinimas
 
 `exp_evaluations` (vienas įrašas vienam run'ui):
 
+- `verdict`: **`PUBLISH` | `CORRECTION_REQUIRED` | `REJECT`**;
 - `commercialScore` 1–5;
 - `lithuanianScore` 1–5;
 - `identificationOk` boolean;
 - `attributesOk` boolean;
 - `priceOk` boolean;
-- `criticalErrors` – `jsonb` sąrašas (pvz. `wrong_model`, `hallucinated_fact`, `safety_omission`, `wrong_condition`, `price_out_of_policy`);
+- `criticalFactualErrors` – `jsonb` sąrašas (pvz. `wrong_model`, `hallucinated_fact`, `wrong_condition`, `wrong_price_source`);
+- `criticalSafetyErrors` – `jsonb` sąrašas (pvz. `safety_omission`, `unsafe_claim`, `missing_warning`);
 - `noncriticalErrors` – `jsonb` sąrašas;
 - `notes` – laisvas tekstas;
-- `evaluator`, `evaluatedAt`.
+- `evaluator` – laisvas tekstas, pagal nutylėjimą prisijungęs admin;
+- `evaluatedAt`.
 
+Išvadų reikšmė:
+
+- `PUBLISH` – rezultatas tinkamas būsimam publikavimui be korekcijų; jokių kritinių faktinių ar saugos klaidų.
+- `CORRECTION_REQUIRED` – rezultatas iš esmės naudingas, bet reikia taisymo; kritinių klaidų nėra.
+- `REJECT` – yra bent viena kritinė faktinė arba saugos klaida, arba rezultatas nepatikimas.
+
+- **Kritinės faktinės ir saugos klaidos vertinamos atskirai** – atskiri sąrašai ir atskiros žymės UI; `REJECT` gali kilti iš bet kurios kategorijos.
 - Vertinti galima tik `succeeded` run'us.
 - UI rodo etaloną ir run'o rezultatą greta; vertintojas mato, kurie laukai skiriasi.
 - Vertinimas nesukeičia etalono ir neperrašo run'o output.
@@ -135,10 +153,13 @@ Sukurti realią, bet lokaliai veikiančią BS-001 eksperimento aplinką, kurioje
 - `/admin/lab/items/[id]` rodo:
   - prekės nuotraukas ir intake laukus;
   - etaloną ir jo užrakinimo laiką;
-  - A/B/C run'ų korteles: būsena, trukmė, tokenai, search calls, kaštas, šaltiniai;
+  - A/B/C run'ų korteles: būsena, trukmė, tokenai, search calls, kaštas, šaltiniai, vertinimo išvada;
   - rezultato laukus ir vertinimus greta;
   - aiškų žymėjimą **„MOCK – ne produkcijos rezultatas“**.
-- Jokio automatinio „laimėtojo“ skaičiavimo BS-004; palyginimas – faktų ir vertinimų lentelė.
+- Palyginimas skirtas žmogui: lentelės / kortelės, ne neapdorotas JSON. Jei reikia techninės detalės, ji pateikiama atskirai suskleista, bet pagrindinė peržiūra JSON nereikalauja.
+- Rodoma faktinė įvestis, prompto versija, modelio identifikatorius ir parametrai; etalonas vizualiai atskirtas nuo AI output.
+- Jokio automatinio „laimėtojo“ skaičiavimo BS-004; palyginimas – faktų, išvadų ir vertinimų lentelė.
+- `REJECT` / kritinės klaidos aiškiai išsiskiria vizualiai ir tekstu (ne vien spalva).
 
 ---
 
@@ -150,19 +171,22 @@ Naujos lentelės (migracija į priekį, `app_meta.schema_version=3`):
 |---|---|
 | `exp_items` | 1:1 su `intake_items`; `category`, `title_hint`, `status`, `created_by`, laikai |
 | `exp_ground_truth` | vienas įrašas vienai `exp_items`; §3.3 laukai; `locked_at` |
-| `exp_runs` | `exp_item_id`, `mode`, `attempt`, `status`, `model`, `prompt_version`, `input_snapshot` jsonb, `output` jsonb, `error`, `started_at`, `finished_at`, `duration_ms` |
+| `exp_runs` | `exp_item_id`, `mode`, `attempt`, `status`, `provider`, `model_id`, `prompt_version`, `parameters` jsonb, `input_snapshot` jsonb, `output` jsonb, `error`, `started_at`, `finished_at`, `duration_ms` |
 | `exp_sources` | `run_id`, `url` (nullable mock), `title`, `quote`, `fetched_at` |
 | `exp_costs` | `run_id` unique, `provider`, `model`, `input_tokens`, `output_tokens`, `reasoning_tokens`, `search_calls`, `cost_micro_usd` (integer), `duration_ms` |
-| `exp_evaluations` | `run_id` unique, §3.6 laukai, `evaluator`, `evaluated_at` |
+| `exp_evaluations` | `run_id` unique, `verdict`, §3.6 laukai, `evaluator`, `evaluated_at` |
 
 Taisyklės:
 
 - `exp_items.intake_item_id` unikalus; nuotraukos – tik per `intake_photos`.
+- `exp_items.category` – laisvas tekstas; atskiro kategorijų valdymo nėra.
 - `exp_ground_truth.exp_item_id` unikalus; `locked_at` užrakinamas.
-- `exp_runs` unikalus (`exp_item_id`, `mode`, `attempt`).
+- `exp_runs` unikalus (`exp_item_id`, `mode`, `attempt`); `attempt` prasideda nuo 1 ir didėja.
+- `exp_runs` output ir input snapshot po `succeeded` / `failed` neperrašomi; retry kuria naują eilutę.
 - `exp_sources` ir `exp_costs` priklauso run'ui; trynimas – tik per aiškią administracinę procedūrą.
 - Pinigai / kaštai – sveikieji skaičiai; `cost_micro_usd` (mikro-USD) vietoje `float`.
 - Jokių `title`, `description`, `category`, `price` stulpelių `intake_items` lentelėje nepridedama.
+- `exp_evaluations.criticalFactualErrors` ir `criticalSafetyErrors` – atskiri jsonb sąrašai; `verdict` – vienas iš trijų.
 
 ---
 
@@ -177,8 +201,8 @@ Visi keliai po `/api/admin/lab`, reikalauja admin sesijos ir CSRF.
 | `GET` | `/api/admin/lab/items/:id` | detalė: intake, etalonas, run'ai, vertinimai |
 | `PUT` | `/api/admin/lab/items/:id/ground-truth` | etalono upsert iki užrakinimo |
 | `POST` | `/api/admin/lab/items/:id/ground-truth/lock` | užrakinti etaloną → 200 |
-| `POST` | `/api/admin/lab/items/:id/runs` | `{ mode: "A"\|"B"\|"C" }` → 202 run |
-| `POST` | `/api/admin/lab/runs/:id/retry` | pakartoti `failed` run'ą → 202 |
+| `POST` | `/api/admin/lab/items/:id/runs` | `{ modes: ["A" \| "B" \| "C"] }` (1–3) → 202 run'ai; vienu veiksmu galima paleisti visus tris |
+| `POST` | `/api/admin/lab/runs/:id/retry` | pakartoti `failed` run'ą → 202 **naujas attempt** |
 | `PUT` | `/api/admin/lab/runs/:id/evaluation` | išsaugoti vertinimą → 200 |
 
 Klaidos (mažiausiai):
@@ -266,10 +290,10 @@ Sekcijos:
 
 1. **Prekė** – nuotraukos, intake barkodas / būklė / pastaba / savikaina; tik skaitymui.
 2. **Etalonas** – forma iki užrakinimo; po užrakinimo – read-only su `lockedAt`.
-3. **Run'ai** – A/B/C mygtukai (disabled be užrakinto etalono); būsena, trukmė, tokenai, kaštas.
+3. **Run'ai** – A/B/C mygtukai ir „Paleisti visus tris“ (disabled be užrakinto etalono); būsena, trukmė, tokenai, kaštas, modelio / prompto versija.
 4. **Rezultatas** – `AiRunOutput`, aiškus MOCK žymėjimas.
-5. **Vertinimas** – 1–5, boolean vėliavos, kritinės / nekritinės klaidos, pastabos.
-6. **Palyginimas** – etalonas vs A/B/C, be automatinio nugalėtojo.
+5. **Vertinimas** – `PUBLISH` / `CORRECTION_REQUIRED` / `REJECT`, 1–5 balai, boolean vėliavos, **atskirai** kritinės faktinės ir kritinės saugos klaidos, pastabos.
+6. **Palyginimas** – etalonas vs A/B/C žmogui skirtoje lentelėje; išvados ir kritinės klaidos matomos be JSON; jokio automatinio nugalėtojo.
 
 ### 7.3. Atskyrimas nuo darbuotojo sąsajos
 
@@ -304,10 +328,10 @@ Sekcijos:
 
 | Lygis | Ką tikrina |
 |---|---|
-| Unit | A/B/C allowlist; ground truth lock; mock adapter determinizmas; output schema; `cost_micro_usd`; idempotencija |
-| API integration | Lab item create tik iš `ready` intake; etalono upsert/lock; run be lock → 409; A/B/C payload izoliacija; retry; evaluation validation; 401/403 |
+| Unit | A/B/C allowlist; nuotraukų rinkinio identiškumas; ground truth lock ir neįtraukimas į payload; mock adapter determinizmas; output schema; attempt append-only; `cost_micro_usd`; idempotencija |
+| API integration | Lab item create tik iš `ready` intake; etalono upsert/lock; run be lock → 409; A/B/C payload izoliacija; vieno / visų trijų režimų paleidimas; retry → naujas attempt; evaluation validation; 401/403 |
 | Worker | `experiment.run` su mock; statusai; output validacija; klaida nepaliečia kitų run'ų; pakartotinis job'as |
-| E2E | BS-003 kasdienis intake nepakitęs; lab atskirai; etalonas → lock → A/B/C → rezultatas → vertinimas; 390 px; axe |
+| E2E | BS-003 kasdienis intake nepakitęs; lab atskirai; etalonas → lock → A/B/C → žmogui suprantamas palyginimas → vertinimas su verdict; 390 px; axe |
 | Regresija | `pnpm check` ir BS-003 E2E praeina be pakeitimų; `/admin/items/new` neturi lab laukų |
 | Saugumas | Etalonas nepatenka į payload; jokio tinklo mock'e; jokio publikavimo; CSRF |
 
@@ -320,11 +344,15 @@ Sekcijos:
 - [ ] Eksperimentas kuriamas tik iš `ready` intake prekės; nuotraukos nenaudojamos dukart.
 - [ ] Etalonas užfiksuojamas ir užrakinamas prieš pirmą run'ą; po lock nebegali būti keičiamas.
 - [ ] Run be užrakinto etalono → 409; etalonas nepatenka į `input_snapshot`.
-- [ ] A/B/C payload'ai izoliuoti; unit + API testai tai įrodo.
-- [ ] Mock adapteris veikia be tinklo, be OpenAI rakto, be mokamų kvietimų; output aiškiai `isMock`.
+- [ ] A/B/C payload'ai izoliuoti; nuotraukų rinkinys identiškas; trūkstami laukai neįtraukiami, o ne išgalvojami.
+- [ ] Galima paleisti vieną režimą arba visus tris vienu veiksmu.
+- [ ] Pakartotinis paleidimas / retry kuria naują run įrašą; ankstesni output neperrašomi.
+- [ ] Fiksuojama faktinė įvestis, prompto versija, modelio identifikatorius ir `parameters`.
+- [ ] Mock adapteris veikia be tinklo, be OpenAI rakto, be mokamų kvietimų; output aiškiai `isMock`, be netikrų šaltinių / kainų.
 - [ ] `exp_runs`, `exp_costs` (0), `exp_sources`, `exp_evaluations` išsaugomi; UI rodo būseną, trukmę, tokenus, kaštą.
 - [ ] Run klaida neblokuoja intake ar kitų run'ų; retry veikia.
-- [ ] Vertinimas 1–5 + klaidos + pastabos išsaugomas ir matomas palyginime.
+- [ ] Vertinimas turi `PUBLISH` / `CORRECTION_REQUIRED` / `REJECT`, 1–5 balus ir **atskirus** kritinės faktinės bei saugos klaidų sąrašus.
+- [ ] Palyginimas patogus žmogui be neapdoroto JSON; išvados ir klaidos matomos tekstu.
 - [ ] `AI_ENABLED=false`; jokių realių LLM kvietimų, jokio publikavimo.
 - [ ] `pnpm check` žalias; E2E (įsk. 390 px, axe serious/critical = 0) žalias.
 - [ ] `exp_*` lentelės sukuriamos į priekį; `schema_version=3`.
@@ -338,7 +366,8 @@ Sekcijos:
 - Nekeicia BS-003 intake formos, DB laukų ar media pipeline.
 - Nedaro automatinio vertinimo, „laimėtojo“ skaičiavimo ar AI kainodaros politikos.
 - Nenaudoja realių prekių duomenų už DB ribų; necommit'ina etalonų / nuotraukų.
-- Nedaro kelių adminų / rolių sistemos; lab prieiga – ta pati admin sesija.
+- Nekuria papildomų rolių, kategorijų valdymo sistemos, atskiros autentifikacijos, mokėjimų ar viešo publikavimo.
+- **Nėra tikro AI kokybės eksperimentas** – tai laboratorijos ir BS-005 integracijos pasirengimo patikra; mock rezultatai nenaudojami kaip faktai.
 
 ---
 
@@ -356,7 +385,7 @@ Sekcijos:
 
 ---
 
-## 13. Realizacijos seka (po patvirtinimo)
+## 13. Realizacijos seka (po Mariaus autorizacijos)
 
 1. `packages/contracts`: A/B/C allowlist, output, evaluation, lab response schemos.
 2. Prisma migracija `exp_*` + `schema_version=3`; seed/test DB atnaujinimas.
@@ -367,15 +396,17 @@ Sekcijos:
 
 ---
 
-## 14. Atviri klausimai (reikia patvirtinimo)
+## 14. Sprendimai (2026-12-11)
 
-1. **Etalono vertintojas:** ar `evaluator` gali būti laisvas tekstas (Marijus / Današas), ar reikia atskiro naudotojo? Siūlau laisvą tekstą – BS-004 neturi kelių adminų.
-2. **Kategorija:** ar `category` bus laisvas tekstas 2A metu, kol nėra katalogo? Siūlau taip.
-3. **Nuotraukų skaičius:** ar laboratorija naudoja visas 1–8 įkeltas nuotraukas, ar riboja iki 3? Siūlau naudoti visas ir 2A metu įkelti 2–3.
-4. **Mock output turinys:** ar pakanka `model=null`, `price=null`, `sources=[]` ir „MOCK“ aprašymo, ar norite ir demo atributų? Siūlau minimalų, aiškiai netikrą rezultatą.
-5. **Lab nuoroda:** ar `/admin/account` blokas tinka, ar norite visai paslėpto maršruto? Siūlau account bloką.
+| # | Sprendimas |
+|---|---|
+| 1 | `evaluator` – laisvo teksto laukas; pagal nutylėjimą siūlomas prisijungęs naudotojas, bet keičiamas |
+| 2 | `category` – laisvas tekstas; galutinės kategorijų sistemos nekuriame |
+| 3 | Naudojamos visos 1–8 įkeltos nuotraukos; A/B/C nuotraukų rinkinys identiškas |
+| 4 | Mock AI – deterministiniai, aiškiai pažymėti testiniai rezultatai, atitinkantys būsimo adapterio struktūrą; jokių išgalvotų rinkos šaltinių ar tariamai patikrintų kainų |
+| 5 | Laboratorijos nuoroda – iš „Mano paskyra“; ne pagrindinėje darbuotojo navigacijoje |
 
-**Reikia atsakymo:** ar patvirtinate 1–5 ir visą BS-004 apimtį, ypač laboratorijos atskyrimą ir mock output ribas?
+**Statusas:** architektūrinė kryptis patvirtinta Današo 2026-12-11; sprendimai įtraukti. **Realizacija nepradėta – reikia Mariaus autorizacijos pradėti.** Gavus ją, dirbama pagal §13 seką; rezultatas pateikiamas `READY_FOR_HUMAN_REVIEW` su `pnpm check` ir E2E įrodymais.
 
 ---
 

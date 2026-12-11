@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 4.2 · **Data:** 2026-12-11 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 kontraktas pasiūlytas, laukia patvirtinimo
+> **Versija:** 4.3 · **Data:** 2026-12-11 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 kryptis patvirtinta, laukia Mariaus autorizacijos pradėti
 
 ---
 
@@ -177,7 +177,7 @@ tests/e2e/                  # Playwright + axe
 
 ### 6.2 BS-001 eksperimentas
 
-> BS-004 kontraktas (pasiūlytas, dar nepatvirtintas) siūlo `exp_items` 1:1 su `intake_items` ir atsisakyti atskiros `exp_photos` lentelės – naudojamos BS-003 nuotraukos. Patvirtinus kontraktą, ši lentelė bus atnaujinta.
+> BS-004 kryptis patvirtinta (Današas, 2026-12-11); kontraktas siūlo `exp_items` 1:1 su `intake_items` ir atsisakyti atskiros `exp_photos` lentelės – naudojamos BS-003 nuotraukos. Realizacija nepradėta, laukia Mariaus autorizacijos; patvirtinus bus atnaujinta ši lentelė.
 
 | Lentelė | Esmė |
 |---|---|
@@ -259,7 +259,7 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 
 ### 8.2 BS-001 workbench (BS-004, vėliau)
 
-> Kontraktas: [`docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md`](tasks/BS-004-EXPERIMENT-WORKBENCH.md) – laboratorija atskirta nuo kasdienio intake, tik mock AI.
+> Kontraktas: [`docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md`](tasks/BS-004-EXPERIMENT-WORKBENCH.md) – laboratorija atskirta nuo kasdienio intake, tik mock AI. Kryptis patvirtinta; realizacija laukia Mariaus autorizacijos.
 
 1. Iš `intake_items` sukuriamas BS-001 eksperimento įrašas.
 2. Prieš AI užpildomas ir užrakinamas `exp_ground_truth` (atskiras žmogus / vertintojas).

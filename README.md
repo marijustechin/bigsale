@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena (2026-12-11):** **BS-002 DONE · HUMAN_APPROVED**. **BS-003 DONE · HUMAN_APPROVED** (Marijus, 2026-12-11): admin auth su DB sesijomis, mobilus prekės įvedimas, 1–8 nuotraukų įkėlimas, idempotencija, `media.process` worker su EXIF/GPS šalinimu, būsenos ir retry, „Mano paskyra“ ir slaptažodžio keitimas. Testuota realiu telefonu ir kompiuteriu. **BS-004 kontraktas pasiūlytas ir laukia patvirtinimo; realizacija nepradėta.** Mokamų AI kvietimų nebuvo; `prototype/` neliestas.
+**Būsena (2026-12-11):** **BS-002 DONE · HUMAN_APPROVED**. **BS-003 DONE · HUMAN_APPROVED** (Marijus, 2026-12-11): admin auth su DB sesijomis, mobilus prekės įvedimas, 1–8 nuotraukų įkėlimas, idempotencija, `media.process` worker su EXIF/GPS šalinimu, būsenos ir retry, „Mano paskyra“ ir slaptažodžio keitimas. Testuota realiu telefonu ir kompiuteriu. **BS-004 architektūrinė kryptis patvirtinta; kontraktas atnaujintas; laukia Mariaus autorizacijos pradėti; realizacija nepradėta.** Mokamų AI kvietimų nebuvo; `prototype/` neliestas.
 
 ## Reikalavimai
 
