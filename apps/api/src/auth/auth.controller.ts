@@ -10,8 +10,11 @@ import {
   Res,
 } from '@nestjs/common';
 import {
+  ChangePasswordRequestSchema,
   LoginRequestSchema,
   type AdminSessionResponse,
+  type ChangePasswordRequest,
+  type ChangePasswordResponse,
   type LoginRequest,
 } from '@bigsale/contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -72,5 +75,26 @@ export class AuthController {
       throw apiErrors.unauthorized();
     }
     return { email: principal.email };
+  }
+
+  @Post('password')
+  @HttpCode(HttpStatus.OK)
+  async changePassword(
+    @Body(new ZodValidationPipe(ChangePasswordRequestSchema)) body: ChangePasswordRequest,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<ChangePasswordResponse> {
+    const principal = request.admin;
+    if (!principal) {
+      throw apiErrors.unauthorized();
+    }
+    const result = await this.auth.changePassword(
+      principal,
+      body.currentPassword,
+      body.newPassword,
+      request.id,
+    );
+    reply.header('cache-control', 'no-store');
+    return result;
   }
 }

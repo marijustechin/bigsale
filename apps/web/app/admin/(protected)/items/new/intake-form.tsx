@@ -116,6 +116,7 @@ export function IntakeForm() {
   const [error, setError] = useState<FormError | null>(null);
   const [result, setResult] = useState<CreateItemResponse | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [focusCameraSignal, setFocusCameraSignal] = useState(0);
 
   const idempotencyKey = useRef<string>(generateUuidV4());
   const cameraInput = useRef<HTMLInputElement>(null);
@@ -133,6 +134,12 @@ export function IntakeForm() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (focusCameraSignal > 0) {
+      cameraButton.current?.focus();
+    }
+  }, [focusCameraSignal]);
 
   function addFiles(fileList: FileList | null): void {
     if (!fileList || fileList.length === 0) {
@@ -312,7 +319,7 @@ export function IntakeForm() {
         setNotice(
           `Prekė įkelta (${parsed.photos.length} nuotr.). Galite fotografuoti kitą. ID ${uploadedId.slice(0, 8)}.`,
         );
-        requestAnimationFrame(() => cameraButton.current?.focus());
+        setFocusCameraSignal((value) => value + 1);
         return;
       }
 

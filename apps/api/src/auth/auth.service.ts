@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ApiEnv } from '@bigsale/config';
-import { verifyPassword } from '@bigsale/security';
+import { hashPassword, verifyPassword } from '@bigsale/security';
 import { API_CONFIG } from '../config/api-config.module';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../database/prisma.service';
@@ -80,6 +80,60 @@ export class AuthService {
       entityId: principal.userId,
       requestId,
     });
+  }
+
+  async changePassword(
+    principal: AdminPrincipal,
+    currentPassword: string,
+    newPassword: string,
+    requestId: string,
+  ): Promise<{ changed: true; sessionsRevoked: number }> {
+    const admin = await this.prisma.adminUser.findUnique({
+      where: { id: principal.userId },
+    });
+    if (!admin) {
+      throw apiErrors.unauthorized();
+    }
+
+    const currentPasswordOk = await verifyPassword(admin.passwordHash, currentPassword);
+    if (!currentPasswordOk) {
+      throw apiErrors.validation(
+        { currentPassword: 'Neteisingas dabartinis slaptažodis.' },
+        'Neteisingas dabartinis slaptažodis.',
+      );
+    }
+    if (currentPassword === newPassword) {
+      throw apiErrors.validation(
+        { newPassword: 'Naujas slaptažodis turi skirtis nuo dabartinio.' },
+        'Naujas slaptažodis turi skirtis nuo dabartinio.',
+      );
+    }
+
+    const passwordHash = await hashPassword(newPassword);
+    const sessionsRevoked = await this.prisma.$transaction(async (tx) => {
+      await tx.adminUser.update({
+        where: { id: admin.id },
+        data: { passwordHash },
+      });
+      const result = await tx.adminSession.deleteMany({
+        where: {
+          userId: admin.id,
+          id: { not: principal.sessionId },
+        },
+      });
+      return result.count;
+    });
+
+    await this.audit.log({
+      actorId: admin.id,
+      action: 'auth.password_changed',
+      entityType: 'admin_user',
+      entityId: admin.id,
+      requestId,
+      metadata: { sessionsRevoked },
+    });
+
+    return { changed: true, sessionsRevoked };
   }
 
   getConfig(): ApiEnv {

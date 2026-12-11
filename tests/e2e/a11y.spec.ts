@@ -64,6 +64,13 @@ test('naujos prekės forma neturi serious/critical pažeidimų', async ({ page }
   await expectNoBlockingA11y(page);
 });
 
+test('mano paskyros puslapis neturi serious/critical pažeidimų', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin/account');
+  await expect(page.getByRole('heading', { name: 'Mano paskyra' })).toBeVisible();
+  await expectNoBlockingA11y(page);
+});
+
 test('prekės detalė neturi serious/critical pažeidimų', async ({ page }) => {
   await login(page);
   const id = await createItemThroughApi(page);
@@ -85,6 +92,9 @@ test.describe('390 px mobilus', () => {
     await expectNoHorizontalScroll(page);
 
     await page.goto('/admin/items/new');
+    await expectNoHorizontalScroll(page);
+
+    await page.goto('/admin/account');
     await expectNoHorizontalScroll(page);
 
     const undersized = await page

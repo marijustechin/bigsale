@@ -1,4 +1,5 @@
 import type {
+  ChangePasswordResponse,
   CreateItemResponse,
   ErrorResponse,
   IntakeItemStatus,
@@ -15,6 +16,9 @@ import type {
  * schema module at runtime): the browser only needs small type guards, which
  * keeps the admin JS bundle inside the QUALITY.md budget.
  */
+
+/** Minimum length for a password chosen while logged in (no composition rules). */
+export const ADMIN_PASSWORD_CHANGE_MIN_LENGTH = 8;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -171,8 +175,7 @@ function readSummary(value: unknown): ItemSummary | null {
   };
 }
 
-export function readItemsListResponse(value: unknown): ItemsListResponse | null {
-  if (!isRecord(value) || !Array.isArray(value.items)) {
+export function readItemsListResponse(value: unknown): ItemsListResponse | null {  if (!isRecord(value) || !Array.isArray(value.items)) {
     return null;
   }
   const items: ItemSummary[] = [];
@@ -184,6 +187,19 @@ export function readItemsListResponse(value: unknown): ItemsListResponse | null 
     items.push(parsed);
   }
   return { items };
+}
+
+export function readChangePasswordResponse(value: unknown): ChangePasswordResponse | null {
+  if (
+    !isRecord(value) ||
+    value.changed !== true ||
+    typeof value.sessionsRevoked !== 'number' ||
+    !Number.isInteger(value.sessionsRevoked) ||
+    value.sessionsRevoked < 0
+  ) {
+    return null;
+  }
+  return { changed: true, sessionsRevoked: value.sessionsRevoked };
 }
 
 /**

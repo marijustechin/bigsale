@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ADMIN_PASSWORD_CHANGE_MIN_LENGTH } from './client';
 
 export const HealthResponseSchema = z.object({
   status: z.literal('ok'),
@@ -63,6 +64,29 @@ export const LoginRequestSchema = z.object({
 });
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
+
+export const ChangePasswordRequestSchema = z.object({
+  currentPassword: z
+    .string()
+    .min(1, 'Dabartinis slaptažodis yra privalomas')
+    .max(256),
+  newPassword: z
+    .string()
+    .min(
+      ADMIN_PASSWORD_CHANGE_MIN_LENGTH,
+      `Naujas slaptažodis turi būti bent ${ADMIN_PASSWORD_CHANGE_MIN_LENGTH} simbolių`,
+    )
+    .max(256),
+});
+
+export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequestSchema>;
+
+export const ChangePasswordResponseSchema = z.object({
+  changed: z.literal(true),
+  sessionsRevoked: z.number().int().min(0),
+});
+
+export type ChangePasswordResponse = z.infer<typeof ChangePasswordResponseSchema>;
 
 export const AdminSessionResponseSchema = z.object({
   email: z.string().min(1),
@@ -173,8 +197,10 @@ export const ItemsQuerySchema = z.object({
 });
 
 export {
+  ADMIN_PASSWORD_CHANGE_MIN_LENGTH,
   formatCentsToEuros,
   parseEuroToCents,
+  readChangePasswordResponse,
   readCreateItemResponse,
   readErrorResponse,
   readItemDetail,

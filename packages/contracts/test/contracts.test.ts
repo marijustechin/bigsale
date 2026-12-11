@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ADMIN_PASSWORD_CHANGE_MIN_LENGTH,
+  ChangePasswordRequestSchema,
+  ChangePasswordResponseSchema,
   ErrorResponseSchema,
   HealthLiveResponseSchema,
   HealthResponseSchema,
@@ -11,6 +14,7 @@ import {
   sanitizeAdminReturnUrl,
 } from '../src';
 import {
+  readChangePasswordResponse,
   readCreateItemResponse,
   readErrorResponse,
   readItemDetail,
@@ -239,5 +243,42 @@ describe('client-safe guards (be Zod)', () => {
 
   it('client guard rezultatas atitinka Zod schemą', () => {
     expect(ItemDetailSchema.safeParse(readItemDetail(item)).success).toBe(true);
+  });
+});
+
+describe('slaptažodžio keitimo sutartis', () => {
+  it('reikalauja bent 8 simbolių ir nekelia kompozicijos reikalavimų', () => {
+    expect(ADMIN_PASSWORD_CHANGE_MIN_LENGTH).toBe(8);
+
+    const accepted = ChangePasswordRequestSchema.safeParse({
+      currentPassword: 'dabartinis-slaptazodis',
+      newPassword: 'abcdefgh',
+    });
+    expect(accepted.success).toBe(true);
+
+    const tooShort = ChangePasswordRequestSchema.safeParse({
+      currentPassword: 'dabartinis-slaptazodis',
+      newPassword: 'abcdefg',
+    });
+    expect(tooShort.success).toBe(false);
+    if (!tooShort.success) {
+      expect(tooShort.error.issues[0]?.path).toEqual(['newPassword']);
+    }
+  });
+
+  it('reikalauja dabartinio slaptažodžio', () => {
+    const parsed = ChangePasswordRequestSchema.safeParse({
+      currentPassword: '',
+      newPassword: 'abcdefgh',
+    });
+    expect(parsed.success).toBe(false);
+  });
+
+  it('aprašo sėkmės atsakymą ir client guard jį priima', () => {
+    const response = { changed: true, sessionsRevoked: 2 };
+    expect(ChangePasswordResponseSchema.parse(response)).toEqual(response);
+    expect(readChangePasswordResponse(response)).toEqual(response);
+    expect(readChangePasswordResponse({ changed: false, sessionsRevoked: 0 })).toBeNull();
+    expect(readChangePasswordResponse({ changed: true, sessionsRevoked: -1 })).toBeNull();
   });
 });

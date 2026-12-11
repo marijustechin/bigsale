@@ -25,6 +25,12 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
           >
             Pridėti prekę
           </Link>
+          <Link
+            href="/admin/account"
+            className="inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4"
+          >
+            Mano paskyra
+          </Link>
           <span className="ml-auto text-sm text-ink/70">{session.email}</span>
           <LogoutButton />
         </nav>
