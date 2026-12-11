@@ -1,41 +1,23 @@
-Git evidence (BS-003 account/password update, 2026-12-11)
-=======================================================
+Git evidence (BS-003 closeout / BS-004 contract, 2026-12-11)
+==========================================================
 
 $ git log --oneline -3
+0fe709b docs(bs-003): close task after human approval and propose bs-004 contract
+80d43f3 docs(bs-003): record account password commits
 1966fdc docs(bs-003): document account and password change evidence
-e8ba66c feat(bs-003): add account password change with session revocation
-f147562 docs(deploy): add PILOT requirements for sdr-node
 
-$ git diff --stat f147562..HEAD
-AGENTS.md                                          |    2 +-
- README.md                                          |    9 +-
- apps/api/src/auth/auth.controller.ts               |   24 +
- apps/api/src/auth/auth.service.ts                  |   56 +-
- apps/api/test/password.test.ts                     |  183 +
- .../(protected)/account/change-password-form.tsx   |  263 +
- apps/web/app/admin/(protected)/account/page.tsx    |   41 +
- .../admin/(protected)/items/new/intake-form.tsx    |    9 +-
- apps/web/app/admin/(protected)/layout.tsx          |    6 +
- docs/ARCHITECTURE.md                               |   24 +-
- docs/DECISIONS.md                                  |    3 +-
- docs/GLOSSARY.md                                   |    2 +
- docs/QUALITY.md                                    |    7 +-
- docs/ROADMAP.md                                    |    2 +-
- docs/deploy/PILOT-DEPLOYMENT.md                    |   13 +-
- docs/evidence/BS-003/admin-account-desktop.png     |  Bin 0 -> 41990 bytes
- docs/evidence/BS-003/admin-account-mobile.png      |  Bin 0 -> 36141 bytes
- docs/evidence/BS-003/e2e.txt                       |  103 +-
- docs/evidence/BS-003/lighthouse-account.json       | 9891 ++++++++++++++++++++
- docs/evidence/BS-003/lighthouse.txt                |    3 +-
- docs/evidence/BS-003/password-change.txt           |   19 +
- docs/evidence/BS-003/pnpm-check.txt                |  243 +-
- docs/tasks/BS-003-ADMIN-INTAKE.md                  |   75 +-
- packages/contracts/src/client.ts                   |   20 +-
- packages/contracts/src/index.ts                    |   26 +
- packages/contracts/test/contracts.test.ts          |   41 +
- tests/e2e/a11y.spec.ts                             |   10 +
- tests/e2e/zz-account.spec.ts                       |   84 +
- 28 files changed, 10957 insertions(+), 202 deletions(-)
+$ git diff --stat 80d43f3..HEAD
+AGENTS.md                                 |   4 +-
+ README.md                                 |  11 +-
+ docs/ARCHITECTURE.md                      |   6 +-
+ docs/BACKLOG.md                           |   5 +-
+ docs/GLOSSARY.md                          |   4 +-
+ docs/ROADMAP.md                           |   4 +-
+ docs/deploy/PILOT-DEPLOYMENT.md           |   2 +-
+ docs/tasks/BS-001-AI-INTAKE-LAB.md        |   2 +-
+ docs/tasks/BS-003-ADMIN-INTAKE.md         |  14 +-
+ docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md | 391 ++++++++++++++++++++++++++++++
+ 10 files changed, 422 insertions(+), 21 deletions(-)
 
 Tracked .env? 
 no
