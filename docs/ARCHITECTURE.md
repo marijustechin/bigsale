@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 4.0 · **Data:** 2026-12-10 · **Būsena:** BS-002 DONE · HUMAN_APPROVED; BS-003 admin intake įgyvendintas, READY_FOR_HUMAN_REVIEW
+> **Versija:** 4.1 · **Data:** 2026-12-11 · **Būsena:** BS-002 DONE · HUMAN_APPROVED; BS-003 admin intake įgyvendintas (įsk. „Mano paskyra“), READY_FOR_HUMAN_REVIEW
 
 ---
 
@@ -86,7 +86,7 @@ Darbuotojas (telefonas)                       Pirkėjas (vėliau)
 ```
 apps/
 ├─ web/                     # Next.js App Router
-│  ├─ app/                  # /, /admin/login, /admin, /admin/items/*, /api/[...path]
+│  ├─ app/                  # /, /admin/login, /admin, /admin/account, /admin/items/*, /api/[...path]
 │  ├─ components/           # items-list, items-panel, health-status, status-badge
 │  ├─ lib/                  # api fetch, session guard, labels
 │  └─ proxy.ts              # /admin cookie gate (be /api)
@@ -128,7 +128,7 @@ tests/e2e/                  # Playwright + axe
 | Modulis | Atsakomybė | BS-003 |
 |---|---|---|
 | `health` | `/api/health` liveness/readiness, DB ping | ✅ |
-| `auth` | Admin login/logout/me, sesija, CSRF, rate limit | ✅ |
+| `auth` | Admin login/logout/me, slaptažodžio keitimas, sesija, CSRF, rate limit | ✅ |
 | `media` | Multipart, MIME/dydis, sharp validacija, saugykla | ✅ |
 | `intake` | Prekė, nuotraukos, būsena, retry, foto atsakymai | ✅ |
 | `queue` | pg-boss producer (`media.process`) | ✅ |
@@ -163,7 +163,7 @@ tests/e2e/                  # Playwright + axe
 | Lentelė | Esmė |
 |---|---|
 | `admin_users` | Vienas ar keli admin; Argon2id hash |
-| `admin_sessions` | Sesija: token SHA-256 hash, `expires_at` (12 h), `last_seen_at` (8 h idle), IP/UA HMAC |
+| `admin_sessions` | Sesija: token SHA-256 hash, `expires_at` (12 h), `last_seen_at` (8 h idle), IP/UA HMAC. Slaptažodžio keitimas trina visas kitas to admin sesijas |
 | `intake_items` | Darbuotojo prekė: `created_by`, `client_request_id` (idempotencija), būsena, optional barkodas/būklė/pastaba/savikaina; **be pavadinimo, kategorijos, pardavimo kainos** |
 | `intake_photos` | Originalas → `main` / `thumb`; MIME, matmenys, SHA-256, `sort_order`, būsena, klaidos kodas |
 | `audit_log` | Veiksmas, entity, `request_id`, metadata; be slaptažodžių/tokenų/raw IP/UA |
@@ -246,13 +246,14 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 
 1. Darbuotojas atidaro `http://<LAN-IP>:3000/admin`; be sesijos `proxy.ts` nukreipia į `/admin/login?returnUrl=...`.
 2. Prisijungia (Argon2id, DB sesija); patenka į `/admin`, mato „Pridėti prekę“ ir naujausias prekes.
-3. `/admin/items/new`: standartiniai `<input type="file">` su `capture="environment"` ir galerija (multiple). Jokios nuosavos kameros sąsajos.
-4. Pasirenka 1–8 nuotraukas, mato peržiūrą, gali pašalinti ir perrikiuoti; optional laukai – barkodas, būklė, fizinio patikrinimo pastaba, savikaina.
-5. `Įkelti` / `Įkelti ir pridėti kitą` → vienas multipart `POST /api/admin/items` su `Idempotency-Key`.
-6. API validuoja turinį, atominiai išsaugo failus ir `intake_items` + `intake_photos`, įdeda `media.process`.
-7. Worker'is apdoroja nuotraukas; UI polling'u (2,5 s) atnaujina `processing` → `ready` / `needs_attention`.
-8. „Įkelti ir pridėti kitą“ išvalo formą ir grąžina fokusą į „Fotografuoti“; darbas tęsiamas.
-9. Klaida – tekstu; nuotraukos ir laukai išlieka; pakartojimas naudoja tą patį `Idempotency-Key`. `needs_attention` atveju – „Bandyti dar kartą“ (`POST /api/admin/items/:id/retry`).
+3. `/admin/account`: „Mano paskyra“ – gali pasikeisti slaptažodį (dabartinis patikrinamas, naujas ≥8; kitos sesijos atjungiamos).
+4. `/admin/items/new`: standartiniai `<input type="file">` su `capture="environment"` ir galerija (multiple). Jokios nuosavos kameros sąsajos.
+5. Pasirenka 1–8 nuotraukas, mato peržiūrą, gali pašalinti ir perrikiuoti; optional laukai – barkodas, būklė, fizinio patikrinimo pastaba, savikaina.
+6. `Įkelti` / `Įkelti ir pridėti kitą` → vienas multipart `POST /api/admin/items` su `Idempotency-Key`.
+7. API validuoja turinį, atominiai išsaugo failus ir `intake_items` + `intake_photos`, įdeda `media.process`.
+8. Worker'is apdoroja nuotraukas; UI polling'u (2,5 s) atnaujina `processing` → `ready` / `needs_attention`.
+9. „Įkelti ir pridėti kitą“ išvalo formą ir grąžina fokusą į „Fotografuoti“; darbas tęsiamas.
+10. Klaida – tekstu; nuotraukos ir laukai išlieka; pakartojimas naudoja tą patį `Idempotency-Key`. `needs_attention` atveju – „Bandyti dar kartą“ (`POST /api/admin/items/:id/retry`).
 
 ### 8.2 BS-001 workbench (BS-004, vėliau)
 
@@ -265,6 +266,7 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 ## 9. Saugumas
 
 - Admin auth: Argon2id; sesijos DB; cookie `bigsale_session` DEV / `__Host-bigsale_session` + `Secure` produkcijoje; HMAC parašas; 8 h idle / 12 h absoliutus; rotacija login metu.
+- Slaptažodžio keitimas: dabartinis tikrinamas `verifyPassword`; naujas ≥8 simbolių, Argon2id; slaptažodžio atnaujinimas ir kitų sesijų trynimas – vienoje DB transakcijoje; audit `auth.password_changed` be slaptažodžių.
 - CSRF: visos mutacijos tik su `Origin` iš `ALLOWED_ORIGINS`; `Sec-Fetch-Site` cross-site atmetamas; `SameSite=Lax`.
 - Login rate limit: 5 nepavykę / 15 min. vienam IP+el. paštui; atmintyje viename API procese (bendra saugykla – vėliau).
 - API nepasiekiamas iš LAN; web – vienintelis ingress. Produkcijoje HTTPS (Caddy) ir `APP_ENV=production`.

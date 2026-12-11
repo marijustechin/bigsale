@@ -1,7 +1,7 @@
 # QUALITY.md
 
 > **Kokybės vartai.** Biudžetai ir testai, kurių negalima apeiti.
-> **Versija:** 3.1 · **Data:** 2026-12-10
+> **Versija:** 3.2 · **Data:** 2026-12-11
 
 ---
 
@@ -123,8 +123,8 @@ Vieno bendro „2 % klaidų“ nepakanka. Skiriame:
 | Lygis | Įrankis | Apimtis |
 |---|---|---|
 | Unit | Vitest | Pinigai, PVM, nuolaidos, likučiai, validacija |
-| Integracija | Vitest + Postgres | Užklausos, transakcijos, rezervacijos, idempotencija; auth/sesijos/CSRF, multipart validacija, media būsenos |
-| E2E | Playwright | Katalogas → PDP → krepšelis → checkout; admin; grąžinimas; login → capture → įkėlimas → „pridėti kitą“ |
+| Integracija | Vitest + Postgres | Užklausos, transakcijos, rezervacijos, idempotencija; auth/sesijos/CSRF, slaptažodžio keitimas ir kitų sesijų trynimas, multipart validacija, media būsenos |
+| E2E | Playwright | Katalogas → PDP → krepšelis → checkout; admin; grąžinimas; login → capture → įkėlimas → „pridėti kitą“; „Mano paskyra“ / slaptažodžio keitimas |
 | Worker | Vitest + sharp | EXIF/GPS šalinimas, orientacija, proporcijos, idempotentinis `media.process` |
 | A11y | axe | Visi E2E puslapiai |
 | AI | BS-001 protokolas | Tikslumas, klaidos, kaštai, trukmė |
@@ -143,6 +143,7 @@ Kritiniai E2E:
 ## 7. Saugumas
 
 - Argon2id, sesijos DB, `__Host-bigsale_session` produkcijoje, CSRF `Origin` allowlist.
+- Slaptažodžio keitimas: dabartinio patikra, naujas bent 8 simboliai, kitų sesijų panaikinimas.
 - 2FA admin, audit log.
 - CSP nonce, HSTS, `Referrer-Policy`, `Permissions-Policy`.
 - Webhook parašai, idempotencija.

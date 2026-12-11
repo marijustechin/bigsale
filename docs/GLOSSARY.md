@@ -35,6 +35,8 @@
 | Mėgstamos | `wishlist` | Išsaugotų prekių sąrašas (vietoje „Norų“) |
 | Komercinės kolekcijos | `commercial collections` | Savaitės akcijos, biudžetas, prekės ženklai, naujausios |
 | Admin intake | `admin intake` | Prekės įvedimas per admin UI: nuotraukos, optional laukai, įkėlimas |
+| Mano paskyra | `account` | Prisijungusio admin el. paštas ir slaptažodžio keitimas (`/admin/account`) |
+| Slaptažodžio keitimas | `change password` | Dabartinio patikra, naujas ≥8 simboliai, kitų sesijų panaikinimas |
 | Intake prekė | `intake_item` | Darbuotojo įkelta prekė iki AI; neturi pavadinimo, kategorijos ar pardavimo kainos |
 | Intake nuotrauka | `intake_photo` | Prekės originalas ir apdoroti `main` / `thumb` failai |
 | Reikia dėmesio | `needs_attention` | Būsena, kai dalis nuotraukų neapdorotos; UI siūlo „Bandyti dar kartą“ |

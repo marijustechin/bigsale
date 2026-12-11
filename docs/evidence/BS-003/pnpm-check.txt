@@ -14,20 +14,20 @@ $ pnpm --filter @bigsale/db generate
 $ node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js generate
 Prisma schema loaded from prisma\schema.prisma
 
-✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 285ms
+✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 242ms
 
 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
 Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
 
 Scope: 7 of 8 workspace projects
-packages/security typecheck$ tsc --noEmit
-packages/contracts typecheck$ tsc --noEmit
 packages/config typecheck$ tsc --noEmit
+packages/contracts typecheck$ tsc --noEmit
+packages/security typecheck$ tsc --noEmit
 packages/security typecheck: Done
 packages/db typecheck$ tsc --noEmit
-packages/contracts typecheck: Done
 packages/config typecheck: Done
+packages/contracts typecheck: Done
 apps/web typecheck$ tsc --noEmit
 packages/db typecheck: Done
 apps/api typecheck$ tsc --noEmit
@@ -41,7 +41,7 @@ $ pnpm --filter @bigsale/db generate
 $ node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js generate
 Prisma schema loaded from prisma\schema.prisma
 
-✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 252ms
+✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 234ms
 
 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -49,148 +49,176 @@ Tip: Interested in query caching in just a few lines of code? Try Accelerate tod
 
 $ pnpm --filter "./packages/*" build
 Scope: 4 of 8 workspace projects
-packages/security build$ tsc -p tsconfig.build.json
 packages/config build$ tsc -p tsconfig.build.json
+packages/security build$ tsc -p tsconfig.build.json
 packages/contracts build$ tsc -p tsconfig.build.json
 packages/security build: Done
 packages/db build$ tsc -p tsconfig.build.json
-packages/contracts build: Done
 packages/config build: Done
+packages/contracts build: Done
 packages/db build: Done
 Scope: 7 of 8 workspace projects
 $ vitest run
 
  RUN  v5.1.2 C:/Users/msmig/Projektai/bigsale/packages/config
 
- ✓ test/env.test.ts (16 tests) 20ms
+ ✓ test/env.test.ts (16 tests) 13ms
 
  Test Files  1 passed (1)
       Tests  16 passed (16)
-   Start at  17:41:26
-   Duration  403ms (import 78%, tests 10%, transform 8%, worker 4%)
+   Start at  10:27:13
+   Duration  261ms (import 76%, tests 11%, transform 10%, worker 3%)
 
 $ vitest run
 
  RUN  v5.1.2 C:/Users/msmig/Projektai/bigsale/packages/contracts
 
- ✓ test/contracts.test.ts (20 tests) 21ms
+ ✓ test/contracts.test.ts (23 tests) 15ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  17:41:27
-   Duration  326ms (import 67%, tests 15%, transform 13%, worker 4%)
+      Tests  23 passed (23)
+   Start at  10:27:13
+   Duration  258ms (import 73%, tests 14%, transform 10%, worker 3%)
 
 $ vitest run
 
  RUN  v5.1.2 C:/Users/msmig/Projektai/bigsale/packages/security
 
- ✓ test/security.test.ts (9 tests) 90ms
+ ✓ test/security.test.ts (9 tests) 49ms
 
  Test Files  1 passed (1)
       Tests  9 passed (9)
-   Start at  17:41:28
-   Duration  401ms (tests 50%, import 27%, transform 19%, worker 4%)
+   Start at  10:27:14
+   Duration  234ms (tests 53%, import 25%, transform 18%, worker 4%)
 
 $ vitest run
 
  RUN  v5.1.2 C:/Users/msmig/Projektai/bigsale/apps/api
 
-[Nest] 27572  - 2026-12-10 17:41:30     LOG [NestFactory] Starting Nest application...
-[Nest] 27572  - 2026-12-10 17:41:30     LOG [InstanceLoader] AppModule dependencies initialized +10ms
-[Nest] 27572  - 2026-12-10 17:41:30     LOG [InstanceLoader] ApiConfigModule dependencies initialized +1ms
-[Nest] 27572  - 2026-12-10 17:41:30     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [InstanceLoader] DatabaseModule dependencies initialized +453ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [InstanceLoader] AuditModule dependencies initialized +4ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [InstanceLoader] HealthModule dependencies initialized +1ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RoutesResolver] AuthController {/api/auth}: +12ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +5ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +0ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RoutesResolver] IntakeController {/api/admin/items}: +1ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +0ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +1ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +1ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RoutesResolver] HealthController {/api/health}: +0ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RouterExplorer] Mapped {/api/health, GET} route +0ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +1ms
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
-[Nest] 27572  - 2026-12-10 17:41:31     LOG [NestApplication] Nest application successfully started +1ms
-[Nest] 27572  - 2026-12-10 17:41:36   ERROR [IntakeService] media.process enqueue failed itemId=c3840a6d-36a0-45f3-99b0-2bd194c8d54a requestId=d747c873-a419-4b80-9a47-5faf1d3dac36: queue unavailable
- ✓ test/intake.test.ts (23 tests) 5624ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [NestFactory] Starting Nest application...
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [InstanceLoader] AppModule dependencies initialized +9ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [InstanceLoader] ApiConfigModule dependencies initialized +1ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [InstanceLoader] DatabaseModule dependencies initialized +214ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [InstanceLoader] AuditModule dependencies initialized +2ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [InstanceLoader] HealthModule dependencies initialized +1ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RoutesResolver] AuthController {/api/auth}: +9ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +2ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +1ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +1ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RoutesResolver] HealthController {/api/health}: +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/health, GET} route +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +0ms
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
+[Nest] 20328  - 2026-12-11 10:27:16     LOG [NestApplication] Nest application successfully started +0ms
+[Nest] 20328  - 2026-12-11 10:27:21   ERROR [IntakeService] media.process enqueue failed itemId=971e8edd-3f43-488b-8f17-5e9717101883 requestId=bdd35263-0fc4-4f54-85f0-47500026ab72: queue unavailable
+ ✓ test/intake.test.ts (23 tests) 4958ms
    ✓ POST /api/admin/items – sėkmės kelias (3)
-     ✓ įkelia vieną nuotrauką be papildomų laukų, sukuria DB įrašus ir job'ą 2254ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [NestFactory] Starting Nest application...
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [InstanceLoader] AppModule dependencies initialized +17ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [InstanceLoader] DatabaseModule dependencies initialized +5ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [InstanceLoader] AuditModule dependencies initialized +2ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [InstanceLoader] HealthModule dependencies initialized +1ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RoutesResolver] AuthController {/api/auth}: +12ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +5ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +0ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +1ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +0ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RoutesResolver] HealthController {/api/health}: +0ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RouterExplorer] Mapped {/api/health, GET} route +0ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +1ms
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
-[Nest] 24508  - 2026-12-10 17:41:37     LOG [NestApplication] Nest application successfully started +0ms
- ✓ test/auth.test.ts (13 tests) 2627ms
- ✓ test/health.test.ts (4 tests) 317ms
- ✓ test/media.test.ts (20 tests) 23ms
- ✓ test/zod-validation.pipe.test.ts (4 tests) 12ms
+     ✓ įkelia vieną nuotrauką be papildomų laukų, sukuria DB įrašus ir job'ą 2211ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [NestFactory] Starting Nest application...
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [InstanceLoader] AppModule dependencies initialized +10ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [InstanceLoader] DatabaseModule dependencies initialized +3ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [InstanceLoader] AuditModule dependencies initialized +2ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [InstanceLoader] HealthModule dependencies initialized +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RoutesResolver] AuthController {/api/auth}: +9ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +3ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RoutesResolver] HealthController {/api/health}: +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/health, GET} route +1ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +0ms
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
+[Nest] 24824  - 2026-12-11 10:27:22     LOG [NestApplication] Nest application successfully started +0ms
+ ✓ test/password.test.ts (7 tests) 2883ms
+   ✓ POST /api/auth/password (7)
+     ✓ pakeičia slaptažodį, palieka dabartinę sesiją ir atjungia kitas 2276ms
+[Nest] 24720  - 2026-12-11 10:27:25     LOG [NestFactory] Starting Nest application...
+[Nest] 24720  - 2026-12-11 10:27:25     LOG [InstanceLoader] AppModule dependencies initialized +10ms
+[Nest] 24720  - 2026-12-11 10:27:25     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
+[Nest] 24720  - 2026-12-11 10:27:25     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
+[Nest] 24720  - 2026-12-11 10:27:25     LOG [InstanceLoader] DatabaseModule dependencies initialized +4ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [InstanceLoader] AuditModule dependencies initialized +3ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [InstanceLoader] HealthModule dependencies initialized +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [InstanceLoader] AuthModule dependencies initialized +1ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RoutesResolver] AuthController {/api/auth}: +8ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +2ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +1ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RoutesResolver] HealthController {/api/health}: +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/health, GET} route +1ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +0ms
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
+[Nest] 24720  - 2026-12-11 10:27:26     LOG [NestApplication] Nest application successfully started +0ms
+ ✓ test/auth.test.ts (13 tests) 2531ms
+ ✓ test/health.test.ts (4 tests) 167ms
+ ✓ test/media.test.ts (20 tests) 25ms
+ ✓ test/zod-validation.pipe.test.ts (4 tests) 6ms
 
- Test Files  5 passed (5)
-      Tests  64 passed (64)
-   Start at  17:41:29
-   Duration  14.52s (tests 64%, import 35%, transform 1%)
-
-    Isolate  5 workers spawned · ~193ms startup each (spawn + environment, per file)
-             at least ~771ms faster with isolate: false — reuses workers across files instead of one per file
+ Test Files  6 passed (6)
+      Tests  71 passed (71)
+   Start at  10:27:15
+   Duration  15.47s (tests 72%, import 27%, transform 1%)
 
 $ vitest run
 
  RUN  v5.1.2 C:/Users/msmig/Projektai/bigsale/apps/worker
 
-[Nest] 27604  - 2026-12-10 17:41:47     LOG [MediaProcessorService] media.process done itemId=707a69b4-c396-4ae9-aacc-dd7f1a63ed9e status=ready photos=1 failed=0 requestId=request-1
-[Nest] 27604  - 2026-12-10 17:41:47   ERROR [MediaProcessorService] media.process photo failed itemId=2f2904a7-7da4-4b23-8ad8-be6ada510182 photoId=5c6074cb-e197-447a-a6f0-44f55ac2bd4b requestId=request-2: Input buffer contains unsupported image format
-[Nest] 27604  - 2026-12-10 17:41:47     LOG [MediaProcessorService] media.process done itemId=2f2904a7-7da4-4b23-8ad8-be6ada510182 status=needs_attention photos=2 failed=1 requestId=request-2
-[Nest] 27604  - 2026-12-10 17:41:47     LOG [MediaProcessorService] media.process done itemId=98f60035-9b95-413f-8bb9-3492218dd843 status=ready photos=1 failed=0 requestId=request-3
-[Nest] 27604  - 2026-12-10 17:41:47     LOG [MediaProcessorService] media.process done itemId=98f60035-9b95-413f-8bb9-3492218dd843 status=ready photos=1 failed=0 requestId=request-3
-[Nest] 27604  - 2026-12-10 17:41:47   ERROR [MediaProcessorService] media.process photo failed itemId=da35d2f6-3eb3-4a61-8864-3f91bb9192ad photoId=4803b8cc-6c31-40f4-8a7e-280c20e384e6 requestId=request-4: Input buffer contains unsupported image format
-[Nest] 27604  - 2026-12-10 17:41:47     LOG [MediaProcessorService] media.process done itemId=da35d2f6-3eb3-4a61-8864-3f91bb9192ad status=needs_attention photos=1 failed=1 requestId=request-4
-[Nest] 27604  - 2026-12-10 17:41:47     LOG [MediaProcessorService] media.process done itemId=da35d2f6-3eb3-4a61-8864-3f91bb9192ad status=ready photos=1 failed=0 requestId=request-5
-[Nest] 27604  - 2026-12-10 17:41:47    WARN [MediaProcessorService] media.process item not found itemId=00000000-0000-4000-8000-000000000000 requestId=request-6
-[Nest] 27604  - 2026-12-10 17:41:47   ERROR [MediaProcessorService] media.process photo failed itemId=2237b55c-e19b-426e-9d8b-15ef5bcc8109 photoId=620771d7-ac70-4163-8ec9-90fe32fc2112 requestId=request-7: Path traversal is not allowed
-[Nest] 27604  - 2026-12-10 17:41:47     LOG [MediaProcessorService] media.process done itemId=2237b55c-e19b-426e-9d8b-15ef5bcc8109 status=needs_attention photos=1 failed=1 requestId=request-7
- ✓ test/media-processor.test.ts (6 tests) 2768ms
- ✓ test/photo-processor.test.ts (7 tests) 782ms
+[Nest] 5272  - 2026-12-11 10:27:33     LOG [MediaProcessorService] media.process done itemId=416224c3-6755-4784-a4c1-de261b29b386 status=ready photos=1 failed=0 requestId=request-1
+[Nest] 5272  - 2026-12-11 10:27:33   ERROR [MediaProcessorService] media.process photo failed itemId=3ca19c4c-a846-4e43-87ba-2a6d626f2fc6 photoId=16bb8e00-3b37-41e1-93f2-8542f3ba7011 requestId=request-2: Input buffer contains unsupported image format
+[Nest] 5272  - 2026-12-11 10:27:33     LOG [MediaProcessorService] media.process done itemId=3ca19c4c-a846-4e43-87ba-2a6d626f2fc6 status=needs_attention photos=2 failed=1 requestId=request-2
+[Nest] 5272  - 2026-12-11 10:27:33     LOG [MediaProcessorService] media.process done itemId=67834006-fc14-4591-a177-1891a82fc0ee status=ready photos=1 failed=0 requestId=request-3
+[Nest] 5272  - 2026-12-11 10:27:33     LOG [MediaProcessorService] media.process done itemId=67834006-fc14-4591-a177-1891a82fc0ee status=ready photos=1 failed=0 requestId=request-3
+[Nest] 5272  - 2026-12-11 10:27:33   ERROR [MediaProcessorService] media.process photo failed itemId=cc80cb71-d0d1-4da8-91e6-25cd024960a6 photoId=b2cf6629-1c87-49cb-b86e-abac3b0e2ee5 requestId=request-4: Input buffer contains unsupported image format
+[Nest] 5272  - 2026-12-11 10:27:33     LOG [MediaProcessorService] media.process done itemId=cc80cb71-d0d1-4da8-91e6-25cd024960a6 status=needs_attention photos=1 failed=1 requestId=request-4
+[Nest] 5272  - 2026-12-11 10:27:34     LOG [MediaProcessorService] media.process done itemId=cc80cb71-d0d1-4da8-91e6-25cd024960a6 status=ready photos=1 failed=0 requestId=request-5
+[Nest] 5272  - 2026-12-11 10:27:34    WARN [MediaProcessorService] media.process item not found itemId=00000000-0000-4000-8000-000000000000 requestId=request-6
+[Nest] 5272  - 2026-12-11 10:27:34   ERROR [MediaProcessorService] media.process photo failed itemId=1e6821aa-7791-4f2d-8aeb-5e143d010bea photoId=127ff27e-4fc9-4a8d-8035-b6710d15b435 requestId=request-7: Path traversal is not allowed
+[Nest] 5272  - 2026-12-11 10:27:34     LOG [MediaProcessorService] media.process done itemId=1e6821aa-7791-4f2d-8aeb-5e143d010bea status=needs_attention photos=1 failed=1 requestId=request-7
+ ✓ test/media-processor.test.ts (6 tests) 2670ms
+ ✓ test/photo-processor.test.ts (7 tests) 661ms
 
  Test Files  2 passed (2)
       Tests  13 passed (13)
-   Start at  17:41:44
-   Duration  4.65s (tests 84%, import 14%, transform 1%)
+   Start at  10:27:30
+   Duration  4.03s (tests 89%, import 10%, transform 1%)
 
 $ pnpm db:generate && pnpm -r --if-present build
 $ pnpm --filter @bigsale/db generate
 $ node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js generate
 Prisma schema loaded from prisma\schema.prisma
 
-✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 261ms
+✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 238ms
 
 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -206,27 +234,28 @@ packages/config build: Done
 packages/contracts build: Done
 apps/web build$ next build
 apps/web build: ▲ Next.js 16.5.1 (Turbopack)
+apps/web build: ✓ Running next.config.ts took 66ms
 packages/db build: Done
 apps/api build$ tsc -p tsconfig.build.json
 apps/worker build$ tsc -p tsconfig.build.json
-apps/web build: ✓ Running next.config.ts took 159ms
 apps/web build:   Creating an optimized production build ...
-apps/web build: ✓ Compiled successfully in 1663ms
+apps/web build: ✓ Compiled successfully in 1528ms
 apps/web build:   Running TypeScript ...
 apps/worker build: Done
-apps/web build:   Finished TypeScript in 2.4s ...
-apps/web build:   Collecting page data using 10 workers ...
+apps/web build:   Finished TypeScript in 1975ms ...
+apps/web build:   Collecting page data using 11 workers ...
 apps/api build: Done
-apps/web build:   Generating static pages using 10 workers (0/4) ...
-apps/web build:   Generating static pages using 10 workers (1/4) 
-apps/web build:   Generating static pages using 10 workers (2/4) 
-apps/web build:   Generating static pages using 10 workers (3/4) 
-apps/web build: ✓ Generating static pages using 10 workers (4/4) in 291ms
+apps/web build:   Generating static pages using 11 workers (0/4) ...
+apps/web build:   Generating static pages using 11 workers (1/4) 
+apps/web build:   Generating static pages using 11 workers (2/4) 
+apps/web build:   Generating static pages using 11 workers (3/4) 
+apps/web build: ✓ Generating static pages using 11 workers (4/4) in 240ms
 apps/web build:   Finalizing page optimization ...
 apps/web build: Route (app)
 apps/web build: ┌ ○ /
 apps/web build: ├ ○ /_not-found
 apps/web build: ├ ƒ /admin
+apps/web build: ├ ƒ /admin/account
 apps/web build: ├ ƒ /admin/items/[id]
 apps/web build: ├ ƒ /admin/items/new
 apps/web build: ├ ƒ /admin/login

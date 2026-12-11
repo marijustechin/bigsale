@@ -10,7 +10,8 @@ Target | perf | a11y | best-practices | SEO | LCP median | LCP range | CLS | TBT
 login | 99 | 100 | 100 | 60 | 1,56 s | 1,52-2,08 s | 0,000 | 31-91 ms
 admin | 96 | 100 | 100 | 60 | 1,67 s | 1,67-2,08 s | 0,001 | 62-237 ms
 new | 99 | 100 | 100 | 60 | 1,67 s | 1,56-1,67 s | 0,000 | 44-99 ms
+account (2026-12-11) | 100 | 100 | 100 | 60 | 1,57 s | 1,56-2,15 s | 0,000 | 53-129 ms
 
 Budget (docs/QUALITY.md): LCP <= 2.0 s p75 mobile, CLS <= 0.05, axe serious/critical = 0.
 Result: LCP medians 1.56-1.67 s (<= 2.0 s), CLS <= 0.001, accessibility 100, best-practices 100.
-Raw JSON: docs/evidence/BS-003/lighthouse-login.json, lighthouse-admin.json, lighthouse-new.json.
+Raw JSON: docs/evidence/BS-003/lighthouse-login.json, lighthouse-admin.json, lighthouse-new.json, lighthouse-account.json.

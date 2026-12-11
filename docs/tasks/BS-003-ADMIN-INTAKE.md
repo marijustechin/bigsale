@@ -1,9 +1,9 @@
 # BS-003 · Darbuotojo prekės įvedimas (admin intake)
 
 > **Užduotis:** darbuotojas telefone prisijungia, įkelia prekę su nuotraukomis ir pasirenkama papildoma informacija, iškart tęsia darbą; sistema saugiai išsaugo failus ir fone paruošia nuotraukas.
-> **Statusas:** įgyvendintas 2026-12-10; **READY_FOR_HUMAN_REVIEW**; laukia fizinio telefono testo
-> **Peržiūra:** autorizuota Mariaus / Današo 2026-12-10 su pastabomis (HEIC, kamera, LAN HTTP, proxy, idempotencija)
-> **Data:** 2026-12-10
+> **Statusas:** įgyvendintas 2026-12-10; 2026-12-11 papildytas „Mano paskyra“ ir slaptažodžio keitimas; **READY_FOR_HUMAN_REVIEW**; laukia fizinio telefono testo
+> **Peržiūra:** autorizuota Mariaus / Današo 2026-12-10 su pastabomis (HEIC, kamera, LAN HTTP, proxy, idempotencija); 2026-12-11 papildymas pagal praktinio priėmimo trūkumą
+> **Data:** 2026-12-10 (papildyta 2026-12-11)
 > **Priklauso nuo:** BS-002 **DONE · HUMAN_APPROVED**
 > **Biudžetas:** $0 (jokių AI kvietimų)
 > **Audito pastabos:** įtrauktos – portų apribojimas, SESSION_SECRET, same-origin API; Prisma versija ir Docker image optimizavimas nekeičiami.
@@ -18,17 +18,20 @@ Vienas paprastas mobilus kelias:
 
 Numatytajame kelyje **nėra privalomų** prekės pavadinimo, aprašymo, kategorijos ar pardavimo kainos laukų. Prekės turinį, kategoriją ir kainą vėliau kurs AI (BS-004–BS-005); dabar fiksuojame tik tai, ką darbuotojas realiai turi: nuotraukas ir, jei reikia, papildomą informaciją.
 
+Prisijungęs administratorius turi „Mano paskyra“ (`/admin/account`) su slaptažodžio keitimu – sugeneruotą pirmo admin slaptažodį galima pakeisti patogesniu telefonui (bent 8 simboliai).
+
 ## 2. Apimtis
 
 ### 2.1. Autentifikacija
 
-- Vienas admin naudotojas (seeded), jokios registracijos, slaptažodžio reset ar 2FA.
-- `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
+- Vienas admin naudotojas (seeded), jokios registracijos, slaptažodžio atkūrimo el. paštu ar 2FA.
+- `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `POST /api/auth/password`.
 - Sesija – DB (`admin_sessions`), ne JWT ir ne `localStorage`.
 - Slaptažodis – Argon2id; sesijos tokenas – 32 atsitiktiniai baitai, DB saugomas tik SHA-256 hash.
 - Sesijos slinkimas: **8 h neaktyvumo / 12 h absoliutus**; pasibaigus – 401 ir prisijungimo puslapis.
 - Login rate limit: **5 nepavykę bandymai / 15 min.** vienam IP+el. paštui; atsakymas 429 su `Retry-After`.
 - Admin seed – tik atskiru `pnpm db:seed:admin`; atsisako `NODE_ENV=production`, silpno (< 12 simbolių) ar placeholder slaptažodžio. Jokio numatyto slaptažodžio repo.
+- Prisijungęs admin gali pasikeisti slaptažodį `/admin/account`; patikrinamas dabartinis, naujas – bent 8 simboliai, be kompozicijos reikalavimų; kitos aktyvios sesijos panaikinamos (žr. §2.9).
 
 ### 2.2. Prekės įvedimas
 
@@ -93,6 +96,18 @@ Numatytajame kelyje **nėra privalomų** prekės pavadinimo, aprašymo, kategori
 - Rašymas atominis (temp + rename); po sėkmingo apdorojimo laikini originalai ištrinami.
 - Konteinerių restartas neturi prarasti nei įrašų, nei failų.
 
+### 2.9. Mano paskyra ir slaptažodžio keitimas
+
+- Maršrutas `/admin/account` (apsaugotas), navigacijoje „Mano paskyra“.
+- Forma: dabartinis slaptažodis, naujas slaptažodis, naujo slaptažodžio pakartojimas.
+- Dabartinis slaptažodis tikrinamas serveryje; neteisingas – 400 `VALIDATION_ERROR` su `fields.currentPassword`.
+- Naujas slaptažodis – **bent 8 simboliai**, jokių privalomų didžiųjų raidžių, skaičių ar specialiųjų simbolių. Maks. 256.
+- Pakartojimas tikrinamas UI; serveriui siunčiamas tik `currentPassword` ir `newPassword`.
+- Kiekviename lauke atskiras „Rodyti“ / „Slėpti“ valdiklis (`aria-pressed`), 44 px taikinys.
+- `autocomplete="current-password"` dabartiniam, `autocomplete="new-password"` naujam ir pakartojimui; `name`/`id` leidžia naršyklės slaptažodžių tvarkyklėms.
+- Sėkmė: 200 `{ changed: true, sessionsRevoked: n }`; dabartinė sesija lieka, **kitos aktyvios sesijos ištrinamos**.
+- Slaptažodžio atkūrimo el. paštu, 2FA, kelių adminų valdymo nėra.
+
 ## 3. Darbuotojo srautas (telefonas)
 
 1. Atidaro `http://<LAN-IP>:3000/admin`; jei nėra sesijos – nukreipiamas į `/admin/login?returnUrl=/admin`.
@@ -139,6 +154,9 @@ Visi keliai po `/api`; autentifikuoti admin keliai reikalauja galiojančios sesi
 | `POST` | `/api/auth/login` | `{ email, password }` → 200 `{ email }` + `Set-Cookie` |
 | `POST` | `/api/auth/logout` | → 204, sesija DB ištrinama, cookie išvalomas |
 | `GET` | `/api/auth/me` | → 200 `{ email }` arba 401 |
+| `POST` | `/api/auth/password` | `{ currentPassword, newPassword }` → 200 `{ changed: true, sessionsRevoked }`; kitos sesijos ištrinamos |
+
+`POST /api/auth/password` klaidos: neteisingas dabartinis → 400 `fields.currentPassword`; naujas < 8 arba toks pat → 400 `fields.newPassword`; be sesijos → 401; be leidžiamo `Origin` → 403.
 
 ### 5.2. Prekės
 
@@ -182,6 +200,7 @@ Klaidų kodai (mažiausiai): `UNAUTHORIZED`, `CSRF_REJECTED`, `RATE_LIMITED`, `V
 |---|---|
 | `/admin/login` | prisijungimas; jau prisijungus – redirect į `/admin` |
 | `/admin` | „Pridėti prekę“ + naujausios prekės ir būsenos |
+| `/admin/account` | „Mano paskyra“: el. paštas ir slaptažodžio keitimas |
 | `/admin/items/new` | capture-first forma |
 | `/admin/items/[id]` | prekės būsena, nuotraukos, retry |
 
@@ -214,6 +233,15 @@ Klaidų kodai (mažiausiai): `UNAUTHORIZED`, `CSRF_REJECTED`, `RATE_LIMITED`, `V
 - Lighthouse (admin): LCP ≤ 2,0 s, CLS ≤ 0,05; TBT kaip INP proxy.
 - Privačios nuotraukos – `next/image` su `unoptimized` (optimizer negali perduoti sesijos) ir `sizes`; jokio viešo URL.
 
+### 6.5. Mano paskyra
+
+- `/admin/account` rodo prisijungusio admin el. paštą ir slaptažodžio keitimo formą.
+- Trys laukai: „Dabartinis slaptažodis“, „Naujas slaptažodis“, „Pakartokite naują slaptažodį“.
+- Kiekvienas laukas turi „Rodyti“ / „Slėpti“ (aria-pressed), 44 px; `autocomplete` – `current-password` / `new-password`.
+- Kliento validacija: tuščias dabartinis, naujas < 8, nesutampantis pakartojimas, naujas = dabartinis – aiškios klaidos tekstu.
+- Sėkmė parodoma `role="status"` su `sessionsRevoked` skaičiumi; laukai išvalomi.
+- Klaida – `role="alert"`, laukų klaidos – prie atitinkamo lauko; slaptažodžiai niekada nerodomi loguose.
+
 ## 7. Saugumas
 
 - **SESSION_SECRET:** privalomas, ≥ 32 simboliai, jokio numatytojo; žinomi placeholder'iai (`dev-placeholder`, `change-me`, `secret`) atmetami visose aplinkose. Compose neturi fallback (`${SESSION_SECRET:?}`); be `.env` vertės stack'as nekyla.
@@ -221,6 +249,7 @@ Klaidų kodai (mažiausiai): `UNAUTHORIZED`, `CSRF_REJECTED`, `RATE_LIMITED`, `V
 - Sesijos tokenas pasirašomas HMAC-SHA256 su `SESSION_SECRET`; DB – SHA-256 hash; rotacija login metu.
 - CSRF: visos mutacijos reikalauja `Origin` iš `ALLOWED_ORIGINS`; jei yra `Sec-Fetch-Site` – ne `cross-site`. SameSite=Lax – papildomas sluoksnis.
 - Login rate limit – žr. §2.1; atmintyje, vienam API procesui (BS-003 riba; vėliau DB/Redis).
+- Slaptažodžio keitimas: dabartinis tikrinamas `verifyPassword`; naujas – Argon2id, bent 8 simboliai; pakeitimas ir kitų sesijų trynimas – vienoje DB transakcijoje; audit log.
 - Upload: MIME + magic + sharp metadata + dydis + pikselių limitas; failo vardas nenaudojamas kelyje; `..`/absoliučiai keliai neįmanomi.
 - EXIF/GPS pašalinami; originalūs failai nėra vieši; failų atsakymai `Cache-Control: private`.
 - Jokių PII loguose; `requestId` visur; audit log be slaptažodžių/tokenų.
@@ -267,6 +296,13 @@ Klaidų kodai (mažiausiai): `UNAUTHORIZED`, `CSRF_REJECTED`, `RATE_LIMITED`, `V
 - [x] Pasibaigusi sesija (8 h idle / 12 h absolute) → 401 ir login.
 - [x] `SESSION_SECRET` nėra / trumpas / placeholder → API nešauna startuoti su aiškia klaida; compose be vertės nekyla.
 - [x] `returnUrl` su išoriniu URL atmetamas.
+- [x] Prisijungęs admin `/admin/account` mato el. paštą ir slaptažodžio keitimo formą.
+- [x] Dabartinis slaptažodis tikrinamas; neteisingas → 400 su `fields.currentPassword`, slaptažodis nekeičiamas.
+- [x] Naujas slaptažodis – bent 8 simboliai, be kompozicijos reikalavimų; trumpesnis atmetamas.
+- [x] Naujo slaptažodžio pakartojimas tikrinamas UI; nesutapimas rodomas tekstu.
+- [x] Slaptažodžio rodymo / slėpimo valdikliai veikia; `autocomplete` – `current-password` / `new-password`.
+- [x] Pakeitus slaptažodį dabartinė sesija lieka, kitos aktyvios sesijos atjungiamos; senas slaptažodis nebeveikia, naujas – veikia.
+- [x] Slaptažodžio atkūrimo el. paštu ir 2FA nėra.
 
 ### Prekės įvedimas
 
@@ -312,12 +348,12 @@ Klaidų kodai (mažiausiai): `UNAUTHORIZED`, `CSRF_REJECTED`, `RATE_LIMITED`, `V
 
 | Lygis | Ką tikrina |
 |---|---|
-| Unit | Env (`SESSION_SECRET`), slaptažodžio hash/verify, sesijos tokenas/expiry, rate limit, `condition`/`cost_cents`, upload schemos, idempotencija |
-| API integration | Fastify inject + testinė DB: auth, 401/403/429, multipart validacija, eiliškumas, idempotencija, failų atsakymai, retry |
+| Unit | Env (`SESSION_SECRET`), slaptažodžio hash/verify, sesijos tokenas/expiry, rate limit, slaptažodžio keitimo schema (min 8), `condition`/`cost_cents`, upload schemos, idempotencija |
+| API integration | Fastify inject + testinė DB: auth, 401/403/429, slaptažodžio keitimas ir kitų sesijų trynimas, multipart validacija, eiliškumas, idempotencija, failų atsakymai, retry |
 | Worker unit | Sharp: EXIF/GPS šalinimas, orientacija, proporcijos, idempotentinis apdorojimas, klaidos būsena |
-| E2E (Playwright) | Login → capture → peržiūra/pašalinimas/eiliškumas → papildomi laukai → įkelti → būsena → „pridėti kitą“; klaidos; 390 px; axe |
+| E2E (Playwright) | Login → capture → peržiūra/pašalinimas/eiliškumas → papildomi laukai → įkelti → būsena → „pridėti kitą“; Mano paskyra / slaptažodžio keitimas / kitos sesijos; klaidos; 390 px; axe |
 | Docker smoke | Restartas, volume persistavimas, portų mapping'ai, same-origin tinklas |
-| Saugumas | Path traversal, MIME spoof, CSRF, session expiry, slaptažodžių/tokenų nelogavimas |
+| Saugumas | Path traversal, MIME spoof, CSRF, session expiry, dabartinio slaptažodžio patikra, kitų sesijų panaikinimas, slaptažodžių/tokenų nelogavimas |
 
 ## 11. Kanoninė patikra
 
@@ -401,18 +437,20 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 6. Intake UI + naujausių prekių sąrašas + būsenos.
 7. Testai, E2E, Docker restart, a11y/Lighthouse, dokumentacija, įrodymai.
 
-## 17. Realizacijos rezultatas (2026-12-10)
+## 17. Realizacijos rezultatas (2026-12-10; papildyta 2026-12-11)
 
 **Būsena:** **READY_FOR_HUMAN_REVIEW**. Užduoties apimtis neperžengta: jokių realių AI kvietimų, mokamų API, BS-001 workbench, publikavimo į storefront, užsakymų ar mokėjimų. `AI_ENABLED=false`.
+
+**2026-12-11 papildymas (praktinio priėmimo trūkumas):** į BS-003 įtraukta „Mano paskyra“ ir slaptažodžio keitimas. Sugeneruotas pirmo admin slaptažodis gali būti per sudėtingas rankiniam įvedimui telefone, todėl prisijungęs admin gali jį pasikeisti: tikrinamas dabartinis slaptažodis, naujas – bent 8 simboliai be kompozicijos reikalavimų, pakartojimas, rodymas/slėpimas, `autocomplete`, o pakeitus – kitos aktyvios sesijos panaikinamos. Slaptažodžio atkūrimo el. paštu ir 2FA nėra.
 
 **Ką pakeista:**
 
 - DB migracija `20261210143927_bs003_admin_intake`: `admin_users`, `admin_sessions`, `intake_items`, `intake_photos`, `audit_log`; `app_meta.schema_version=2`.
 - `packages/security`: Argon2id, sesijos tokeno HMAC, SHA-256 hash, IP/UA pseudonimizavimas, slaptažodžių / secret politika.
-- `packages/contracts`: auth/intake schemos, klaidų kodai, `Idempotency-Key` UUID v4, `parseEuroToCents`, `sanitizeAdminReturnUrl`; atskiras `@bigsale/contracts/client` be Zod (D-036).
-- API: auth (DB sesijos, 8 h idle / 12 h absolute, CSRF, login rate limit), intake (multipart, idempotencija, sąrašas, detalė, retry, foto atsakymai), media (turinio validacija, saugi saugykla), queue (pg-boss), audit.
+- `packages/contracts`: auth/intake schemos, klaidų kodai, `Idempotency-Key` UUID v4, `parseEuroToCents`, `sanitizeAdminReturnUrl`, slaptažodžio keitimo sutartis (min 8, client guard); atskiras `@bigsale/contracts/client` be Zod (D-036).
+- API: auth (DB sesijos, 8 h idle / 12 h absolute, CSRF, login rate limit, **slaptažodžio keitimas su dabartinio patikra ir kitų sesijų trynimu**), intake (multipart, idempotencija, sąrašas, detalė, retry, foto atsakymai), media (turinio validacija, saugi saugykla), queue (pg-boss), audit.
 - Worker: `media.process` su sharp – orientacija, EXIF/GPS šalinimas, main ≤2048 px, thumb ≤480 px, būsenos, izoliuotos klaidos, idempotencija.
-- Web: `proxy.ts` cookie gate (be `/api`), streaming `/api/[...path]` proxy, login, apsaugotas admin shell, capture-first forma su standartiniais file input'ais, „Įkelti ir pridėti kitą“, progresas, būsenos polling, retry, 390 px mobilus UI.
+- Web: `proxy.ts` cookie gate (be `/api`), streaming `/api/[...path]` proxy, login, apsaugotas admin shell, **`/admin/account` su „Mano paskyra“ forma**, capture-first forma su standartiniais file input'ais, „Įkelti ir pridėti kitą“, progresas, būsenos polling, retry, 390 px mobilus UI.
 - Docker: `web` – vienintelis `0.0.0.0:3000`; `api` be host porto; `db` tik `127.0.0.1:5432`; `bigsale-uploads` volume `api` + `worker`; `SESSION_SECRET` / `ALLOWED_ORIGINS` privalomi.
 - `pnpm check` = `db:test:prepare` + typecheck + lint + test + build; `pnpm test:e2e` su atskiru testiniu DB ir worker'iu.
 
@@ -421,18 +459,19 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 | Įrodymas | Rezultatas | Failas |
 |---|---|---|
 | `pnpm install --frozen-lockfile` | 0 klaidų; lockfile sutampa | [`pnpm-install.txt`](../evidence/BS-003/pnpm-install.txt) |
-| `pnpm check` | 0 klaidų; 122 testai (config 16, contracts 20, security 9, API 64, worker 13); build žalias | [`pnpm-check.txt`](../evidence/BS-003/pnpm-check.txt) |
-| `pnpm test:e2e` | 13/13; login, capture, eiliškumas, optional laukai, „pridėti kitą“, klaidos, dublikatas, 390 px, axe serious/critical = 0 | [`e2e.txt`](../evidence/BS-003/e2e.txt) |
+| `pnpm check` | 0 klaidų; 132 testai (config 16, contracts 23, security 9, API 71, worker 13); build žalias | [`pnpm-check.txt`](../evidence/BS-003/pnpm-check.txt) |
+| `pnpm test:e2e` | 16/16; login, capture, eiliškumas, optional laukai, „pridėti kitą“, klaidos, dublikatas, **Mano paskyra / slaptažodžio keitimas / kitos sesijos**, 390 px, axe serious/critical = 0 | [`e2e.txt`](../evidence/BS-003/e2e.txt) |
 | Docker `ps` / portai | `web` `0.0.0.0:3100` (override; numatytas 3000), `db` `127.0.0.1:5435`, `api` be host porto, uploads volume | [`docker-compose-ps.txt`](../evidence/BS-003/docker-compose-ps.txt), [`docker-ports.txt`](../evidence/BS-003/docker-ports.txt) |
 | Compose be `SESSION_SECRET` / `ALLOWED_ORIGINS` | stack'as nekyla, aiški klaida | [`docker-required-env.txt`](../evidence/BS-003/docker-required-env.txt) |
 | Restart `api` + `worker` | prekė `ready`, 2 nuotraukos, `main`/`thumb` hash'ai nepakitę, temp tuščias, thumb 200 | [`docker-restart.txt`](../evidence/BS-003/docker-restart.txt) |
+| Mano paskyra / slaptažodžio keitimas | 200 `{changed:true,sessionsRevoked:1}`; dabartinė sesija 200, kita – 401; senas login 401, naujas 200; grąžinimas 200 | [`password-change.txt`](../evidence/BS-003/password-change.txt) |
 | EXIF / GPS / orientacija | input 1600×1200 orientation 6 → main 1200×1600, thumb 360×480; EXIF/GPS/TIFF/IPTC/XMP nėra | [`exif.txt`](../evidence/BS-003/exif.txt) |
 | > 60 MiB prašymas | 413 `PAYLOAD_TOO_LARGE` per Next proxy (479 ms) ir tiesiogiai API (450 ms); DB įrašų nepadaugėjo | [`oversize.txt`](../evidence/BS-003/oversize.txt) |
 | Seed / secret guard | produkcijoje seed draudžiamas; silpnas slaptažodis atmestas; `SESSION_SECRET=short` API nešauna startuoti | [`seed-guards.txt`](../evidence/BS-003/seed-guards.txt), [`config-guards.txt`](../evidence/BS-003/config-guards.txt) |
 | LAN | `http://192.168.8.123:3100/admin/login` → 200; API 3001 ir DB 5435 iš LAN nepasiekiami; mobilus 390 px flow (login → upload → ready) be horizontalaus scroll | [`docker-lan.txt`](../evidence/BS-003/docker-lan.txt) |
-| Lighthouse (mobili, Docker) | medianos: login LCP 1,56 s, admin 1,67 s, capture 1,67 s; CLS ≤ 0,001; a11y 100; best-practices 100; SEO 60 (sąmoningas `noindex`) | [`lighthouse.txt`](../evidence/BS-003/lighthouse.txt) |
+| Lighthouse (mobili, Docker) | medianos: login LCP 1,56 s, admin 1,67 s, capture 1,67 s, **Mano paskyra 1,57 s**; CLS ≤ 0,001; a11y 100; best-practices 100; SEO 60 (sąmoningas `noindex`) | [`lighthouse.txt`](../evidence/BS-003/lighthouse.txt) |
 | DB pavyzdžiai | `intake_items` be pavadinimo/kategorijos/pardavimo kainos; `intake_photos` eiliškumas, matmenys, checksum; audit be PII | [`db-samples.txt`](../evidence/BS-003/db-samples.txt) |
-| Ekranai | mobile dashboard / capture / detalė, desktop dashboard / capture | [`admin-mobile-dashboard.png`](../evidence/BS-003/admin-mobile-dashboard.png), [`admin-capture-mobile.png`](../evidence/BS-003/admin-capture-mobile.png), [`admin-item-mobile.png`](../evidence/BS-003/admin-item-mobile.png), [`admin-desktop-dashboard.png`](../evidence/BS-003/admin-desktop-dashboard.png), [`admin-capture-desktop.png`](../evidence/BS-003/admin-capture-desktop.png) |
+| Ekranai | mobile dashboard / capture / detalė, desktop dashboard / capture, Mano paskyra mobile / desktop | [`admin-mobile-dashboard.png`](../evidence/BS-003/admin-mobile-dashboard.png), [`admin-capture-mobile.png`](../evidence/BS-003/admin-capture-mobile.png), [`admin-item-mobile.png`](../evidence/BS-003/admin-item-mobile.png), [`admin-desktop-dashboard.png`](../evidence/BS-003/admin-desktop-dashboard.png), [`admin-capture-desktop.png`](../evidence/BS-003/admin-capture-desktop.png), [`admin-account-mobile.png`](../evidence/BS-003/admin-account-mobile.png), [`admin-account-desktop.png`](../evidence/BS-003/admin-account-desktop.png) |
 
 **Nukrypimai / žinomos ribos:**
 
@@ -440,7 +479,7 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 - **Fizinis telefonas dar netestuotas.** LAN origin, cookie, same-origin proxy ir 390 px capture/upload kelias patikrinti Playwright Chromium per LAN IP; galutinis priėmimas – Eimanto telefonu.
 - CSP su nonce dar neįgyvendinta (žinomas trūkumas prieš produkciją). Kitos antraštės (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) įjungtos.
 - Login rate limit – atmintyje, vienam API procesui. Bendra saugykla (DB/Redis) – kai atsiras antras API procesas.
-- 2FA, password reset, keli adminai – ne BS-003 apimtis.
+- **Slaptažodžio atkūrimo el. paštu ir 2FA nėra** (pagal šios iteracijos apimtį); 2FA – prieš produkciją.
 - Demo admin duomenys yra tik `.env.example` / lokaliame `.env`; seed atsisako produkcijoje. Produkcijai reikia realaus `SESSION_SECRET` ir `APP_ENV=production`.
 - Lighthouse matavimuose buvo 1,52–2,20 s LCP išsibarstymas dėl host apkrovos; pateikta 3 bandymų medianos (1,56–1,67 s). Visi bandymai CLS ≤ 0,001.
 - Prisma 6.19 ir Docker image strategija nekeista (pagal audito pastabą); `pnpm check` naudoja atskirą testinę DB, E2E – papildomas vartas.

@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena (2026-12-10):** **BS-002 DONE · HUMAN_APPROVED** (Marijus). **BS-003 admin intake įgyvendintas ir pateiktas `READY_FOR_HUMAN_REVIEW`**: admin auth su DB sesijomis, mobilus prekės įvedimas, 1–8 nuotraukų įkėlimas, idempotencija, `media.process` worker su EXIF/GPS šalinimu, būsenos ir retry. Laukia Mariaus / Današo peržiūros ir fizinio telefono testo. Mokamų AI kvietimų nebuvo; `prototype/` neliestas.
+**Būsena (2026-12-11):** **BS-002 DONE · HUMAN_APPROVED** (Marijus). **BS-003 admin intake įgyvendintas ir pateiktas `READY_FOR_HUMAN_REVIEW`**: admin auth su DB sesijomis, mobilus prekės įvedimas, 1–8 nuotraukų įkėlimas, idempotencija, `media.process` worker su EXIF/GPS šalinimu, būsenos ir retry. **2026-12-11 papildytas „Mano paskyra“ ir slaptažodžio keitimas** (`/admin/account`: dabartinio patikra, naujas bent 8 simboliai, kitų sesijų atjungimas). Laukia Mariaus / Današo peržiūros ir fizinio telefono testo. Mokamų AI kvietimų nebuvo; `prototype/` neliestas.
 
 ## Reikalavimai
 
@@ -26,7 +26,7 @@ pnpm dev
 - Web: <http://localhost:3000> (admin – <http://localhost:3000/admin>)
 - API: <http://localhost:3001/api/health>
 - PostgreSQL: `localhost:5432`
-- Demo admin (tik DEV, iš `.env`): `admin@bigsale.local` / `bigsale-demo-admin-2026`
+- Demo admin (tik DEV, iš `.env`): `admin@bigsale.local` / `bigsale-demo-admin-2026`. Po prisijungimo slaptažodį galima pasikeisti `/admin/account`.
 
 `pnpm dev` paleidžia `web`, `api` ir `worker` procesus. API ir worker `.env` nuskaito per Node `--env-file-if-exists`; web nereikia DB prieigos. `UPLOAD_DIR=../../uploads` yra bendras abiem procesams (jų cwd – atitinkamai `apps/api` ir `apps/worker`).
 
@@ -84,7 +84,7 @@ Kitos komandos: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm db:gen
 
 ```
 apps/
-  web/            # Next.js 16 App Router: /admin, /admin/login, /admin/items/*, /api proxy
+  web/            # Next.js 16 App Router: /admin, /admin/account, /admin/items/*, /api proxy
   api/            # NestJS 12 + Fastify: auth, intake, media, queue, audit, health
   worker/         # NestJS standalone + pg-boss: system.noop, media.process
 packages/
@@ -108,7 +108,8 @@ Prisma 6.19 pasirinktas vietoje 7/8 perėjimo: `latest` registre šiuo metu rodo
 ## Saugumas ir duomenys
 
 - Sesija – `admin_sessions` DB; cookie turi HMAC parašą, DB – tik SHA-256 hash. 8 h neaktyvumo / 12 h absoliutus limitas, login rotacija.
-- Slaptažodis – Argon2id (19 MiB, 2 praėjimai); admin sukuriamas tik atskiru seed.
+- Slaptažodis – Argon2id (19 MiB, 2 praėjimai); admin sukuriamas tik atskiru seed. Prisijungęs admin gali pasikeisti slaptažodį `/admin/account`: dabartinis patikrinamas, naujas bent 8 simboliai be kompozicijos reikalavimų; pakeitus kitos aktyvios sesijos atjungiamos.
+- Slaptažodžio atkūrimo el. paštu ir 2FA nėra (2FA – prieš produkciją).
 - CSRF – `Origin` allowlist + `Sec-Fetch-Site`; `SameSite=Lax`.
 - Login rate limit – 5 nepavykę bandymai / 15 min. (vienas API procesas; bendra saugykla – vėlesnė užduotis).
 - Nuotraukos: multipart 1–8 failai, ≤10 MiB / failas, ≤60 MiB / prašymas; formatas tikrinamas pagal turinį (sharp), EXIF/GPS pašalinami, orientacija normalizuojama, main ≤2048 px, thumb ≤480 px.

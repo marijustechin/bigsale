@@ -1,7 +1,7 @@
 # DECISIONS.md
 
 > **Sprendimų žurnalas.** Fiksuoja, ką nusprendėme ir kodėl. Neužgožia `PRODUCT.md`.
-> **Versija:** 2.3 · **Data:** 2026-12-10
+> **Versija:** 2.4 · **Data:** 2026-12-11
 
 ---
 
@@ -57,6 +57,7 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | D-034 | Same-origin Next route handler proxy; web – vienintelis LAN ingress (`0.0.0.0:3000`), API be host porto, DB tik `127.0.0.1`; DEV LAN HTTP su demo duomenimis, produkcijai HTTPS | Priimta (BS-003) | Nėra CORS; API/DB nepasiekiami iš LAN; produkcijoje `APP_ENV=production` |
 | D-035 | BS-003 nepalaiko HEIC/HEIF; atmetama aiškiu pranešimu. Konversija įtraukiama tik jei realaus telefono testas parodys, kad tai trukdo darbui | Priimta (BS-003) | Telefono testas – priėmimo dalis; konversija – atskiras sprendimas |
 | D-036 | Naršyklės komponentai naudoja `@bigsale/contracts/client` (type guards ir grynos funkcijos) be Zod; Zod lieka API/serveriui | Priimta (BS-003) | Admin JS bundle išlieka QUALITY biudžete; LCP medianos 1,56–1,67 s |
+| D-037 | Slaptažodžio keitimas prisijungus: dabartinio patikra, naujas bent 8 simboliai be kompozicijos reikalavimų, pakartojimas UI, rodymas/slėpimas, `autocomplete`; kitos aktyvios sesijos trinamos, dabartinė lieka. Slaptažodžio atkūrimo el. paštu ir 2FA nėra | Priimta (BS-003, 2026-12-11) | Admin gali susikurti telefonui patogų slaptažodį; pametus slaptažodį – operatoriaus seed, ne self-service |
 
 ## 3. Pakeisti / atšaukti sprendimai
 

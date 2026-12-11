@@ -1,13 +1,13 @@
 # BigSale PILOT diegimas sdr-node (Sakrui Admin)
 
 > **Statusas:** diegimo reikalavimai / runbook; **aplikacija dar neįdiegta**.
-> **Data:** 2026-12-10
+> **Data:** 2026-12-11
 > **Aplinka:** PILOT testavimui ir demonstravimui Eimantui, ne produkcija.
 > **Adresai:** `https://bigsale.alfasis.lt/` · `https://bigsale.alfasis.lt/admin`
-> **Apimtis:** izoliuota BigSale aplinka, HTTPS, prieiga vietiniame tinkle, DB ir nuotraukų išlikimas, saugūs prisijungimo duomenys, veikianti admin sąsaja, `AI_ENABLED=false`.
+> **Apimtis:** izoliuota BigSale aplinka, HTTPS, prieiga vietiniame tinkle, DB ir nuotraukų išlikimas, saugūs prisijungimo duomenys, veikianti admin sąsaja, „Mano paskyra“ su slaptažodžio keitimu, `AI_ENABLED=false`.
 > **Ne apimtis:** atsarginių kopijų automatizavimas, offsite saugykla, atkūrimo testai, produkcinis hardening (2FA, CSP nonce), AI, mokėjimai, viešas prekių publikavimas.
 
-Šis dokumentas – **Sakrui Admin skirta užduotis**. Serverio konfigūracijos (DNS, reverse proxy, firewall, TLS) nekeičiame iš repo; jas tvarko Sakras atskiru darbu. Šis runbook numato, ką BigSale pusė turi paruošti ir kaip patikrinti rezultatą.
+Šis dokumentas – **Sakrui Admin skirta užduotis**. Serverio konfigūracijos (DNS, reverse proxy, firewall, TLS) nekeičiame iš repo; jas tvarko Sakras atskiru darbu. Šis runbook numato, ką BigSale pusė turi paruošti ir kaip patikrinti rezultatą. Prisijungęs admin slaptažodį gali pasikeisti `/admin/account` (bent 8 simboliai; kitos sesijos atjungiamos).
 
 ---
 
@@ -232,6 +232,7 @@ Paaiškinimai:
 - Slaptažodis ≥12 simbolių, ne silpnas, ne placeholderis. Saugoti slaptažodžių tvarkyklėje.
 - Seed'as yra upsert: pakartotinis paleidimas atnaujina slaptažodį ir **invaliduoja visas esamas sesijas**. Nenaudoti kasdien.
 - `SEED_ADMIN_*` nepalikti `.env` faile po seed'o.
+- Pirmas slaptažodis gali būti ilgas ir sudėtingas – jį galima pasikeisti prisijungus: `https://bigsale.alfasis.lt/admin/account` → „Mano paskyra“. Naujas slaptažodis – bent 8 simboliai, be kompozicijos reikalavimų; pakeitus kitos aktyvios sesijos atjungiamos, dabartinė lieka. Slaptažodį saugoti slaptažodžių tvarkyklėje.
 
 Patikra:
 
@@ -302,8 +303,9 @@ ss -ltnp | grep -E ':(3000|3001|5432)' || true
 2. „Pridėti prekę“ → 1–2 nuotraukos → „Įkelti“.
 3. Prekės kortelėje būsena `Apdorojama` → `Paruošta` (polling 2,5 s).
 4. Nuotrauka atsidaro per `/api/admin/items/.../main`.
-5. `$DC restart api worker`; palaukti `healthy`; atnaujinti prekę – ji ir nuotraukos išlieka.
-6. Sąraše matoma prekė; jokių klaidų `api`/`worker` loguose.
+5. `/admin/account` → „Mano paskyra“: pakeisti slaptažodį (bent 8 simboliai), atsijungti ir prisijungti iš naujo su nauju; kitos sesijos turi būti atjungtos.
+6. `$DC restart api worker`; palaukti `healthy`; atnaujinti prekę – ji ir nuotraukos išlieka.
+7. Sąraše matoma prekė; jokių klaidų `api`/`worker` loguose.
 
 ### 8.5 Saugumo patikra
 
@@ -452,6 +454,7 @@ Po rollback įrašyti priežastį ir commit'ą į `deployments.log`.
 - [ ] Reverse proxy: galiojantis TLS, `/` ir `/api/*` → `127.0.0.1:3000`, body ≥70 MiB, timeout ≥300 s.
 - [ ] `up -d --build`; `migrate` Exited (0); `app_meta.schema_version=2`.
 - [ ] Admin sukurtas su realiu el. paštu ir stipriu slaptažodžiu; demo `admin@bigsale.local` nenaudotas.
+- [ ] `/admin/account` veikia: slaptažodžio keitimas su dabartinio patikra, min 8, kitų sesijų atjungimas.
 - [ ] `https://bigsale.alfasis.lt/api/health` → `db:ok`; `/admin/login` → 200; `/admin` → 307 į login.
 - [ ] `AI_ENABLED=false` API ir worker procesuose.
 - [ ] API/DB nepublikuoti; tik 443/80 ir `127.0.0.1:3000`.
