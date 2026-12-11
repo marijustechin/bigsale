@@ -126,13 +126,14 @@ docker compose up -d
 
 ## 9. Saugumas
 
+- **Saugumas proporcingas aplinkai.** Priemonės neturi trukdyti savininkui ir programuotojui kurti, testuoti ir demonstruoti sistemos: **DEV / TEST** – jokių prisijungimo blokavimų, priverstinių slaptažodžių keitimų ar kitų kliūčių; **PILOT** – bazinė apsauga be globalaus blokavimo (login throttle tik tam kontui, ne pagal IP); **produkcija** – griežtesni reikalavimai pagal realius poreikius prieš viešą paleidimą. Bazinė apsauga (Argon2id, DB sesijos, CSRF, audit) galioja visur.
 - Niekada necommit'ink `.env`, raktų, slaptažodžių, produkcijos duomenų.
 - Nelogink asmens duomenų, mokėjimų, sesijų tokenų.
 - Webhook'ai: parašo verifikacija prieš DB rašymą; idempotencija.
 - Server Actions: `Origin` / `Sec-Fetch-Site` patikra.
 - Įkėlimai: MIME + dydis + `sharp` perkodavimas + EXIF šalinimas.
 - `returnUrl` – allowlist; jokio atviro redirect.
-- Rate limiting: login, registracija, reset, paieška, checkout.
+- Rate limiting: prisijungimas – tik pagal aplinką (žr. pirmą punktą); kiti vieši srautai – pagal poreikį prieš paleidimą.
 - Admin – sesijos timeout, audit log; 2FA prieš produkciją.
 - CSP su nonce; jokių `unsafe-inline` / `unsafe-eval` produkcijoje.
 - Saugumo testai privalomi keičiant auth, mokėjimus, užsakymų būseną.

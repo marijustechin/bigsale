@@ -10,11 +10,15 @@ export const SESSION_IDLE_TIMEOUT_MS = 8 * 60 * 60 * 1000;
 /** Absolute timeout: a session is invalid 12 hours after login regardless of activity. */
 export const SESSION_ABSOLUTE_TIMEOUT_MS = 12 * 60 * 60 * 1000;
 
-/** Login rate limit window. */
-export const LOGIN_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+/**
+ * Login throttle window and threshold. The throttle is only active where
+ * `isLoginThrottleEnabled()` says so (pilot/production) and always keys on the
+ * account alone, so one account can never block everybody else.
+ */
+export const LOGIN_RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
 
-/** Maximum failed login attempts per IP + e-mail inside the window. */
-export const LOGIN_RATE_LIMIT_MAX_ATTEMPTS = 5;
+/** Maximum failed login attempts per account inside the window. */
+export const LOGIN_RATE_LIMIT_MAX_ATTEMPTS = 10;
 
 const WEAK_SECRETS = new Set([
   'secret',

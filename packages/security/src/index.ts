@@ -8,6 +8,7 @@ export {
   isPlaceholderSecret,
   isWeakPassword,
 } from './constants';
+export { isLoginThrottleEnabled, type LoginThrottleEnvironment } from './login-throttle';
 export { hashPassword, verifyPassword } from './password';
 export {
   generateSessionToken,

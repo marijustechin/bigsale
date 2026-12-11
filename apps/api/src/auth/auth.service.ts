@@ -32,7 +32,9 @@ export class AuthService {
   ) {}
 
   async login(context: LoginContext): Promise<LoginResult> {
-    const rateKey = `${context.ip}|${context.email}`;
+    // Per account, never per IP: behind the web proxy every user shares one IP,
+    // and a shared key would turn one person's typos into a global block.
+    const rateKey = context.email;
 
     const blockedFor = this.rateLimit.check(rateKey);
     if (blockedFor !== null) {

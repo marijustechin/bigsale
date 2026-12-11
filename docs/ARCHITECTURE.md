@@ -271,7 +271,7 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 - Admin auth: Argon2id; sesijos DB; cookie `bigsale_session` DEV / `__Host-bigsale_session` + `Secure` produkcijoje; HMAC parašas; 8 h idle / 12 h absoliutus; rotacija login metu.
 - Slaptažodžio keitimas: dabartinis tikrinamas `verifyPassword`; naujas ≥8 simbolių, Argon2id; slaptažodžio atnaujinimas ir kitų sesijų trynimas – vienoje DB transakcijoje; audit `auth.password_changed` be slaptažodžių.
 - CSRF: visos mutacijos tik su `Origin` iš `ALLOWED_ORIGINS`; `Sec-Fetch-Site` cross-site atmetamas; `SameSite=Lax`.
-- Login rate limit: 5 nepavykę / 15 min. vienam IP+el. paštui; atmintyje viename API procese (bendra saugykla – vėliau).
+- Login throttle (D-039): **išjungtas DEV / TEST**; PILOT ir produkcijoje – tik **pagal paskyrą** (10 nepavykę / 5 min., po sėkmės išvaloma), jokio IP ar globalaus blokavimo. Atmintyje viename API procese (bendra saugykla – vėliau). Bazinė apsauga – Argon2id, DB sesijos, CSRF, audit – galioja visose aplinkose.
 - API nepasiekiamas iš LAN; web – vienintelis ingress. Produkcijoje HTTPS (Caddy) ir `APP_ENV=production`.
 - Upload: turinio MIME + dydis + `sharp` metadata + pikselių limitas; EXIF/GPS šalinimas; failai ne viešame kataloge; `..`/absoliutūs keliai neįmanomi.
 - Idempotencija: `Idempotency-Key` UUID v4 + unikalus (`created_by`, `client_request_id`); pakartotinis neįkelia failų.

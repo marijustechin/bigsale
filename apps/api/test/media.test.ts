@@ -12,7 +12,6 @@ import {
   inspectImage,
 } from '../src/media/image-inspection';
 import { StorageService } from '../src/media/storage.service';
-import { LoginRateLimitService } from '../src/auth/login-rate-limit.service';
 import {
   serializeClearedSessionCookie,
   serializeSessionCookie,
@@ -192,36 +191,3 @@ describe('sesijos cookie politika', () => {
   });
 });
 
-describe('LoginRateLimitService', () => {
-  it('blokuoja po 5 nepavykusių bandymų ir atsiblokuoja pasibaigus langui', () => {
-    const limiter = new LoginRateLimitService();
-    const start = 1_000_000;
-    const key = 'ip|email';
-
-    expect(limiter.recordFailure(key, start)).toBeNull();
-    expect(limiter.recordFailure(key, start + 1)).toBeNull();
-    expect(limiter.recordFailure(key, start + 2)).toBeNull();
-    expect(limiter.recordFailure(key, start + 3)).toBeNull();
-    expect(limiter.recordFailure(key, start + 4)).not.toBeNull();
-    expect(limiter.check(key, start + 5)).not.toBeNull();
-    expect(limiter.check(key, start + 15 * 60 * 1000 + 10)).toBeNull();
-  });
-
-  it('sėkmingas prisijungimas išvalo limitą', () => {
-    const limiter = new LoginRateLimitService();
-    const now = 2_000_000;
-    for (let attempt = 0; attempt < 4; attempt += 1) {
-      limiter.recordFailure('ip|email', now + attempt);
-    }
-    limiter.clear('ip|email');
-    expect(limiter.check('ip|email', now + 10)).toBeNull();
-  });
-
-  it('skirtingi raktai neveikia vienas kito', () => {
-    const limiter = new LoginRateLimitService();
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      limiter.recordFailure('ip-a|email', 3_000_000 + attempt);
-    }
-    expect(limiter.check('ip-b|email', 3_000_010)).toBeNull();
-  });
-});

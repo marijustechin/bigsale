@@ -72,9 +72,9 @@ describe('POST /api/auth/login', () => {
     expect(ErrorResponseSchema.parse(response.json()).error.code).toBe('VALIDATION_ERROR');
   });
 
-  it('5 nepavykę bandymai per 15 min. → 429 su Retry-After', async () => {
+  it('DEV/TEST aplinkoje prisijungimo blokavimo nėra', async () => {
     const email = 'rate-limit@bigsale.local';
-    for (let attempt = 1; attempt <= 4; attempt += 1) {
+    for (let attempt = 1; attempt <= 12; attempt += 1) {
       const response = await context.app.inject({
         method: 'POST',
         url: '/api/auth/login',
@@ -84,22 +84,19 @@ describe('POST /api/auth/login', () => {
       expect(response.statusCode).toBe(401);
     }
 
-    const fifth = await context.app.inject({
+    // The owner is never locked out in development, even after many typos.
+    const owner = await context.app.inject({
       method: 'POST',
       url: '/api/auth/login',
       headers: { origin: TEST_ORIGIN, 'content-type': 'application/json' },
-      payload: { email, password: 'neteisingas-slaptazodis' },
+      payload: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
-    expect(fifth.statusCode).toBe(429);
-    expect(Number(fifth.headers['retry-after'])).toBeGreaterThan(0);
+    expect(owner.statusCode).toBe(200);
 
-    const blocked = await context.app.inject({
-      method: 'POST',
-      url: '/api/auth/login',
-      headers: { origin: TEST_ORIGIN, 'content-type': 'application/json' },
-      payload: { email, password: 'teisingas-slaptazodis' },
+    const failedAudits = await context.prisma.auditLog.count({
+      where: { action: 'auth.login_failed' },
     });
-    expect(blocked.statusCode).toBe(429);
+    expect(failedAudits).toBeGreaterThanOrEqual(12);
   });
 
   it('mutacija be leidžiamo Origin → 403', async () => {

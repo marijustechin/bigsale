@@ -1,19 +1,33 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import type { ApiEnv } from '@bigsale/config';
 import {
+  isLoginThrottleEnabled,
   LOGIN_RATE_LIMIT_MAX_ATTEMPTS,
   LOGIN_RATE_LIMIT_WINDOW_MS,
 } from '@bigsale/security';
+import { API_CONFIG } from '../config/api-config.module';
 
 /**
- * In-memory login throttle. BS-003 runs a single API process; a shared store
- * (Postgres/Redis) is a later task.
+ * In-memory login throttle, keyed by account (never by IP), and only enabled in
+ * pilot/production. Development and test environments always allow the owner
+ * and the test suite in; the base auth (Argon2id, DB sessions, CSRF) stays.
+ *
+ * One API process only; a shared store (DB/Redis) is a later task.
  */
 @Injectable()
 export class LoginRateLimitService {
   private readonly failures = new Map<string, number[]>();
+  readonly enabled: boolean;
+
+  constructor(@Inject(API_CONFIG) env: Pick<ApiEnv, 'NODE_ENV' | 'APP_ENV'>) {
+    this.enabled = isLoginThrottleEnabled(env);
+  }
 
   /** Returns seconds to wait when the key is already blocked, otherwise null. */
   check(key: string, now: number = Date.now()): number | null {
+    if (!this.enabled) {
+      return null;
+    }
     const timestamps = this.prune(key, now);
     if (timestamps.length < LOGIN_RATE_LIMIT_MAX_ATTEMPTS) {
       return null;
@@ -23,6 +37,9 @@ export class LoginRateLimitService {
 
   /** Records a failure and returns seconds to wait if the threshold is reached. */
   recordFailure(key: string, now: number = Date.now()): number | null {
+    if (!this.enabled) {
+      return null;
+    }
     const timestamps = this.prune(key, now);
     timestamps.push(now);
     this.failures.set(key, timestamps);
