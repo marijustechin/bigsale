@@ -70,12 +70,6 @@ export const apiErrors = {
       ERROR_CODES.EXPERIMENT_ITEM_EXISTS,
       'Šiai prekei eksperimentas jau sukurtas.',
     ),
-  groundTruthNotLocked: (): ApiHttpError =>
-    new ApiHttpError(
-      409,
-      ERROR_CODES.GROUND_TRUTH_NOT_LOCKED,
-      'Pirma užfiksuokite ir užrakinkite etaloną.',
-    ),
   groundTruthAlreadyLocked: (): ApiHttpError =>
     new ApiHttpError(
       409,
@@ -89,5 +83,24 @@ export const apiErrors = {
       409,
       ERROR_CODES.RUN_NOT_EVALUABLE,
       'Vertinti galima tik sėkmingai pasibaigusį paleidimą.',
+    ),
+  runNotReviewable: (): ApiHttpError =>
+    new ApiHttpError(
+      409,
+      ERROR_CODES.RUN_NOT_REVIEWABLE,
+      'Priimti arba komentuoti galima tik sėkmingai pasibaigusį paleidimą.',
+    ),
+  catalogSourceNotFound: (): ApiHttpError =>
+    new ApiHttpError(
+      409,
+      ERROR_CODES.CATALOG_SOURCE_NOT_FOUND,
+      'Nėra sėkmingo AI rezultato, iš kurio būtų galima sukurti prekę.',
+    ),
+  productNotPublishable: (issues: string[]): ApiHttpError =>
+    new ApiHttpError(
+      409,
+      ERROR_CODES.PRODUCT_NOT_PUBLISHABLE,
+      `Prekės publikuoti negalima: ${issues.join(' ')}`,
+      { fields: { publication: issues.join(' ') } },
     ),
 };

@@ -23,14 +23,14 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 
 **BigSale** – vieno pardavėjo nebrangių prekių išparduotuvė su AI administravimu. Savas commerce branduolys: NestJS + Fastify API, Next.js App Router web, PostgreSQL + Prisma, pg-boss worker. Self-hosted; išorinės LLM API per adapterį.
 
-**Dabartinė būsena:** **BS-002 DONE · HUMAN_APPROVED**; **BS-003 DONE · HUMAN_APPROVED** (Marijus, 2026-12-11): realiu telefonu ir kompiuteriu išbandytas admin intake, „Mano paskyra“ su slaptažodžio keitimu, auth (DB sesijos, Argon2id), same-origin proxy, 1–8 nuotraukų idempotentiškas įkėlimas, `media.process` worker (sharp, EXIF/GPS), būsenos ir retry; `pnpm check` žalias. **BS-004 realizuota (2026-12-11), laukia žmogaus peržiūros:** atskira `/admin/lab` laboratorija (nuoroda tik iš „Mano paskyra“), užrakinamas etalonas, A/B/C allowlist'ai, append-only run'ai, mock adapteris be tinklo, vertinimas su atskirais faktinių / saugos klaidų sąrašais; `pnpm check` ir `pnpm test:e2e` žali. Kol kas tik mock AI, jokių mokamų kvietimų. BS-001 2A bus vykdomas per realią admin sąsają; mokamiems kvietimams reikia atskiro biudžeto patvirtinimo ir `AI_ENABLED=true` (BS-005).
+**Dabartinė būsena:** **BS-002 DONE · HUMAN_APPROVED**; **BS-003 DONE · HUMAN_APPROVED** (Marijus, 2026-12-11): realiu telefonu ir kompiuteriu išbandytas admin intake, „Mano paskyra“ su slaptažodžio keitimu, auth (DB sesijos, Argon2id), same-origin proxy, 1–8 nuotraukų idempotentiškas įkėlimas, `media.process` worker (sharp, EXIF/GPS), būsenos ir retry; `pnpm check` žalias. **BS-004 realizuota**, **BS-005 BAIGTA (2026-12-11)**: OpenAI `gpt-6.2-sol` adapteris, biudžeto rezervacija, realus ARNE paleidimas (v7, 27 579 µUSD), promptas užšaldytas `docs/tasks/BS-005-PROMPT-v7.md`; daugiau AI eksperimentų šiame etape nestartuojama. **BS-006 įgyvendinta (2026-12-11), laukia žmogaus peržiūros:** `products` katalogas 1:1 su intake, automatinis AI po įkėlimo (kai `AI_ENABLED=true`), publikavimo vartai, Modern Pop v2 vitrina `/`, `/prekes`, `/prekes/[id]`, admin `/admin/products` su korekcija ir slėpimu, ARNE sportbačiai – pirmoji reali prekė; `pnpm check` ir `pnpm test:e2e` žali. Krepšelio, mokėjimų, pristatymo, paskyrų ir akcijų nėra; parduotuvė – testinėje aplinkoje.
 
-**Kryptis (2026-12-11, D-040) – trumpiausias kelias, ne laboratorinis etapas.** Marijus realiai išbandė BS-004 laboratoriją ir atmetė **privalomą** etalono → A/B/C → anketų procesą kaip per sunkų. Nuo šiol:
-1. **Praktinis kelias:** nuotraukos → AI (OpenAI SOL) → žmogui suprantama prekės kortelė (pavadinimas, aprašymas, kategorija, atributai, būklė, kaina) + šaltiniai, trukmė, kaštai → **priėmimas arba laisva pastaba**.
+**Kryptis (2026-12-11, D-040 / D-042 / D-043) – trumpiausias kelias, ne laboratorinis etapas.** Marijus realiai išbandė BS-004 laboratoriją ir atmetė **privalomą** etalono → A/B/C → anketų procesą kaip per sunkų. Nuo šiol:
+1. **Praktinis kelias:** nuotraukos (+ trumpa pastaba) → AI (OpenAI SOL) → prekės kortelė → **katalogas → vitrina**. Žmogus koreguoja arba paslepia; atskiro priėmimo žingsnio kasdieniam darbui nereikia.
 2. **Etalonas, A/B/C, vertinimo anketos – neprivalomos priemonės, niekada vartai.** Jų negalima vėl paversti privalomu žingsniu be naujo sprendimo `DECISIONS.md`.
-3. **Nekuriame naujos laboratorijos iteracijos** ir neperrašome veikiančio kodo dėl metodo. BS-005 – viena maža užduotis (`docs/tasks/BS-005-OPENAI-INTAKE.md`).
+3. **Nekuriame naujos laboratorijos iteracijos** ir neperrašome veikiančio kodo dėl metodo. Laboratorija – neprivalomas įrankis.
 4. **Trūkstamas faktas – klausimas, ne spėjimas.** AI įvardija konkretų trūkstamą faktą; fiziniai testai nedeklaruojami neatlikus patikrinimo.
-5. Eksperimento metu **nieko nepublikuojame**.
+5. **AI nepublikuoja apeidamas vartus.** Tik `evaluateProductPublication` praėjęs rezultatas tampa `published`; saugos abejonė – `draft`.
 
 ## 2. Vaidmenys
 
@@ -195,7 +195,9 @@ ADR (`docs/DECISIONS.md`) reikalingas, kai sprendimas:
 - ❌ Vieša kainų istorija, „kainos kelias“, „kodėl pigiau“ ar „kainų kritimų“ feed'as.
 - ❌ „Patikrinta“ / „testuota“ be fizinio testo įrašo.
 - ❌ DB užklausos iš Next.js web arba LLM raktai web procese.
-- ❌ BS-001 eksperimento prekių publikavimas į storefront.
+- ❌ BS-001 eksperimento / mock AI rezultatų publikavimas į storefront. BS-006 publikuoja tik realų run'ą, praėjusį `evaluateProductPublication`.
+- ❌ AI rezultato publikavimas apeinant katalogo vartus arba tiesioginis LLM rašymas į `products`.
+- ❌ Vidinės AI pastabos, šaltiniai, `missingInformation`, saugos vėliavos ar kainodaros pagrindimas pirkėjo puslapyje.
 - ❌ Realūs OpenAI kvietimai be biudžeto patvirtinimo ir `AI_ENABLED` vartų.
 - ❌ Auth tokenai `localStorage`.
 

@@ -65,126 +65,147 @@ async function createReadyItem(page: Page): Promise<string> {
   return body.id;
 }
 
-async function createExperiment(page: Page, intakeItemId: string, category: string): Promise<string> {
+async function createAiItem(page: Page, intakeItemId: string): Promise<string> {
   await page.goto('/admin/lab');
-  await expect(page.getByRole('heading', { name: 'BS-001 laboratorija' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AI apdorojimas' })).toBeVisible();
 
-  await page.getByLabel('Prekė').selectOption(intakeItemId);
-  await page.getByLabel('Kategorija').fill(category);
-  await page.getByRole('button', { name: 'Sukurti eksperimentą' }).click();
+  await page.locator('#lab-intake').selectOption(intakeItemId);
+  await page.getByRole('button', { name: 'Pridėti į AI apdorojimą' }).click();
 
   await page.waitForURL('**/admin/lab/items/**');
-  await expect(page.getByRole('heading', { name: new RegExp(category) })).toBeVisible();
   return new URL(page.url()).pathname.split('/').pop() ?? '';
 }
 
-test('laboratorija: etalonas → užrakinimas → A/B/C → palyginimas → vertinimas', async ({
-  page,
-}) => {
+test('AI apdorojimas: vienas mygtukas → prekės kortelė → priėmimas', async ({ page }) => {
   test.setTimeout(120_000);
   await login(page);
   const intakeItemId = await createReadyItem(page);
 
   await page.goto('/admin/account');
-  await page.getByRole('link', { name: 'Atidaryti laboratoriją' }).click();
+  await page.getByRole('link', { name: 'Atidaryti AI apdorojimą' }).click();
   await page.waitForURL('**/admin/lab');
 
-  const expItemId = await createExperiment(page, intakeItemId, 'virtuvės reikmenys');
+  const expItemId = await createAiItem(page, intakeItemId);
   expect(expItemId).not.toBe('');
 
-  await expect(page.getByText('Etalonas neužfiksuotas')).toBeVisible();
+  // Etalonas ir A/B/C nebe vartai: paleidimas veikia iš karto.
+  await expect(page.getByText('Nepaleista')).toBeVisible();
+  await expect(page.getByText('Rezultato dar nėra – paleiskite AI.')).toBeVisible();
 
+  await page.getByRole('button', { name: 'Paleisti AI' }).click();
+  await expect(page.getByText('MOCK – ne produkcijos rezultatas')).toBeVisible({
+    timeout: 25_000,
+  });
+  await expect(page.getByRole('heading', { name: /MOCK model/ })).toBeVisible();
+  await expect(page.getByText('Kaštas').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Priimti', exact: true }).click();
+  await expect(page.getByText('Rezultatas priimtas.')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Priimta', { exact: true }).first()).toBeVisible();
+
+  const stored = await prisma.experimentRun.findMany({ where: { expItemId } });
+  expect(stored).toHaveLength(1);
+  const [run] = stored;
+  expect(run?.status).toBe('succeeded');
+  expect(run?.mode).toBe('C');
+  expect(run?.searchCalls).toBe(0);
+  expect(run?.costMicroUsd).toBe(0);
+  expect(run?.acceptedAt).not.toBeNull();
+  expect(run?.costReservedMicroUsd).toBeNull();
+  expect(JSON.stringify(run?.inputSnapshot)).not.toContain('Bosch');
+
+  await expectNoHorizontalScroll(page);
+  await expectNoBlockingA11y(page);
+});
+
+test('laisva pastaba išsaugoma ir matoma istorijoje', async ({ page }) => {
+  test.setTimeout(120_000);
+  await login(page);
+  const intakeItemId = await createReadyItem(page);
+  const expItemId = await createAiItem(page, intakeItemId);
+
+  await page.getByRole('button', { name: 'Paleisti AI' }).click();
+  await expect(page.getByText('MOCK – ne produkcijos rezultatas')).toBeVisible({
+    timeout: 25_000,
+  });
+
+  await page.getByLabel('Pastaba (neprivaloma)').fill('Kaina per maža');
+  await page.getByRole('button', { name: 'Išsaugoti pastabą' }).click();
+  await expect(page.getByText('Pastaba išsaugota.')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Pastaba: Kaina per maža')).toBeVisible();
+
+  const stored = await prisma.experimentRun.findMany({ where: { expItemId } });
+  expect(stored[0]?.feedback).toBe('Kaina per maža');
+  expect(stored[0]?.acceptedAt).toBeNull();
+});
+
+test('etalonas lieka kaip neprivaloma priemonė', async ({ page }) => {
+  test.setTimeout(120_000);
+  await login(page);
+  const intakeItemId = await createReadyItem(page);
+  const expItemId = await createAiItem(page, intakeItemId);
+
+  await page.getByText('Etalonas (neprivaloma priemonė)').click();
   await page.getByLabel('Modelis').fill('Bosch TKA 3');
-  await page.getByLabel('Gamintojas').fill('Bosch');
-  await page.getByPlaceholder('Pavadinimas').fill('Galia');
-  await page.getByPlaceholder('Reikšmė').fill('1200 W');
-  await page.getByLabel('Fizinė būklė').fill('Gera');
-  await page.getByLabel('Orientacinė rinkos kaina, €').fill('12,50');
   await page.getByRole('button', { name: 'Išsaugoti etaloną' }).click();
   await expect(page.getByText('Etalonas išsaugotas.', { exact: false })).toBeVisible();
 
   page.on('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Užrakinti etaloną' }).click();
   await expect(page.getByText(/Nuo to laiko nekeičiamas/)).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('button', { name: 'Užrakinti etaloną' })).toHaveCount(0);
-  await expect(page.getByText('12,50 €')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Paleisti visus tris' }).click();
-  await expect(page.getByText('MOCK – ne produkcijos rezultatas')).toHaveCount(3, {
-    timeout: 20_000,
+  await page.getByRole('button', { name: 'Paleisti AI' }).click();
+  await expect(page.getByText('MOCK – ne produkcijos rezultatas')).toBeVisible({
+    timeout: 25_000,
   });
-  await expect(page.getByText('Baigta')).toHaveCount(3);
+  await expect(page.getByText('Palyginimas su etalonu')).toBeVisible();
+  await expect(page.getByText('Etalonas: Bosch TKA 3')).toBeVisible();
 
-  await expect(page.getByText('Etalonas: Bosch TKA 3')).toHaveCount(3);
-  await expect(page.getByText(/AI \(mock\): MOCK model/).first()).toBeVisible();
-
-  await page.getByRole('radio', { name: 'Reikia taisymo' }).first().check();
-  await page.getByRole('checkbox', { name: 'Neteisingas modelis' }).first().check();
-  await page.getByRole('button', { name: 'Išsaugoti vertinimą' }).first().click();
-  await expect(page.getByText('Vertinimas išsaugotas.')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/Reikia taisymo/).first()).toBeVisible();
-
-  const stored = await prisma.experimentRun.findMany({
-    where: { expItemId },
-    orderBy: { mode: 'asc' },
-  });
-  expect(stored).toHaveLength(3);
-  expect(stored.every((run) => run.status === 'succeeded')).toBe(true);
-  expect(stored.every((run) => run.searchCalls === 0)).toBe(true);
-  expect(stored.every((run) => run.costMicroUsd === 0)).toBe(true);
-  expect(JSON.stringify(stored.map((run) => run.inputSnapshot))).not.toContain('Bosch');
-  expect(stored.map((run) => run.mode)).toEqual(['A', 'B', 'C']);
-
-  const evaluation = await prisma.experimentEvaluation.findFirst({
-    where: { run: { expItemId } },
-  });
-  expect(evaluation?.verdict).toBe('CORRECTION_REQUIRED');
-  expect(evaluation?.criticalFactualErrors).toEqual(['wrong_model']);
-
-  await expectNoHorizontalScroll(page);
-  await expectNoBlockingA11y(page);
+  const stored = await prisma.experimentRun.findMany({ where: { expItemId } });
+  expect(stored).toHaveLength(1);
+  expect(JSON.stringify(stored[0]?.inputSnapshot)).not.toContain('Bosch');
 });
 
-test('kasdienis intake neįgavo laboratorijos laukų', async ({ page }) => {
+test('kasdienis intake neįgavo AI apdorojimo laukų', async ({ page }) => {
   await login(page);
   await page.goto('/admin/items/new');
   await expect(page.getByRole('heading', { name: 'Nauja prekė' })).toBeVisible();
   await expect(page.getByText('Etalonas')).toHaveCount(0);
-  await expect(page.getByText('Laboratorija')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /laborator/i })).toHaveCount(0);
+  await expect(page.getByText('AI apdorojimas')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /apdorojim/i })).toHaveCount(0);
   await expectNoBlockingA11y(page);
 });
 
-test('laboratorija pasiekiama tik iš Mano paskyros, ne pagrindinės navigacijos', async ({
+test('AI apdorojimas pasiekiamas tik iš Mano paskyros, ne pagrindinės navigacijos', async ({
   page,
 }) => {
   await login(page);
   const nav = page.getByRole('navigation', { name: 'Administravimo navigacija' });
-  await expect(nav.getByRole('link', { name: /laborator/i })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /laborator/i })).toHaveCount(0);
+  await expect(nav.getByRole('link', { name: /apdorojim/i })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /apdorojim/i })).toHaveCount(0);
 
   await page.goto('/admin/account');
-  await expect(page.getByRole('link', { name: 'Atidaryti laboratoriją' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Atidaryti AI apdorojimą' })).toBeVisible();
 });
 
 test.describe('390 px mobilus', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('laboratorijos sąrašas ir eksperimentas be horizontalaus scroll', async ({ page }) => {
+  test('AI apdorojimo sąrašas ir prekė be horizontalaus scroll', async ({ page }) => {
     await login(page);
     const intakeItemId = await createReadyItem(page);
-    const expItemId = await createExperiment(page, intakeItemId, 'mobilus testas');
+    const expItemId = await createAiItem(page, intakeItemId);
 
     await expectNoHorizontalScroll(page);
     await expectNoBlockingA11y(page);
 
     await page.goto('/admin/lab');
-    await expect(page.getByRole('heading', { name: 'BS-001 laboratorija' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'AI apdorojimas' })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await expectNoBlockingA11y(page);
 
     await page.goto(`/admin/lab/items/${expItemId}`);
-    await expect(page.getByRole('heading', { name: 'Etalonas' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'AI apdorojimas' })).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
 });

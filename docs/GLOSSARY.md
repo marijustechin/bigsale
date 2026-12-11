@@ -1,7 +1,7 @@
 # GLOSSARY.md
 
 > **Terminai ir pavadinimų konvencijos.** Kad dokumentai, kodas ir UI reikštų tą patį.
-> **Versija:** 2.3 · **Data:** 2026-12-11
+> **Versija:** 2.4 · **Data:** 2026-12-11
 
 ---
 
@@ -43,6 +43,14 @@
 | Idempotencijos raktas | `Idempotency-Key` | UUID v4, kuris pakartotinį įkėlimą susieja su ta pačia preke |
 | Media procesas | `media.process` | pg-boss job'as: orientacija, EXIF/GPS šalinimas, main + thumb |
 | Eksperimento run | `exp_run` | Vienas AI bandymas su konkrečiu režimu A/B/C |
+| Katalogas | `catalog` | Publikuotų ir juodraščių prekių visuma (`/admin/products`, `/api/store/*`) |
+| Produktas | `product` | Vienas katalogo įrašas, 1:1 su `intake_item`; pirkėjo kortelė + vidinės pastabos |
+| Vitrina | `storefront` | Pirkėjo puslapiai `/`, `/prekes`, `/prekes/[id]` |
+| Publikavimo vartai | `publication gates` | `evaluateProductPublication`: būtini laukai, nuotrauka, būklė, 0 saugos vėliavų |
+| Juodraštis | `draft` | Produktas, kurio nepraėjo vartai arba administratorius dar nepaskelbė |
+| Paslėpta | `hidden` | Anksčiau paskelbtas produktas, laikinai nerodomas vitrinoje |
+| Automatinis intake | `auto_intake` | Po `media.process` automatiškai sukuriamas režimo C AI run (kai `AI_ENABLED=true`) |
+| Vidinės AI pastabos | `internal_notes` | Šaltiniai, warnings, missingInformation, saugos vėliavos, kainos pagrindimas; **tik adminui** |
 | Laboratorija | `lab` | Atskira BS-001 eksperimentų zona (`/admin/lab`), ne darbuotojo intake |
 | Mock AI | `mock adapter` | Deterministinis AI adapteris be tinklo ir mokamų kvietimų |
 | Etalonas | `ground_truth` | Nepriklausomas žmogaus atsakymas; **neprivaloma** priemonė (D-040), ne vartai |

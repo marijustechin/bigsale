@@ -30,7 +30,7 @@ export function NewExperiment({ candidates }: { candidates: LabCandidate[] }) {
         className="rounded-2xl border border-ink/15 bg-white p-5"
       >
         <h2 id="new-experiment-heading" className="text-lg font-black">
-          Naujas eksperimentas
+          Nauja prekė AI apdorojimui
         </h2>
         <p className="mt-2 text-base text-ink/70">
           Nėra paruoštų prekių. Pirmiausia įkelkite prekę per „Pridėti prekę“ ir palaukite, kol
@@ -81,11 +81,11 @@ export function NewExperiment({ candidates }: { candidates: LabCandidate[] }) {
       className="rounded-2xl border border-ink/15 bg-white p-5"
     >
       <h2 id="new-experiment-heading" className="text-lg font-black">
-        Naujas eksperimentas
+        Nauja prekė AI apdorojimui
       </h2>
       <p className="mt-1 text-sm text-ink/70">
-        Pasirinkite jau įkeltą ir paruoštą prekę. Nuotraukos nenaudojamos dukart – laboratorija
-        dirba su tomis pačiomis BS-003 nuotraukomis.
+        Pasirinkite jau įkeltą ir paruoštą prekę. Nuotraukos nenaudojamos dukart – apdorojimas dirba
+        su tomis pačiomis BS-003 nuotraukomis.
       </p>
 
       <form onSubmit={(event) => void submit(event)} className="mt-4 grid gap-4">
@@ -116,12 +116,11 @@ export function NewExperiment({ candidates }: { candidates: LabCandidate[] }) {
 
         <div>
           <label htmlFor="lab-category" className="block text-sm font-bold">
-            Kategorija
+            Užrašas sąraše (neprivaloma)
           </label>
           <input
             id="lab-category"
             type="text"
-            required
             maxLength={100}
             value={category}
             onChange={(event) => setCategory(event.target.value)}
@@ -129,7 +128,7 @@ export function NewExperiment({ candidates }: { candidates: LabCandidate[] }) {
             className="mt-1 min-h-11 w-full rounded-xl border border-ink/25 bg-paper px-3 text-base"
           />
           <p className="mt-1 text-xs text-ink/60">
-            Laisvas tekstas – kategorijų sistemos nekuriame.
+            Laisvas tekstas. Kategoriją pasiūlys AI, čia – tik žmogaus užrašas sąrašui.
           </p>
         </div>
 
@@ -158,10 +157,10 @@ export function NewExperiment({ candidates }: { candidates: LabCandidate[] }) {
 
         <button
           type="submit"
-          disabled={saving || category.trim() === ''}
+          disabled={saving}
           className="inline-flex min-h-11 items-center justify-center rounded-xl bg-pop-yellow px-5 font-black text-ink ring-2 ring-ink disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {saving ? 'Kuriama…' : 'Sukurti eksperimentą'}
+          {saving ? 'Kuriama…' : 'Pridėti į AI apdorojimą'}
         </button>
       </form>
     </section>

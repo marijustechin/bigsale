@@ -20,7 +20,7 @@ import { RunControls } from './run-controls';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Eksperimentas',
+  title: 'AI apdorojimas',
 };
 
 function IntakeSection({ item }: { item: LabItemDetail }) {
@@ -31,12 +31,12 @@ function IntakeSection({ item }: { item: LabItemDetail }) {
         Prekė
       </h2>
       <p className="mt-1 text-sm text-ink/70">
-        Duomenys iš BS-003 įkėlimo. Laboratorijoje jie nekeičiami.
+        Duomenys iš BS-003 įkėlimo. Apdorojimas jų nekeičia.
       </p>
 
       <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
         <div>
-          <dt className="font-bold">Kategorija (laboratorijos)</dt>
+          <dt className="font-bold">Kategorija (administravimo)</dt>
           <dd className="text-ink/70">{item.category}</dd>
         </div>
         <div>
@@ -64,7 +64,7 @@ function IntakeSection({ item }: { item: LabItemDetail }) {
           <dd className="text-ink/70">{formatDateTime(item.intake.createdAt)}</dd>
         </div>
         <div className="sm:col-span-2">
-          <dt className="font-bold">Fizinio patikrinimo pastaba</dt>
+          <dt className="font-bold">Pastaba apie prekę</dt>
           <dd className="whitespace-pre-line text-ink/70">
             {item.intake.physicalCheck ?? 'Nenurodyta'}
           </dd>
@@ -109,14 +109,16 @@ function IntakeSection({ item }: { item: LabItemDetail }) {
 function GroundTruthSection({ item, sessionEmail }: { item: LabItemDetail; sessionEmail: string }) {
   const groundTruth = item.groundTruth;
   return (
-    <section
-      aria-labelledby="ground-truth-heading"
-      className="rounded-2xl border border-ink/15 bg-white p-5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="ground-truth-heading" className="text-lg font-black">
-          Etalonas
-        </h2>
+    <details className="rounded-2xl border border-ink/15 bg-white p-5">
+      <summary className="min-h-11 cursor-pointer text-lg font-black">
+        Etalonas (neprivaloma priemonė)
+      </summary>
+      <p className="mt-1 text-sm text-ink/70">
+        Etalonas – žmogaus nuoroda palyginimui. Jis niekada nesiunčiamas AI ir nėra paleidimo
+        sąlyga.
+      </p>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <span
           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${
             groundTruth?.lockedAt
@@ -126,96 +128,89 @@ function GroundTruthSection({ item, sessionEmail }: { item: LabItemDetail; sessi
         >
           {groundTruth?.lockedAt ? 'Užrakintas' : 'Juodraštis'}
         </span>
+        {groundTruth?.lockedAt ? (
+          <span className="text-sm text-ink/70">
+            Užrakintas {formatDateTime(groundTruth.lockedAt)}. Nuo to laiko nekeičiamas ir niekada
+            nesiunčiamas AI.
+          </span>
+        ) : null}
       </div>
 
       {groundTruth?.lockedAt ? (
-        <>
-          <p className="mt-1 text-sm text-ink/70">
-            Užrakintas {formatDateTime(groundTruth.lockedAt)}. Nuo to laiko nekeičiamas ir niekada
-            nesiunčiamas AI.
-          </p>
-          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="font-bold">Modelis</dt>
-              <dd className="text-ink/70">{groundTruth.model}</dd>
-            </div>
-            <div>
-              <dt className="font-bold">Gamintojas</dt>
-              <dd className="text-ink/70">{groundTruth.manufacturer ?? 'Nenurodyta'}</dd>
-            </div>
-            <div>
-              <dt className="font-bold">Būklė</dt>
-              <dd className="text-ink/70">{groundTruth.condition ?? 'Nenurodyta'}</dd>
-            </div>
-            <div>
-              <dt className="font-bold">Rinkos kaina</dt>
-              <dd className="text-ink/70">
-                {groundTruth.marketPriceCents === null
-                  ? 'Nenurodyta'
-                  : `${formatCentsToEuros(groundTruth.marketPriceCents)} €`}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-bold">Defektai</dt>
-              <dd className="whitespace-pre-line text-ink/70">
-                {groundTruth.defects ?? 'Nenurodyta'}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-bold">Komplektacija</dt>
-              <dd className="whitespace-pre-line text-ink/70">
-                {groundTruth.included ?? 'Nenurodyta'}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-bold">Saugos vėliavos</dt>
-              <dd className="text-ink/70">
-                {groundTruth.safetyFlags.length === 0 ? 'Nėra' : groundTruth.safetyFlags.join(', ')}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-bold">Kainos šaltiniai</dt>
-              <dd className="text-ink/70">
-                {groundTruth.priceSources.length === 0
-                  ? 'Nėra'
-                  : groundTruth.priceSources
-                      .map((source) =>
-                        source.url ? `${source.label} (${source.url})` : source.label,
-                      )
-                      .join(', ')}
-              </dd>
-            </div>
-            <div className="sm:col-span-2">
-              <dt className="font-bold">Atributai</dt>
-              <dd className="text-ink/70">
-                {Object.keys(groundTruth.attributes).length === 0
-                  ? 'Nėra'
-                  : Object.entries(groundTruth.attributes)
-                      .map(([name, value]) => `${name}: ${value}`)
-                      .join(' · ')}
-              </dd>
-            </div>
-            <div className="sm:col-span-2">
-              <dt className="font-bold">Fiksavo</dt>
-              <dd className="text-ink/70">
-                {groundTruth.evaluator} · {formatDateTime(groundTruth.recordedAt)}
-              </dd>
-            </div>
-          </dl>
-        </>
+        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="font-bold">Modelis</dt>
+            <dd className="text-ink/70">{groundTruth.model}</dd>
+          </div>
+          <div>
+            <dt className="font-bold">Gamintojas</dt>
+            <dd className="text-ink/70">{groundTruth.manufacturer ?? 'Nenurodyta'}</dd>
+          </div>
+          <div>
+            <dt className="font-bold">Būklė</dt>
+            <dd className="text-ink/70">{groundTruth.condition ?? 'Nenurodyta'}</dd>
+          </div>
+          <div>
+            <dt className="font-bold">Rinkos kaina</dt>
+            <dd className="text-ink/70">
+              {groundTruth.marketPriceCents === null
+                ? 'Nenurodyta'
+                : `${formatCentsToEuros(groundTruth.marketPriceCents)} €`}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-bold">Defektai</dt>
+            <dd className="whitespace-pre-line text-ink/70">
+              {groundTruth.defects ?? 'Nenurodyta'}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-bold">Komplektacija</dt>
+            <dd className="whitespace-pre-line text-ink/70">
+              {groundTruth.included ?? 'Nenurodyta'}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-bold">Saugos vėliavos</dt>
+            <dd className="text-ink/70">
+              {groundTruth.safetyFlags.length === 0 ? 'Nėra' : groundTruth.safetyFlags.join(', ')}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-bold">Kainos šaltiniai</dt>
+            <dd className="text-ink/70">
+              {groundTruth.priceSources.length === 0
+                ? 'Nėra'
+                : groundTruth.priceSources
+                    .map((source) => (source.url ? `${source.label} (${source.url})` : source.label))
+                    .join(', ')}
+            </dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="font-bold">Atributai</dt>
+            <dd className="text-ink/70">
+              {Object.keys(groundTruth.attributes).length === 0
+                ? 'Nėra'
+                : Object.entries(groundTruth.attributes)
+                    .map(([name, value]) => `${name}: ${value}`)
+                    .join(' · ')}
+            </dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="font-bold">Fiksavo</dt>
+            <dd className="text-ink/70">
+              {groundTruth.evaluator} · {formatDateTime(groundTruth.recordedAt)}
+            </dd>
+          </div>
+        </dl>
       ) : (
-        <>
-          <p className="mt-1 text-sm text-ink/70">
-            Užfiksuokite faktus prieš paleisdami AI. Etalonas užrakinamas prieš pirmą paleidimą.
-          </p>
-          <GroundTruthForm
-            expItemId={item.id}
-            groundTruth={groundTruth}
-            defaultEvaluator={sessionEmail}
-          />
-        </>
+        <GroundTruthForm
+          expItemId={item.id}
+          groundTruth={groundTruth}
+          defaultEvaluator={sessionEmail}
+        />
       )}
-    </section>
+    </details>
   );
 }
 
@@ -240,7 +235,7 @@ export default async function LabItemPage({ params }: { params: Promise<{ id: st
     return (
       <main id="turinys" className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
         <div role="alert" className="rounded-2xl border border-pop-magenta/40 bg-white p-5">
-          <h1 className="text-2xl font-black">Nepavyko gauti eksperimento</h1>
+          <h1 className="text-2xl font-black">Nepavyko gauti prekės</h1>
           <p className="mt-2 text-base text-ink/70">Patikrinkite ryšį ir atnaujinkite puslapį.</p>
         </div>
       </main>
@@ -251,14 +246,12 @@ export default async function LabItemPage({ params }: { params: Promise<{ id: st
     notFound();
   }
 
-  const locked = Boolean(item.groundTruth?.lockedAt);
-
   return (
     <main id="turinys" className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-pop-magenta">
-            Eksperimentas
+            AI apdorojimas
           </p>
           <h1 className="mt-1 text-3xl font-black tracking-tight">
             {item.category} · #{item.id.slice(0, 8)}
@@ -277,39 +270,43 @@ export default async function LabItemPage({ params }: { params: Promise<{ id: st
             href="/admin/lab"
             className="inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4"
           >
-            Grįžti į laboratorijos sąrašą
+            Grįžti į prekių sąrašą
           </Link>
         </div>
       </div>
 
       <div className="space-y-5">
         <IntakeSection item={item} />
-        <GroundTruthSection item={item} sessionEmail={session.email} />
 
         <section
           aria-labelledby="run-controls-heading"
           className="rounded-2xl border border-ink/15 bg-white p-5"
         >
           <h2 id="run-controls-heading" className="text-lg font-black">
-            Paleisti AI (mock)
+            AI apdorojimas
           </h2>
           <p className="mt-1 text-sm text-ink/70">
-            Pasirinkite vieną režimą arba visus tris vienu veiksmu. Režimai skiriasi tik tuo,
-            kokie įvesties laukai siunčiami.
+            Vienu veiksmu AI identifikuoja prekę, ieško informacijos internete ir paruošia kortelę.
+            Vienam paleidimui galioja biudžeto riba – viršijus ją kvietimas nesiunčiamas.
           </p>
           <RunControls
             expItemId={item.id}
-            locked={locked}
-            pending={item.runs.some(
-              (run) => run.status === 'queued' || run.status === 'running',
-            )}
+            pending={item.runs.some((run) => run.status === 'queued' || run.status === 'running')}
           />
         </section>
 
-        <RunsSection item={item} />
         <ResultsSection item={item} />
+        <RunsSection item={item} />
+        <GroundTruthSection item={item} sessionEmail={session.email} />
         <ComparisonSection item={item} />
-        <EvaluationSection item={item} sessionEmail={session.email} />
+        <details className="rounded-2xl border border-ink/15 bg-white p-5">
+          <summary className="min-h-11 cursor-pointer text-lg font-black">
+            Vertinimo anketa (neprivaloma)
+          </summary>
+          <div className="mt-3">
+            <EvaluationSection item={item} sessionEmail={session.email} />
+          </div>
+        </details>
       </div>
     </main>
   );

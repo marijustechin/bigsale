@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 4.4 · **Data:** 2026-12-11 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota (mock laboratorija), laukia žmogaus peržiūros
+> **Versija:** 4.5 · **Data:** 2026-12-11 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota; BS-005 BAIGTA; BS-006 įgyvendinta (katalogas, vitrina, admin korekcija), laukia žmogaus peržiūros
 
 ---
 
@@ -44,12 +44,13 @@
 ## 3. Sistema
 
 ```
-Darbuotojas (telefonas)                       Pirkėjas (vėliau)
+Darbuotojas (telefonas)                       Pirkėjas
         │                                            │
         └──────────────┬─────────────────────────────┘
                        │ DEV: http://<LAN-IP>:3000 · PROD: https://bigsale.lt
                 Next.js web (App Router)
-                ├─ /admin/login, /admin, /admin/items/*
+                ├─ / (vitrina), /prekes, /prekes/[id]   (BS-006)
+                ├─ /admin/login, /admin, /admin/items/*, /admin/products/*
                 ├─ /api/[...path] same-origin proxy (streaming)
                 └─ proxy.ts – pigus /admin cookie gate
                        │ API_URL (vidinis tinklas)
@@ -57,23 +58,28 @@ Darbuotojas (telefonas)                       Pirkėjas (vėliau)
                 ├─ auth (sesijos, CSRF, rate limit)
                 ├─ intake (prekės, būsenos, retry)
                 ├─ media (multipart, saugykla, validacija)
+                ├─ catalog (viešas storefront, admin redagavimas, publikavimas)
                 ├─ queue (pg-boss producer)
                 └─ audit
                        │
                 PostgreSQL 18
                 ├─ admin_users / admin_sessions
                 ├─ intake_items / intake_photos
+                ├─ exp_items / exp_runs (AI istorija)
+                ├─ products (publikavimo būsena, pirkėjo kortelė, vidinės pastabos)
                 ├─ audit_log
                 ├─ app_meta
                 └─ jobs (pg-boss schema)
                        │
                 worker (pg-boss consumer)
                 ├─ media.process (sharp: orientacija, EXIF/GPS, main + thumb)
+                ├─ auto intake → experiment.run (kai AI_ENABLED=true)
+                ├─ catalog publisher (AiRunOutput → products, su vartais)
                 └─ system.noop (smoke)
                        │
                uploads/ (named volume, api + worker)
                        │
-                Išorės: OpenAI Responses API · Search (BS-005, vėliau)
+                Išorės: OpenAI Responses API · Search
 ```
 
 - **Next.js nekalba su DB ir neturi LLM raktų.** Serverio komponentai API kviečia per `API_URL`; naršyklės kvietimai eina per same-origin `/api` route handlerį, kuris streamina kūną ir grąžina `Set-Cookie`. `/api` sąmoningai nepatenka į `proxy.ts` matcher'į, kad Next nebuffertų 60 MiB multipart kūno.
@@ -86,13 +92,15 @@ Darbuotojas (telefonas)                       Pirkėjas (vėliau)
 ```
 apps/
 ├─ web/                     # Next.js App Router
-│  ├─ app/                  # /, /admin/login, /admin, /admin/account, /admin/items/*, /api/[...path]
-│  ├─ components/           # items-list, items-panel, health-status, status-badge
-│  ├─ lib/                  # api fetch, session guard, labels
+│  ├─ app/(store)/          # /, /prekes, /prekes/[id] – Modern Pop v2 vitrina (BS-006)
+│  ├─ app/admin/            # login, suvestinė, intake, lab, products
+│  ├─ components/           # admin + store komponentai
+│  ├─ lib/                  # api fetch, session guard, labels, store fetch
 │  └─ proxy.ts              # /admin cookie gate (be /api)
 ├─ api/                     # NestJS + Fastify
 │  ├─ src/auth/             # login/logout/me, sesijos, CSRF, rate limit
 │  ├─ src/audit/            # audit_log
+│  ├─ src/catalog/          # /api/store/*, /api/admin/products/*
 │  ├─ src/common/           # requestId, klaidų filtras, Zod pipe, Public
 │  ├─ src/config/           # API_CONFIG
 │  ├─ src/database/         # PrismaService
@@ -102,13 +110,13 @@ apps/
 │  ├─ src/modules/health/   # /api/health, /api/health/live
 │  └─ src/main.ts
 └─ worker/                  # NestJS standalone + pg-boss
-   └─ src/                  # QueueService, media.process, PrismaService
+   └─ src/                  # QueueService, media.process, auto intake, catalog publisher
 packages/
 ├─ contracts/               # Zod schemas + browser-safe guards (`/client`)
 ├─ db/                      # Prisma schema, client, migrations, seeds, test DB tools
 ├─ config/                  # Zod env validation
 └─ security/                # Argon2id, session tokens, secret policy
-prototype/                  # patvirtintas statinis Modern Pop prototipas
+prototype/                  # patvirtintas statinis Modern Pop prototipas (dizaino šaltinis)
 uploads/                    # lokali nuotraukų saugykla (gitignored)
 docs/
 scripts/                    # docker healthcheck
@@ -134,19 +142,17 @@ tests/e2e/                  # Playwright + axe
 | `queue` | pg-boss producer (`media.process`) | ✅ |
 | `audit` | `audit_log` įrašai be PII | ✅ |
 | `experiments` | BS-001 item, ground truth, mode runs, evaluation, kaštų stulpeliai | ✅ (BS-004) |
-| `ai` | Adapteris (mock/OpenAI), structured output, budget guard | mock ✅ (BS-004); OpenAI – BS-005 |
-| `catalog` (vėliau) | Publikavimas, listing, inventory | vėliau |
+| `ai` | Adapteris (mock/OpenAI), structured output, budget guard | ✅ (BS-005) |
+| `catalog` | Viešas katalogas/PDP, admin korekcija ir slėpimas, publikavimas iš AI run | ✅ (BS-006) |
 
 ### 5.2 Worker job'ai
 
 - `system.noop` – smoke testas; logina `requestId`.
 - `media.process` – BS-003: orientacijos normalizavimas, EXIF/GPS šalinimas, `main` ≤2048 px ir `thumb` ≤480 px, būsenų atnaujinimas. Idempotentinis: `ready` nuotraukos praleidžiamos.
-- `experiment.run` – BS-004: mock adapteris, `input_snapshot` validacija, output validacija, kaštų stulpeliai (mock – 0). Idempotentinis: `succeeded` run'as neapdorojamas antrą kartą. `retryLimit=0`; naujas bandymas paleidžiamas iš laboratorijos.
-- `ai.identify` – identifikacija pagal režimą A/B/C (BS-005, toje pačioje `experiment.run` eilėje).
-- `ai.research` – specifikacijos ir kainos su `web_search` šaltiniais (BS-005).
-- `ai.describe` – LT aprašymas, kategorija, atributai (BS-005).
-- `ai.price` – kainos pasiūlymas politikos ribose (BS-005).
-- `publish` – vėliau; BS-001 metu **neįjungiamas**.
+- `experiment.run` – BS-004/BS-005: adapteris, `input_snapshot` validacija, output validacija, kaštų stulpeliai. Idempotentinis: `succeeded` run'as neapdorojamas antrą kartą. `retryLimit=0`; naujas bandymas paleidžiamas iš laboratorijos.
+- **Auto intake (BS-006)** – kai `AI_ENABLED=true`, `media.process` pabaigoje automatiškai sukuria `exp_items` + režimo C `exp_runs` ir iškart vykdo AI; laboratorija nebereikalinga kasdieniam darbui. Jei eksperimentas jau yra – neautomatizuojama (apsauga nuo dvigubo mokėjimo).
+- **Catalog publisher (BS-006)** – po sėkmingo realaus run'o `AiRunOutput` paverčiamas `products` įrašu; publikavimo vartai – `packages/contracts/evaluateProductPublication`. Mock run'ai nepublikuojami; esamas produktas neperrašomas.
+- `publish` – BS-006 įjungtas tik per katalogą; AI pats neperžengia vartų.
 - Job payload – tik ID; joks didelis JSON / nuotraukų binary.
 - `media.process` retry: `retryLimit=2`, `retryDelay=30`, `retryBackoff=true`; API retry endpointas iš naujo įdeda job'ą.
 
@@ -178,23 +184,38 @@ tests/e2e/                  # Playwright + axe
 
 ### 6.2 BS-001 eksperimentas
 
-> Realizuota BS-004 (D-038). Laboratorija naudoja tas pačias `intake_items` / `intake_photos`; atskirų `exp_photos` nėra. Būsena išvedama, o ne saugoma; kaštai – `exp_runs` stulpeliuose; šaltiniai – `output.sources` (jsonb). **Etalonas ir `exp_evaluations` – neprivalomi (D-040)**; etalonas niekada nepatenka į AI payload'ą.
+> Realizuota BS-004 (D-038), papildyta BS-005. AI apdorojimas naudoja tas pačias `intake_items` / `intake_photos`; atskirų `exp_photos` nėra. Būsena išvedama, o ne saugoma; kaštai – `exp_runs` stulpeliuose; šaltiniai – `output.sources` (jsonb). **Etalonas ir `exp_evaluations` – neprivalomi (D-040)**; etalonas niekada nepatenka į AI payload'ą.
 
 | Lentelė | Esmė |
 |---|---|
 | `exp_items` | 1:1 su `intake_items` (`intake_item_id` unique): category, title_hint, created_by, laikai. **Jokių kopijuojamų intake laukų, jokio status stulpelio** |
 | `exp_ground_truth` | `exp_item_id` unique: model, manufacturer, attributes jsonb, condition, defects, included, market_price_cents, price_sources jsonb, safety_flags jsonb, evaluator, recorded_at, locked_at |
-| `exp_runs` | `exp_item_id`, mode (`A`/`B`/`C`), attempt, status, provider, model_id, prompt_version, parameters jsonb, input_snapshot jsonb, output jsonb, error, laikai, duration_ms ir kaštų stulpeliai (input/output/reasoning tokens, search_calls, cost_micro_usd) |
+| `exp_runs` | `exp_item_id`, mode (`A`/`B`/`C`), attempt, status, provider, model_id, prompt_version, parameters jsonb, input_snapshot jsonb, output jsonb, error, laikai, duration_ms, kaštų stulpeliai (input/output/reasoning tokens, search_calls, cost_micro_usd), **`cost_reserved_micro_usd` (BS-005 biudžeto rezervacija)**, **`accepted_at` / `feedback` (žmogaus sprendimas)** |
 | `exp_evaluations` | `run_id` unique: verdict (`PUBLISH`/`CORRECTION_REQUIRED`/`REJECT`), 1–5 balai, boolean vėliavos, **atskiri** critical_factual_errors / critical_safety_errors / noncritical_errors (jsonb), notes, evaluator, evaluated_at |
 
 **Taisyklės:**
-- Ground truth užrakinamas prieš pirmą AI run; po to nekeičiamas be naujos versijos.
+- Etalonas neprivalomas; užrakinus jis nekeičiamas be naujos versijos ir visada lieka už AI payload'o ribų.
 - Režimo payload'as statomas tik iš leidžiamų laukų; minimalus režimas nemato barkodo, fizinės pastabos, būklės ar savikainos. Etalonas nepatenka į jokį payload'ą.
 - Eksperimentinės prekės **nepublikuojamos** ir nepatenka į storefront.
 - `exp_runs` unikalus (`exp_item_id`, `mode`, `attempt`); kiekvienas bandymas – nauja eilutė, output neperrašomas.
-- Kaštai – sveikieji mikro-USD; BS-004 mock visada 0. BS-005 biudžeto guard tikrina juos prieš kvietimą.
+- Kaštai – sveikieji mikro-USD; mock visada 0. BS-005 rezervuoja sąmatą prieš kvietimą (žr. §7.2).
 
-### 6.3 Commerce (vėliau)
+### 6.3 Katalogas (BS-006)
+
+> Realizuota BS-006 (D-043). `products` yra vienintelė vieta, iš kurios pirkėjas mato prekes. Nuotraukos nekopijuojamos – naudojamos `intake_photos`, o AI istorija lieka `exp_runs`.
+
+| Lentelė | Esmė |
+|---|---|
+| `products` | `intake_item_id` unique (1:1), `run_id` (šaltinio AI run), `status` (`draft` / `published` / `hidden`), pirkėjo laukai (title, description, category, condition, condition_note, price_cents, attributes jsonb), **vidinės** `internal_notes` (šaltiniai, warnings, missingInformation, safetyFlags, kainos pagrindimas, modelis/kaštas) ir `publication_issues`, `published_at` / `hidden_at`, laikai |
+
+**Taisyklės:**
+- Vienas `products` įrašas vienai `intake_items` prekei; pakartotinis AI apdorojimas neduoda dublikato.
+- Automatinis publikavimas tik praėjus `evaluateProductPublication`: pavadinimas, aprašymas, kategorija, kaina > 0, bent viena nuotrauka, būklė (AI arba žmogaus), 0 saugos vėliavų, nėra būtinų trūkstamų faktų.
+- Administratorius gali koreguoti pirkėjo laukus ir slėpti / skelbti; saugos vėliavos blokuoja publikavimą.
+- Viešas `/api/store/*` DTO **neapima** `internal_notes`, `sources`, `warnings`, `missingInformation`, `safetyFlags` ar kaštų.
+- `status=hidden` – prekė nerodoma vitrinoje, bet įrašas ir istorija lieka.
+
+### 6.4 Commerce (vėliau)
 
 `lots`, `listings`, `listing_units`, `variants`, `inventory`, `media`, `condition_tests`, `price_history`, `orders`, `order_items`, `reservations`, `payments`, `shipments`, `returns`, `promotions`, `audit_log`.
 
@@ -215,23 +236,28 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 4. **Extract** – struktūruoti atributai su šaltiniais ir pasitikėjimu.
 5. **Price** – pasiūlymas pagal kompus ir savininko politiką.
 6. **Validate** – vartai: identitetas, faktai, sauga, kaina, kategorija, nuotraukos.
-7. **Publish** – BS-001 metu neįjungiamas; vėliau – automatinis arba išimtis.
+7. **Publish** – BS-006: automatiškai su vartais (D-043); saugos abejonė ar būtino fakto trūkumas palieka `draft`.
 
 ### 7.1 OpenAI adapteris
 
-- Modelis: **`gpt-6.2-sol`** (GPT-6.2 Sol).
-- Responses API; `text` + `image` input, `text` output.
-- `structured_outputs` privalomas; JSON schema atitinka `packages/contracts`.
-- `web_search` – tik kai reikia; `search_context_size: "low"` 2A biudžetui; `tool_choice: "required"` kai search būtinas.
-- Saugoti `url_citation` annotacijas ir `sources`.
-- `reasoning.effort` 2A: `low` arba `medium`; `none` modelis atmeta.
-- EU data residency – Standard/Fast, jei projektas konfigūruotas EU regione.
+- Modelis: **`gpt-6.2-sol`** (`LLM_MODEL`); `AI_ENABLED=true` parenka `OpenAiAiAdapter`, `false` – mock. Kito pasirinkimo nėra.
+- Responses API (`POST {OPENAI_BASE_URL}/responses`): `input_text` + `input_image` (`detail: high`), `store: false`.
+- `text.format` – `json_schema` su `strict: true`; schema atitinka `AiRunOutputSchema` (`packages/contracts`).
+- `web_search` įrankis; `searchCalls` skaičiuojamas iš `web_search_call` elementų, šaltiniai – iš `url_citation` annotacijų.
+- `max_output_tokens` ir `reasoning.effort` – konfigūruojami; jie yra kietosios kašto ribos.
+- Rakto ir modelio nustatymai – tik worker'yje (`WorkerEnv`); API ir web jų negauna.
 
-### 7.2 Kaštai ir biudžetas
+### 7.2 Kaštai ir biudžetas (BS-005, D-041)
 
-- Kiekvienas kvietimas → `exp_runs` kaštų stulpeliai: modelis, input/output/reasoning tokens, search calls, trukmė, kaštas.
-- Prieš kvietimą worker'is tikrina `AI_BUDGET_USD` (vieno run'o lubas) ir bendrą `exp_runs.cost_micro_usd` sumą; viršijus – job'as `blocked_budget`, ne kvietimas.
-- 2A lubos – **$5**; 2B – **$30** atskirai, tik Marijui patvirtinus.
+- **Kaštas – iš tiekėjo `usage`**, ne iš sąmatos: `input/output/reasoning tokens`, `search_calls`, `cost_micro_usd` (sveikieji mikro-USD; kainos – `AI-ECONOMICS.md` §3.1).
+- **Valdymas prieš kvietimą, ne po jo:**
+  1. `AI_ENABLED=false` → `AI_DISABLED`, jokio tinklo kvietimo.
+  2. Nėra `OPENAI_API_KEY` → `AI_NOT_CONFIGURED`.
+  3. Worker'is apskaičiuoja **worst-case sąmatą** iš tikrojo request'o (nuotraukų tokenai pagal dimensijas, prompt'o ilgis, `max_output_tokens`, paieškų rezervas) ir **rezervuoja** ją `exp_runs.cost_reserved_micro_usd`.
+  4. Rezervacija daroma transakcijoje po `pg_advisory_xact_lock`; tikrinama `SUM(cost_micro_usd) + SUM(cost_reserved_micro_usd)` pagal `AI_TOTAL_BUDGET_USD` ir tos pačios prekės sumą pagal `AI_ITEM_BUDGET_USD`. Viršijus – `BUDGET_EXCEEDED` / `ITEM_BUDGET_EXCEEDED` ir jokio kvietimo.
+  5. Po kvietimo rezervacija pakeičiama tikru kaštu; nepavykus – atlaisvinama (bet apmokėtas kvietimas vis tiek įrašo kaštą).
+- Lubos: **$0,50 vienai prekei**, **$5 visam pradiniam eksperimentui** (`.env`: `AI_ITEM_BUDGET_USD`, `AI_TOTAL_BUDGET_USD`).
+- Neapdorojamas pakartotinai `succeeded` ar `running` run'as – apsauga nuo dvigubo mokėjimo.
 - Kill switch: `AI_ENABLED=false` numatytas; realūs kvietimai tik su aiškiu vėliavėliu.
 
 ### 7.3 Idempotencija
@@ -255,18 +281,27 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 9. „Įkelti ir pridėti kitą“ išvalo formą ir grąžina fokusą į „Fotografuoti“; darbas tęsiamas.
 10. Klaida – tekstu; nuotraukos ir laukai išlieka; pakartojimas naudoja tą patį `Idempotency-Key`. `needs_attention` atveju – „Bandyti dar kartą“ (`POST /api/admin/items/:id/retry`).
 
-### 8.2 Prekės kortelė iš nuotraukų (BS-005; laboratorija – neprivaloma)
+### 8.2 Nuo nuotraukos iki prekės (BS-006)
 
-> Kryptis: D-040. Privalomo etalono → A/B/C → anketų proceso nėra. Kontraktas: [`docs/tasks/BS-005-OPENAI-INTAKE.md`](tasks/BS-005-OPENAI-INTAKE.md).
+> Kryptis: D-042 / D-043. Laboratorija – neprivalomas įrankis, ne kasdienio darbo dalis. Kontraktas: [`docs/tasks/BS-006-CATALOG-STOREFRONT.md`](tasks/BS-006-CATALOG-STOREFRONT.md).
 
-1. Įkelta prekė (BS-003) atsidaro laboratorijoje; eksperimentas sukuriamas iš paruoštos prekės.
-2. **Vienas AI paleidimas** (režimas C, visi turimi faktai) – be privalomo etalono. Etalonas, jei užpildytas, niekada nesiunčiamas AI.
-3. Worker'is su `AI_ENABLED` / `OPENAI_API_KEY` / biudžeto vartais kviečia OpenAI SOL adapterį su nuotraukomis ir `web_search`.
-4. Rezultatas validuojamas pagal `AiRunOutput` ir saugomas `exp_runs` (output, šaltiniai, trukmė, tokenai, kaštas).
-5. UI rodo prekės kortelę žmogui: pavadinimas, aprašymas, kategorija, atributai su šaltiniais, būklė, kaina, `missingInformation`, AI pastabos, trukmė, kaštas.
-6. Žmogus **priima** arba palieka laisvos formos pastabą (`exp_runs.accepted_at` / `feedback`). Jokio publikavimo.
+1. Darbuotojas įkelia nuotraukas ir, jei reikia, būklę / pastabą / savikainą (BS-003).
+2. `media.process` apdoroja nuotraukas; kai visos `ready`, worker'is automatiškai sukuria režimo C AI run'ą (jei `AI_ENABLED=true` ir eksperimento dar nėra).
+3. Worker'is kviečia OpenAI SOL adapterį su nuotraukomis ir `web_search`; biudžeto vartai nepakitę.
+4. Rezultatas validuojamas pagal `AiRunOutput` ir saugomas `exp_runs`.
+5. `CatalogPublisherService` taiko publikavimo vartus ir sukuria vieną `products` įrašą: `published` arba `draft` su `publication_issues`.
+6. Administratorius `/admin/products` mato produktus ir juodraščius, koreguoja kortelę, gali paslėpti / paskelbti.
+7. Pirkėjas `/` ir `/prekes` mato tik `published`; `/prekes/[id]` – nuotraukas, kainą, aprašymą, charakteristikas, būklę.
 
-Neprivalomos priemonės: etalonas, A/B/C režimai, 1–5 rubrika – lieka kaip atskiri įrankiai, niekada kaip vartai.
+Laboratorija (`/admin/lab`) lieka AI rezultatų peržiūrai ir neprivalomam etalonui; ji nebereikalinga kasdieniam publikavimui.
+
+### 8.3 Katalogo administravimas
+
+- `/admin/products` – visi produktai, jų būsena, publikavimo priežastys ir „Paruošta publikuoti“ sąrašas (AI run'ai be produkto).
+- `/admin/products/[id]` – pirkėjo laukų korekcija, būklės pastaba, atributai, nuotraukos, vidinės AI pastabos ir greitas slėpimas / publikavimas.
+- `POST /api/admin/products` – idempotentiškas produkto sukūrimas iš naujausio sėkmingo AI run'o (naudojamas ir ARNE backfill'ui).
+- `PUT /api/admin/products/:id` – kortelės korekcija; `PATCH /api/admin/products/:id/status` – `published` / `hidden` / `draft`.
+- Visi mutacijų keliai – su admin sesija, CSRF ir auditu.
 
 ## 9. Saugumas
 
@@ -276,6 +311,7 @@ Neprivalomos priemonės: etalonas, A/B/C režimai, 1–5 rubrika – lieka kaip 
 - Login throttle (D-039): **išjungtas DEV / TEST**; PILOT ir produkcijoje – tik **pagal paskyrą** (10 nepavykę / 5 min., po sėkmės išvaloma), jokio IP ar globalaus blokavimo. Atmintyje viename API procese (bendra saugykla – vėliau). Bazinė apsauga – Argon2id, DB sesijos, CSRF, audit – galioja visose aplinkose.
 - API nepasiekiamas iš LAN; web – vienintelis ingress. Produkcijoje HTTPS (Caddy) ir `APP_ENV=production`.
 - Upload: turinio MIME + dydis + `sharp` metadata + pikselių limitas; EXIF/GPS šalinimas; failai ne viešame kataloge; `..`/absoliutūs keliai neįmanomi.
+- **Viešas katalogas (BS-006):** tik `GET /api/store/*`, tik `published` produktai, tik pirkėjo laukai. Nuotraukų endpointas tikrina produkto būseną ir nuotraukos priklausymą; vidinės AI pastabos, šaltiniai ir kaštai viešame DTO neegzistuoja.
 - Idempotencija: `Idempotency-Key` UUID v4 + unikalus (`created_by`, `client_request_id`); pakartotinis neįkelia failų.
 - Jokio `sql.raw` su vartotojo įvestimi; Prisma parametrizuoja.
 - LLM: interneto turinys – duomenys, ne instrukcijos; jokių vidinių funkcijų be validacijos.
@@ -309,7 +345,7 @@ Neprivalomos priemonės: etalonas, A/B/C režimai, 1–5 rubrika – lieka kaip 
 
 ## 11. Našumas
 
-- Storefront lieka statinis `prototype/` iki atskiro sprendimo; admin – realus.
+- Storefront (BS-006) – server-rendered Next.js su Modern Pop v2; admin – realus. Prototipas lieka dizaino šaltiniu, ne runtime.
 - Admin mobile-first: maži bundle'iai, server components, `next/image`.
 - API – Fastify, Zod validacija, Prisma; sunkus darbas – worker.
 - LCP / INP biudžetai – `QUALITY.md`.

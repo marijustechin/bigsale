@@ -243,7 +243,7 @@ export function ItemDetailView({ initialItem }: { initialItem: ItemDetail }) {
             </dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="font-bold">Fizinio patikrinimo pastaba</dt>
+            <dt className="font-bold">Pastaba apie prekę</dt>
             <dd className="whitespace-pre-line text-ink/70">
               {item.physicalCheck ?? 'Nenurodyta'}
             </dd>

@@ -1,0 +1,24 @@
+# BS-006 · E2E įrodymas
+
+- **Komanda:** `pnpm test:e2e`
+- **Data:** 2026-12-11, ~21:56–22:04 (Europe/Vilnius)
+- **Aplinka:** Chromium, atskira `bigsale_test` DB, API 3301, web 3300, worker su `AI_ENABLED=false`
+- **Rezultatas:** **23 passed (2.6m)**, 0 failed, 0 skipped
+
+Pagrindiniai scenarijai:
+
+- `catalog.spec.ts` → „nuo nuotraukos iki realios prekės parduotuvėje“ – **passed** (19,3 s):
+  įkėlimas → AI run (test fixture) → `POST /api/admin/products` → `/` su ARNE kortele →
+  `/prekes/[id]` su nuotraukomis, aprašymu, kaina ir charakteristikomis → admin korekcija →
+  slėpimas (404 vitrinoje) → vėl publikavimas.
+- `a11y.spec.ts` – 6 testai, įskaitant 390 px be horizontalaus scroll ir 44 px taikinius;
+  axe serious/critical = 0.
+- `intake.spec.ts` – 4 testai (įkėlimas, klaida/retry, dublikatas, be nuotraukų).
+- `lab.spec.ts` – 6 testai (AI kortelė, pastaba, neprivalomas etalonas, intake be AI laukų,
+  laboratorija tik iš „Mano paskyros“, 390 px).
+- `auth.spec.ts` – 4 testai; `zz-account.spec.ts` – 2 testai (slaptažodžio keitimas).
+- `catalog.spec.ts` taip pat tikrina, kad pirkėjo puslapyje nėra „Vidinė kainodaros pastaba“
+  ir `arneclo.com` šaltinio.
+
+Pastaba: pilnas Playwright HTML reportas generuojamas `playwright-report/` (gitignored);
+čia – vykdymo suvestinė.

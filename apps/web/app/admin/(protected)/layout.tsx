@@ -20,6 +20,12 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
             Prekės
           </Link>
           <Link
+            href="/admin/products"
+            className="inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4"
+          >
+            Katalogas
+          </Link>
+          <Link
             href="/admin/items/new"
             className="inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4"
           >

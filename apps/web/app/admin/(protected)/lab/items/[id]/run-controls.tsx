@@ -7,16 +7,16 @@ import { useEffect, useState } from 'react';
 
 const REFRESH_DELAY_MS = 900;
 const POLL_INTERVAL_MS = 2000;
+/** A real AI call is capped at 120 s; stop polling instead of looping forever. */
+const POLL_TIMEOUT_MS = 180_000;
 
-type BusyState = ExperimentMode | 'all' | null;
+type BusyState = 'ai' | 'legacy' | null;
 
 export function RunControls({
   expItemId,
-  locked,
   pending,
 }: {
   expItemId: string;
-  locked: boolean;
   /** True while any run is queued or running; drives the automatic refresh. */
   pending: boolean;
 }) {
@@ -29,15 +29,22 @@ export function RunControls({
     if (!pending) {
       return;
     }
-    const interval = window.setInterval(() => router.refresh(), POLL_INTERVAL_MS);
+    const deadline = Date.now() + POLL_TIMEOUT_MS;
+    const interval = window.setInterval(() => {
+      if (Date.now() > deadline) {
+        window.clearInterval(interval);
+        return;
+      }
+      router.refresh();
+    }, POLL_INTERVAL_MS);
     return () => window.clearInterval(interval);
   }, [pending, router]);
 
-  async function start(modes: ExperimentMode[], label: string): Promise<void> {
+  async function start(modes: ExperimentMode[], kind: BusyState, label: string): Promise<void> {
     if (busy) {
       return;
     }
-    setBusy(modes.length === 3 ? 'all' : modes[0] ?? null);
+    setBusy(kind);
     setError(null);
     setMessage(null);
     try {
@@ -64,29 +71,16 @@ export function RunControls({
     }
   }
 
-  const disabled = !locked || busy !== null;
-
   return (
     <div className="mt-3">
-      <div className="flex flex-wrap gap-2">
-        {(['A', 'B', 'C'] as const).map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            onClick={() => void start([mode], `Režimas ${mode}`)}
-            disabled={disabled}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-ink px-4 font-black disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {busy === mode ? 'Paleidžiama…' : `Režimas ${mode}`}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          onClick={() => void start(['A', 'B', 'C'], 'Visi režimai')}
-          disabled={disabled}
-          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-pop-yellow px-4 font-black text-ink ring-2 ring-ink disabled:cursor-not-allowed disabled:opacity-60"
+          onClick={() => void start(['C'], 'ai', 'AI apdorojimas')}
+          disabled={busy !== null}
+          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-pop-yellow px-6 text-base font-black text-ink ring-2 ring-ink disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {busy === 'all' ? 'Paleidžiama…' : 'Paleisti visus tris'}
+          {busy === 'ai' ? 'Apdorojama…' : 'Paleisti AI'}
         </button>
         <button
           type="button"
@@ -96,12 +90,6 @@ export function RunControls({
           Atnaujinti būseną
         </button>
       </div>
-
-      {!locked ? (
-        <p className="mt-2 text-sm font-semibold text-ink/70">
-          Paleidimas galimas tik užrakinus etaloną.
-        </p>
-      ) : null}
 
       {pending ? (
         <p className="mt-2 text-sm font-semibold text-ink/80">
@@ -117,6 +105,37 @@ export function RunControls({
           {error}
         </p>
       ) : null}
+
+      <details className="mt-4">
+        <summary className="min-h-11 cursor-pointer text-sm font-bold">
+          Palyginimo režimai A/B/C (neprivaloma)
+        </summary>
+        <p className="mt-2 text-sm text-ink/70">
+          Režimai skiriasi tik tuo, kokie įvesties laukai siunčiami. Kiekvienas paleidimas yra
+          atskiras mokamas kvietimas, todėl naudokite tik tyčia.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {(['A', 'B', 'C'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => void start([mode], 'legacy', `Režimas ${mode}`)}
+              disabled={busy !== null}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-ink px-4 font-bold disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {busy === 'legacy' ? 'Paleidžiama…' : `Režimas ${mode}`}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => void start(['A', 'B', 'C'], 'legacy', 'Visi režimai')}
+            disabled={busy !== null}
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-ink/25 px-4 font-bold disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Visi trys
+          </button>
+        </div>
+      </details>
     </div>
   );
 }

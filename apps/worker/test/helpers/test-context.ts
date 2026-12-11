@@ -30,6 +30,14 @@ export async function createWorkerTestContext(): Promise<WorkerTestContext> {
     AI_ENABLED: false,
     LLM_MODEL: 'gpt-6.2-sol',
     UPLOAD_DIR: uploadDir,
+    OPENAI_BASE_URL: 'https://api.openai.com/v1',
+    AI_ITEM_BUDGET_USD: '0.50',
+    AI_TOTAL_BUDGET_USD: '5.00',
+    AI_ITEM_BUDGET_MICRO_USD: 500_000,
+    AI_TOTAL_BUDGET_MICRO_USD: 5_000_000,
+    AI_MAX_OUTPUT_TOKENS: 4_000,
+    AI_MAX_SEARCH_CALLS: 3,
+    AI_REASONING_EFFORT: 'low',
   };
 
   const prisma = new PrismaService(env);
@@ -40,7 +48,7 @@ export async function createWorkerTestContext(): Promise<WorkerTestContext> {
 
 export async function resetWorkerDatabase(prisma: PrismaService): Promise<void> {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "exp_evaluations", "exp_runs", "exp_ground_truth", "exp_items", "audit_log", "admin_sessions", "intake_photos", "intake_items", "admin_users" RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE "products", "exp_evaluations", "exp_runs", "exp_ground_truth", "exp_items", "audit_log", "admin_sessions", "intake_photos", "intake_items", "admin_users" RESTART IDENTITY CASCADE',
   );
 }
 

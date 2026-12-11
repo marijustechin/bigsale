@@ -45,7 +45,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       </header>
       {children}
       <footer className="mx-auto max-w-5xl px-4 pb-8 text-sm text-ink/60 sm:px-6">
-        BS-003 · Prekės įvedimas ir nuotraukos. Parduotuvės vitrina – <code>prototype/</code>.
+        BS-006 · Nuotraukos → AI → katalogas → vitrina. Testinė aplinka.
       </footer>
     </div>
   );

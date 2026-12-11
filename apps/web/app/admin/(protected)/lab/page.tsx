@@ -10,7 +10,7 @@ import { NewExperiment } from './new-experiment';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'BS-001 laboratorija',
+  title: 'AI apdorojimas',
 };
 
 export default async function LabListPage() {
@@ -32,14 +32,13 @@ export default async function LabListPage() {
     <main id="turinys" className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-6">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-pop-magenta">
-          Eksperimentų laboratorija
+          Administravimas
         </p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
-          BS-001 laboratorija
-        </h1>
+        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">AI apdorojimas</h1>
         <p className="mt-3 max-w-prose text-base text-ink/70">
-          Etalonas užfiksuojamas prieš AI, tada paleidžiami įvesties režimai A/B/C. Šiuo metu
-          veikia MOCK AI: jokių tinklo kvietimų, jokių mokamų užklausų, rezultatai – testiniai.
+          Nuotraukos → AI → žmogui suprantama prekės kortelė. Paleidimas – vienu mygtuku, etalonas
+          ir palyginimo režimai neprivalomi. Niekas nepublikuojama, eksperimentinės prekės lieka
+          administravime.
         </p>
       </div>
 
@@ -48,18 +47,18 @@ export default async function LabListPage() {
 
         <section aria-labelledby="lab-items-heading" className="rounded-2xl border border-ink/15 bg-white p-5">
           <h2 id="lab-items-heading" className="text-lg font-black">
-            Eksperimentai
+            Apdorotos prekės
           </h2>
 
           {loadFailed ? (
             <div role="alert" className="mt-3 rounded-xl border border-pop-magenta/40 bg-paper p-4">
-              <p className="font-bold">Nepavyko gauti eksperimentų sąrašo</p>
+              <p className="font-bold">Nepavyko gauti prekių sąrašo</p>
               <p className="mt-1 text-sm text-ink/70">
                 Patikrinkite ryšį ir atnaujinkite puslapį.
               </p>
             </div>
           ) : items.length === 0 ? (
-            <p className="mt-3 text-base text-ink/70">Eksperimentų dar nėra.</p>
+            <p className="mt-3 text-base text-ink/70">Apdorotų prekių dar nėra.</p>
           ) : (
             <ul className="mt-4 grid gap-3">
               {items.map((item) => (
@@ -71,8 +70,8 @@ export default async function LabListPage() {
                         <p className="text-sm text-ink/70">{item.titleHint}</p>
                       ) : null}
                       <p className="mt-1 text-xs text-ink/60">
-                        Eksperimentas #{item.id.slice(0, 8)} · prekė #{item.intakeItemId.slice(0, 8)}{' '}
-                        · sukurta {formatDateTime(item.createdAt)}
+                        Įrašas #{item.id.slice(0, 8)} · prekė #{item.intakeItemId.slice(0, 8)} ·
+                        sukurta {formatDateTime(item.createdAt)}
                       </p>
                     </div>
                     <span
@@ -99,7 +98,7 @@ export default async function LabListPage() {
                     </div>
                     <div>
                       <dt className="font-bold text-ink">Etalonas</dt>
-                      <dd>{item.groundTruthLocked ? 'Užrakintas' : 'Dar ne'}</dd>
+                      <dd>{item.groundTruthLocked ? 'Užrakintas' : 'Nenaudojamas'}</dd>
                     </div>
                   </dl>
 
@@ -107,7 +106,7 @@ export default async function LabListPage() {
                     href={`/admin/lab/items/${item.id}`}
                     className="mt-3 inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4"
                   >
-                    Atidaryti eksperimentą
+                    Atidaryti prekę
                   </Link>
                 </li>
               ))}

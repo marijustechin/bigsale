@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   AiRunOutputSchema,
+  CreateLabItemRequestSchema,
   EvaluationInputSchema,
   ExperimentInputSnapshotSchema,
   GroundTruthInputSchema,
+  LabRunReviewRequestSchema,
   StartRunsRequestSchema,
   buildExperimentInputSnapshot,
   type ExperimentIntakeFields,
@@ -136,7 +138,7 @@ describe('BS-004 output ir vertinimo schema', () => {
     expect(AiRunOutputSchema.safeParse(output).success).toBe(true);
   });
 
-  it('atmeta output be isMock', () => {
+  it('reikalauja isMock, bet leidžia realų rezultatą (BS-005)', () => {
     const withoutMock = {
       identification: output.identification,
       attributes: output.attributes,
@@ -149,7 +151,48 @@ describe('BS-004 output ir vertinimo schema', () => {
       warnings: output.warnings,
     };
     expect(AiRunOutputSchema.safeParse(withoutMock).success).toBe(false);
-    expect(AiRunOutputSchema.safeParse({ ...output, isMock: false }).success).toBe(false);
+    expect(AiRunOutputSchema.safeParse({ ...output, isMock: false }).success).toBe(true);
+  });
+
+  it('title ir missingInformation papildo schemą ir seni mock įrašai lieka skaitomi', () => {
+    const parsed = AiRunOutputSchema.parse(output);
+    expect(parsed.title).toBeNull();
+    expect(parsed.missingInformation).toEqual([]);
+
+    const enriched = AiRunOutputSchema.parse({
+      ...output,
+      isMock: false,
+      title: 'Bosch TKA 3 virdulys',
+      missingInformation: [{ field: 'Dydis', question: 'Koks avalynės dydis?' }],
+    });
+    expect(enriched.title).toBe('Bosch TKA 3 virdulys');
+    expect(enriched.missingInformation[0]?.question).toBe('Koks avalynės dydis?');
+    expect(
+      AiRunOutputSchema.safeParse({
+        ...output,
+        missingInformation: [{ field: 'Dydis', question: '' }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('priėmimo sutartis: priimta ir/arba laisva pastaba', () => {
+    expect(LabRunReviewRequestSchema.parse({ accepted: true }).feedback).toBeNull();
+    expect(LabRunReviewRequestSchema.parse({ feedback: '  per maža kaina  ' }).feedback).toBe(
+      'per maža kaina',
+    );
+    expect(LabRunReviewRequestSchema.parse({ feedback: '   ' }).feedback).toBeNull();
+    expect(LabRunReviewRequestSchema.safeParse({ feedback: 'x'.repeat(4001) }).success).toBe(false);
+  });
+
+  it('kategorija kuriant apdorojimą nebeprivaloma', () => {
+    const subject = '11111111-1111-4111-8111-111111111111';
+    expect(CreateLabItemRequestSchema.parse({ intakeItemId: subject }).category).toBe(
+      'Nenustatyta',
+    );
+    expect(
+      CreateLabItemRequestSchema.parse({ intakeItemId: subject, category: '  virtuvė  ' })
+        .category,
+    ).toBe('virtuvė');
   });
 
   it('atmeta išgalvotą kainą be centų', () => {

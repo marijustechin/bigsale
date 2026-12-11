@@ -1,7 +1,7 @@
 # ROADMAP.md
 
 > **Eiliškumas.** Ką darome ir kokia tvarka. Funkcijų sąrašas – `BACKLOG.md`.
-> **Versija:** 2.1 · **Data:** 2026-12-10
+> **Versija:** 2.2 · **Data:** 2026-12-11
 
 ---
 
@@ -58,19 +58,21 @@ Fazė 0C: minimali reali sistema   ─┘
 | **BS-003** | Admin auth, mobilus `Pridėti prekę`, multi-photo upload, storage, pg-boss, statusas | BS-002 |
 | **BS-004** | BS-001 laboratorija: mock AI, run'ai, šaltiniai, kaštai (etalonas ir A/B/C – neprivalomi, D-040) | BS-003 |
 | **BS-005** | OpenAI SOL adapteris + `web_search` + biudžeto guard + prekės kortelė + priėmimas / pastaba | BS-004 |
+| **BS-006** | Katalogas `products`, automatinis AI po įkėlimo, publikavimo vartai, Modern Pop v2 vitrina ir PDP, admin korekcija / slėpimas | BS-005 |
 | **BS-001 2A** | 3–5 realios prekės, paleidimas, rezultatai | BS-005 + Marijaus biudžetas |
 
-**Būsena 2026-12-11:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED** (Marijus, po realaus telefono ir kompiuterio testo). BS-004 **realizuota** (mock laboratorija), bet **privalomas laboratorinis procesas atmestas** po Mariaus realaus testo (D-040) – laboratorija lieka kaip neprivalomas įrankis, o tikslas – prekės kortelė iš nuotraukų. Mokamų AI kvietimų nebuvo.
+**Būsena 2026-12-11:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED** (Marijus, po realaus telefono ir kompiuterio testo). BS-004 **realizuota**, bet **privalomas laboratorinis procesas atmestas** po Mariaus realaus testo (D-040). BS-005 **BAIGTA** (D-042): realus ARNE paleidimas su `openai-intake-v7`, promptas užšaldytas; daugiau AI eksperimentų šiame etape nestartuojama. BS-006 **įgyvendinta** (D-043): ARNE sportbačiai – pirmoji reali parduotuvės prekė, katalogas ir vitrina veikia; laukia žmogaus peržiūros.
 
-**Kryptis:** [`docs/tasks/BS-005-OPENAI-INTAKE.md`](tasks/BS-005-OPENAI-INTAKE.md) – viena maža užduotis: OpenAI SOL adapteris, prekės kortelė, priėmimas / pastaba. Laboratorijos dokumentas (`BS-004-EXPERIMENT-WORKBENCH.md`) – istorija ir neprivalomos priemonės, ne privalomas kelias.
+**Kryptis:** [`docs/tasks/BS-006-CATALOG-STOREFRONT.md`](tasks/BS-006-CATALOG-STOREFRONT.md) – nuo nuotraukos iki prekės parduotuvėje. Laboratorijos dokumentas (`BS-004-EXPERIMENT-WORKBENCH.md`) ir BS-005 promptas – istorija ir neprivalomos priemonės, ne privalomas kelias.
 
 **Išėjimo kriterijai:**
 - Admin telefone įkelia realią prekę su keliomis nuotraukomis ir iškart pereina prie kitos.
-- Vienu veiksmu paleistas AI grąžina prekės kortelę su šaltiniais, trukme ir kaštu.
-- Trūkstami faktai pateikiami kaip konkretūs klausimai, ne išgalvotos reikšmės.
-- Rezultatą galima priimti arba palikti laisvą pastabą; etalonas ir anketos – neprivalomi.
-- `pnpm check` žalias; jokių mokamų kvietimų be biudžeto.
-- Jokių užsakymų, mokėjimų, pristatymo ar viešo publikavimo.
+- Sistema be laboratorijos paruošia AI kortelę, sukuria katalogo įrašą ir, praėjus vartams, paskelbia prekę vitrinoje.
+- Trūkstami faktai pateikiami kaip konkretūs klausimai; saugos abejonė – juodraštis, ne publikavimas.
+- Pirkėjas mato realią prekę, nuotraukas, kainą, aprašymą ir charakteristikas; vidinės AI pastabos nerodomos.
+- Administratorius gali koreguoti ir paslėpti prekę.
+- `pnpm check` ir `pnpm test:e2e` žali; jokių mokamų kvietimų be biudžeto.
+- Krepšelio, mokėjimų, pristatymo ir paskyrų dar nėra.
 
 ## 3. Fazė 1 – Pirmasis vertikalus pjūvis
 

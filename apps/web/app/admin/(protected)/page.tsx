@@ -23,17 +23,23 @@ export default function AdminDashboardPage() {
             informacija neprivaloma.
           </p>
 
-          <div className="mt-7">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
               href="/admin/items/new"
               className="inline-flex min-h-14 items-center justify-center rounded-xl bg-pop-yellow px-7 text-lg font-black text-ink ring-2 ring-ink"
             >
               Pridėti prekę
             </Link>
-            <p className="mt-3 text-sm font-medium text-ink/60">
-              Kamera arba galerija · 1–8 nuotraukos · foninis apdorojimas
-            </p>
+            <Link
+              href="/admin/products"
+              className="inline-flex min-h-14 items-center justify-center rounded-xl border-2 border-ink bg-white px-6 text-base font-black text-ink"
+            >
+              Atidaryti katalogą
+            </Link>
           </div>
+          <p className="mt-3 text-sm font-medium text-ink/60">
+            Kamera arba galerija · 1–8 nuotraukos · AI paruošia prekę automatiškai
+          </p>
         </section>
 
         <div className="space-y-4">
@@ -50,8 +56,9 @@ export default function AdminDashboardPage() {
             </h2>
             <ol className="mt-3 space-y-2 text-sm text-ink/70">
               <li>1. Nufotografuokite arba pasirinkite nuotraukas.</li>
-              <li>2. Jei reikia, įveskite barkodą, būklę, pastabą, savikainą.</li>
+              <li>2. Jei reikia, įveskite būklę, pastabą, savikainą.</li>
               <li>3. Įkelkite ir tęskite su kita preke.</li>
+              <li>4. AI paruošia kortelę; prekė atsiranda kataloge.</li>
             </ol>
           </section>
         </div>

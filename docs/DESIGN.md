@@ -1,7 +1,7 @@
 # DESIGN.md
 
 > **UX ir dizaino principai.** Modern Pop kryptis patvirtinta; spalvos ir logotipas fiksuoti.
-> **Versija:** 2.1 · **Data:** 2026-12-10
+> **Versija:** 2.2 · **Data:** 2026-12-11
 
 ---
 
@@ -95,14 +95,15 @@ Pirkėjas nurodo, ko ieško („belaidis dulkių siurblys iki 70 €“), ir gau
 - Adaptyvus nuotraukų skaičius pagal kategoriją; nereikalaujama užpildyti visko.
 - Išimtys – atskira dėžė, ne nuolatinė peržiūra.
 
-### 4.2 AI apdorojimas ir prekės kortelė (D-040)
+### 4.2 AI apdorojimas, katalogas ir prekės kortelė (D-040 / D-043)
 
-- Atsekti prekę → vienas mygtukas „Paleisti AI“ → prekės kortelė žmogui.
-- Kortelė: pavadinimas, aprašymas, kategorija, atributai su šaltiniais, būklė/defektai, kaina su šaltiniu arba „nepasiūlyta“.
-- „Trūksta informacijos“ – konkretūs klausimai (pvz., avalynės dydis); AI pastabos ir šaltiniai matomi žmogui.
-- Kaštai, trukmė, tokenai, paieškos; priėmimas arba laisva pastaba.
-- Etalonas, A/B/C ir 1–5 rubrika – neprivalomi įrankiai (susklę), niekada vartai.
-- **Jokio publikavimo į storefront.**
+- Įkėlus nuotraukas, AI apdorojimas vyksta **automatiškai**; laboratorija – neprivalomas įrankis, ne kasdienis žingsnis.
+- Prekės kortelė: pavadinimas, aprašymas, kategorija, atributai, būklė/defektai, kaina su šaltiniu arba „nepasiūlyta“.
+- Sistema taiko publikavimo vartus: yra pavadinimas, aprašymas, kategorija, kaina, nuotrauka, būklė, 0 saugos vėliavų – prekė `published`; kitu atveju – `draft` su priežastimis.
+- „Trūksta informacijos“ – konkretūs klausimai; AI pastabos, šaltiniai ir kaštai matomi tik administratoriui.
+- Administratorius `/admin/products` koreguoja kortelę ir gali paslėpti / vėl paskelbti prekę.
+- **Pirkėjui vidinės AI pastabos, šaltiniai ir kainodaros pagrindimas nerodomi.**
+- BS-006 etape krepšelio, mokėjimų, pristatymo, paskyrų ir akcijų nėra.
 
 ### 4.3 Sandėlis
 

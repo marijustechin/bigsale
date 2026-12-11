@@ -473,6 +473,31 @@ export function IntakeForm() {
             ))}
           </ol>
         )}
+
+        <div className="mt-5 border-t border-ink/15 pt-4">
+          <label htmlFor="item-physical-check" className="block text-sm font-bold">
+            Pastaba apie prekę
+          </label>
+          <textarea
+            id="item-physical-check"
+            value={physicalCheck}
+            onChange={(event) => setPhysicalCheck(event.target.value)}
+            maxLength={2000}
+            rows={3}
+            placeholder="pvz. dydis 42 (taip pat turiu 42,5); keptuvės skersmuo 28 cm; talpa 1,7 l"
+            aria-describedby="item-physical-check-help"
+            className="mt-1 block w-full rounded-xl border border-ink/30 bg-white px-3 py-2 text-base"
+          />
+          <p id="item-physical-check-help" className="mt-1 text-xs text-ink/60">
+            Dydis, matmuo, talpa, komplektacija – ką žinai ir ko nesimato nuotraukose. Šie duomenys
+            siunčiami AI aprašymui ir kainai.
+          </p>
+          {error?.fields?.physicalCheck ? (
+            <p className="mt-1 text-sm font-semibold text-pop-magenta">
+              {error.fields.physicalCheck}
+            </p>
+          ) : null}
+        </div>
       </section>
 
       <details className="rounded-2xl border border-ink/15 bg-white p-5 sm:p-6">
@@ -519,25 +544,6 @@ export function IntakeForm() {
             {error?.fields?.condition ? (
               <p className="mt-1 text-sm font-semibold text-pop-magenta">
                 {error.fields.condition}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="sm:col-span-2">
-            <label htmlFor="item-physical-check" className="block text-sm font-bold">
-              Fizinio patikrinimo pastaba
-            </label>
-            <textarea
-              id="item-physical-check"
-              value={physicalCheck}
-              onChange={(event) => setPhysicalCheck(event.target.value)}
-              maxLength={2000}
-              rows={3}
-              className="mt-1 block w-full rounded-xl border border-ink/30 bg-white px-3 py-2 text-base"
-            />
-            {error?.fields?.physicalCheck ? (
-              <p className="mt-1 text-sm font-semibold text-pop-magenta">
-                {error.fields.physicalCheck}
               </p>
             ) : null}
           </div>

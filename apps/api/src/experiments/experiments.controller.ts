@@ -18,8 +18,9 @@ import {
   LabItemIdParamsSchema,
   LabItemsQuerySchema,
   LabRunIdParamsSchema,
+  LabRunReviewRequestSchema,
   StartRunsRequestSchema,
-  type CreateLabItemRequest,
+  type CreateLabItemInput,
   type Evaluation,
   type EvaluationInput,
   type ExperimentItemStatus,
@@ -28,6 +29,8 @@ import {
   type LabCandidatesResponse,
   type LabItemDetail,
   type LabItemsListResponse,
+  type LabRun,
+  type LabRunReviewRequest,
   type LabRunsResponse,
   type StartRunsRequest,
 } from '@bigsale/contracts';
@@ -65,7 +68,7 @@ export class ExperimentsController {
   @Post('items')
   async create(
     @Req() request: FastifyRequest,
-    @Body(new ZodValidationPipe(CreateLabItemRequestSchema)) body: CreateLabItemRequest,
+    @Body(new ZodValidationPipe(CreateLabItemRequestSchema)) body: CreateLabItemInput,
   ): Promise<LabItemDetail> {
     const principal = requirePrincipal(request);
     return this.experiments.create(principal, body, request.id);
@@ -107,6 +110,16 @@ export class ExperimentsController {
   ): Promise<LabRunsResponse> {
     const principal = requirePrincipal(request);
     return this.experiments.startRuns(principal, params.id, body.modes, request.id);
+  }
+
+  @Put('runs/:id/review')
+  async reviewRun(
+    @Req() request: FastifyRequest,
+    @Param(new ZodValidationPipe(LabRunIdParamsSchema)) params: { id: string },
+    @Body(new ZodValidationPipe(LabRunReviewRequestSchema)) body: LabRunReviewRequest,
+  ): Promise<LabRun> {
+    const principal = requirePrincipal(request);
+    return this.experiments.reviewRun(principal, params.id, body, request.id);
   }
 
   @Put('runs/:id/evaluation')

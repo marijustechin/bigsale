@@ -43,10 +43,12 @@ export const ERROR_CODES = {
   PROCESSING_FAILED: 'PROCESSING_FAILED',
   INTAKE_ITEM_NOT_READY: 'INTAKE_ITEM_NOT_READY',
   EXPERIMENT_ITEM_EXISTS: 'EXPERIMENT_ITEM_EXISTS',
-  GROUND_TRUTH_NOT_LOCKED: 'GROUND_TRUTH_NOT_LOCKED',
   GROUND_TRUTH_ALREADY_LOCKED: 'GROUND_TRUTH_ALREADY_LOCKED',
   RUN_NOT_FOUND: 'RUN_NOT_FOUND',
   RUN_NOT_EVALUABLE: 'RUN_NOT_EVALUABLE',
+  RUN_NOT_REVIEWABLE: 'RUN_NOT_REVIEWABLE',
+  CATALOG_SOURCE_NOT_FOUND: 'CATALOG_SOURCE_NOT_FOUND',
+  PRODUCT_NOT_PUBLISHABLE: 'PRODUCT_NOT_PUBLISHABLE',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;
 
@@ -218,9 +220,17 @@ export const EXPERIMENT_PROMPT_VERSION = 'lab-mock-v1';
 export const EXPERIMENT_MOCK_PROVIDER = 'mock';
 export const EXPERIMENT_MOCK_MODEL_ID = 'mock-lab-model-v1';
 
+/** BS-005: the real adapter. Model id comes from `LLM_MODEL`. */
+export const EXPERIMENT_OPENAI_PROVIDER = 'openai';
+/** v7: kortelė pirkėjui, o ne ataskaita administratoriui. */
+export const OPENAI_PROMPT_VERSION = 'openai-intake-v7';
+
+/**
+ * Derived item status. BS-005 drops `ground_truth_locked`: the ground truth is
+ * an optional tool, so a locked reference no longer describes the item itself.
+ */
 export const ExperimentItemStatusSchema = z.enum([
   'draft',
-  'ground_truth_locked',
   'running',
   'completed',
   'needs_attention',
@@ -355,12 +365,22 @@ export const AiRunPriceSuggestionSchema = z.object({
   sourceUrl: z.string().nullable(),
 });
 
+/** A concrete question about a fact that is required for publishing but missing. */
+export const AiRunMissingInformationSchema = z.object({
+  field: z.string().min(1).max(200),
+  question: z.string().min(1).max(500),
+});
+
+export type AiRunMissingInformation = z.infer<typeof AiRunMissingInformationSchema>;
+
 /**
- * Structured AI proposal. `isMock` is a literal `true` in BS-004: a non-mock
- * output cannot be stored by this task's worker. BS-005 widens it to boolean.
+ * Structured AI proposal. BS-004 shipped a mock-only literal `isMock: true`;
+ * BS-005 widens it to boolean and adds `title` + `missingInformation`. Both new
+ * fields default so already stored BS-004 mock rows keep parsing.
  */
 export const AiRunOutputSchema = z.object({
-  isMock: z.literal(true),
+  isMock: z.boolean(),
+  title: z.string().nullable().default(null),
   identification: z.object({
     model: z.string().nullable(),
     manufacturer: z.string().nullable(),
@@ -373,6 +393,7 @@ export const AiRunOutputSchema = z.object({
   priceSuggestion: AiRunPriceSuggestionSchema.nullable(),
   safetyFlags: z.array(z.string()),
   sources: z.array(AiRunSourceSchema),
+  missingInformation: z.array(AiRunMissingInformationSchema).default([]),
   warnings: z.array(z.string()),
 });
 
@@ -458,6 +479,8 @@ export const LabRunSchema = z.object({
   finishedAt: z.iso.datetime().nullable(),
   durationMs: z.number().int().min(0).nullable(),
   cost: LabRunCostSchema.nullable(),
+  acceptedAt: z.iso.datetime().nullable(),
+  feedback: z.string().nullable(),
   evaluation: EvaluationSchema.nullable(),
 });
 
@@ -521,13 +544,25 @@ export const LabCandidatesResponseSchema = z.object({
 
 export type LabCandidatesResponse = z.infer<typeof LabCandidatesResponseSchema>;
 
+/**
+ * Creating an item for AI processing takes no mandatory classification: the
+ * category is a human label for the list and the adapter proposes its own.
+ */
 export const CreateLabItemRequestSchema = z.object({
   intakeItemId: UuidSchema,
-  category: z.string().trim().min(1, 'Kategorija yra privaloma').max(100),
+  category: z
+    .string()
+    .trim()
+    .max(100)
+    .optional()
+    .transform((value) => (value === undefined || value === '' ? 'Nenustatyta' : value)),
   titleHint: z.string().trim().max(200).nullable().default(null),
 });
 
 export type CreateLabItemRequest = z.input<typeof CreateLabItemRequestSchema>;
+
+/** Validated shape, after the optional category is resolved. */
+export type CreateLabItemInput = z.output<typeof CreateLabItemRequestSchema>;
 
 export const StartRunsRequestSchema = z.object({
   modes: z
@@ -554,11 +589,363 @@ export const LabRunIdParamsSchema = z.object({
   id: UuidSchema,
 });
 
+/**
+ * Human decision on a finished run: accepted, and/or a free-form note. Both
+ * fields are optional in practice, so a note can be left without accepting.
+ */
+export const LabRunReviewRequestSchema = z.object({
+  accepted: z.boolean().default(false),
+  feedback: z
+    .string()
+    .trim()
+    .max(4000)
+    .nullable()
+    .default(null)
+    .transform((value) => (value === '' ? null : value)),
+});
+
+export type LabRunReviewRequest = z.input<typeof LabRunReviewRequestSchema>;
+
 export const LabRunsResponseSchema = z.object({
   runs: z.array(LabRunSchema),
 });
 
 export type LabRunsResponse = z.infer<typeof LabRunsResponseSchema>;
+
+// ---------------------------------------------------------------------------
+// BS-006 · Catalog and storefront
+// ---------------------------------------------------------------------------
+
+export const ProductStatusSchema = z.enum(['draft', 'published', 'hidden']);
+
+export type ProductStatus = z.infer<typeof ProductStatusSchema>;
+
+/** Buyer-facing characteristic. Source URLs stay in the internal notes. */
+export const ProductAttributeSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  value: z.string().trim().min(1).max(2000),
+});
+
+export type ProductAttribute = z.infer<typeof ProductAttributeSchema>;
+
+export const ProductPhotoSchema = z.object({
+  id: UuidSchema,
+  sortOrder: z.number().int().min(0),
+  width: z.number().int().positive().nullable(),
+  height: z.number().int().positive().nullable(),
+});
+
+export type ProductPhoto = z.infer<typeof ProductPhotoSchema>;
+
+/** Public storefront card. Never contains AI notes, sources or costs. */
+export const StoreProductSummarySchema = z.object({
+  id: UuidSchema,
+  title: z.string().min(1),
+  category: z.string().min(1),
+  priceCents: z.number().int().min(0),
+  condition: ItemConditionSchema.nullable(),
+  conditionNote: z.string().nullable(),
+  photoCount: z.number().int().min(0),
+  primaryPhotoId: UuidSchema.nullable(),
+  publishedAt: z.iso.datetime(),
+});
+
+export type StoreProductSummary = z.infer<typeof StoreProductSummarySchema>;
+
+export const StoreProductDetailSchema = StoreProductSummarySchema.extend({
+  description: z.string().min(1),
+  attributes: z.array(ProductAttributeSchema),
+  photos: z.array(ProductPhotoSchema),
+});
+
+export type StoreProductDetail = z.infer<typeof StoreProductDetailSchema>;
+
+export const StoreProductsResponseSchema = z.object({
+  items: z.array(StoreProductSummarySchema),
+});
+
+export type StoreProductsResponse = z.infer<typeof StoreProductsResponseSchema>;
+
+export const StoreProductsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(48),
+  q: z.string().trim().max(200).optional(),
+});
+
+export type StoreProductsQuery = z.infer<typeof StoreProductsQuerySchema>;
+
+/**
+ * Internal AI trace kept on the product. It is returned only by the admin API
+ * and never by `/api/store/*`, so pricing rationale and open questions cannot
+ * leak to the buyer.
+ */
+export const ProductInternalNotesSchema = z.object({
+  runId: UuidSchema.nullable().default(null),
+  provider: z.string().nullable().default(null),
+  modelId: z.string().nullable().default(null),
+  promptVersion: z.string().nullable().default(null),
+  durationMs: z.number().int().min(0).nullable().default(null),
+  costMicroUsd: z.number().int().min(0).nullable().default(null),
+  identification: z
+    .object({
+      model: z.string().nullable(),
+      manufacturer: z.string().nullable(),
+      confidence: z.enum(['low', 'medium', 'high']),
+    })
+    .nullable()
+    .default(null),
+  priceSuggestion: AiRunPriceSuggestionSchema.nullable().default(null),
+  priceSourceUrl: z.string().nullable().default(null),
+  safetyFlags: z.array(z.string()).default([]),
+  warnings: z.array(z.string()).default([]),
+  missingInformation: z.array(AiRunMissingInformationSchema).default([]),
+  sources: z.array(AiRunSourceSchema).default([]),
+});
+
+export type ProductInternalNotes = z.infer<typeof ProductInternalNotesSchema>;
+
+export const AdminProductSummarySchema = z.object({
+  id: UuidSchema,
+  intakeItemId: UuidSchema,
+  runId: UuidSchema.nullable(),
+  status: ProductStatusSchema,
+  title: z.string().min(1),
+  priceCents: z.number().int().min(0),
+  category: z.string().min(1),
+  condition: ItemConditionSchema.nullable(),
+  photoCount: z.number().int().min(0),
+  publicationIssues: z.array(z.string()),
+  publishedAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export type AdminProductSummary = z.infer<typeof AdminProductSummarySchema>;
+
+export const AdminProductDetailSchema = AdminProductSummarySchema.extend({
+  description: z.string().min(1),
+  conditionNote: z.string().nullable(),
+  attributes: z.array(ProductAttributeSchema),
+  photos: z.array(ProductPhotoSchema),
+  internalNotes: ProductInternalNotesSchema,
+});
+
+export type AdminProductDetail = z.infer<typeof AdminProductDetailSchema>;
+
+export const AdminProductsResponseSchema = z.object({
+  items: z.array(AdminProductSummarySchema),
+});
+
+export type AdminProductsResponse = z.infer<typeof AdminProductsResponseSchema>;
+
+export const AdminProductCandidateSchema = z.object({
+  intakeItemId: UuidSchema,
+  runId: UuidSchema,
+  title: z.string().nullable(),
+  priceCents: z.number().int().min(0).nullable(),
+  photoCount: z.number().int().min(0),
+  createdAt: z.iso.datetime(),
+  publishable: z.boolean(),
+  issues: z.array(z.string()),
+});
+
+export type AdminProductCandidate = z.infer<typeof AdminProductCandidateSchema>;
+
+export const AdminProductCandidatesResponseSchema = z.object({
+  items: z.array(AdminProductCandidateSchema),
+});
+
+export type AdminProductCandidatesResponse = z.infer<
+  typeof AdminProductCandidatesResponseSchema
+>;
+
+export const PublishProductRequestSchema = z.object({
+  intakeItemId: UuidSchema,
+});
+
+export type PublishProductRequest = z.infer<typeof PublishProductRequestSchema>;
+
+export const ProductUpdateRequestSchema = z.object({
+  title: z.string().trim().min(1, 'Pavadinimas privalomas').max(200),
+  description: z.string().trim().min(1, 'Aprašymas privalomas').max(8000),
+  category: z.string().trim().min(1, 'Kategorija privaloma').max(200),
+  condition: ItemConditionSchema.nullable(),
+  conditionNote: z
+    .string()
+    .trim()
+    .max(4000)
+    .nullable()
+    .default(null)
+    .transform((value) => (value === '' ? null : value)),
+  priceCents: z.number().int().min(0).max(99_999_999),
+  attributes: z.array(ProductAttributeSchema).max(40),
+});
+
+export type ProductUpdateRequest = z.input<typeof ProductUpdateRequestSchema>;
+
+export type ProductUpdateInput = z.output<typeof ProductUpdateRequestSchema>;
+
+export const ProductStatusRequestSchema = z.object({
+  status: ProductStatusSchema,
+});
+
+export type ProductStatusRequest = z.infer<typeof ProductStatusRequestSchema>;
+
+export const ProductIdParamsSchema = z.object({
+  id: UuidSchema,
+});
+
+export const StoreProductIdParamsSchema = z.object({
+  id: UuidSchema,
+});
+
+export const StoreProductPhotoParamsSchema = z.object({
+  id: UuidSchema,
+  photoId: UuidSchema,
+  variant: PhotoVariantSchema,
+});
+
+export const ProductIntakeIdParamsSchema = z.object({
+  intakeItemId: UuidSchema,
+});
+
+export interface ProductPublicationEvaluation {
+  publishable: boolean;
+  issues: string[];
+}
+
+/** Fields that are genuinely required before a buyer may see the product. */
+const REQUIRED_PUBLISH_FIELDS = new Set(['title', 'description', 'category', 'price', 'photos']);
+
+/**
+ * Deterministic publication gate, shared by the worker (auto-publish) and the
+ * API (manual publish of an existing run). Safety wins: any safety flag blocks.
+ */
+export function evaluateProductPublication(input: {
+  output: AiRunOutput | null;
+  photoCount: number;
+  intakeCondition: ItemCondition | null;
+}): ProductPublicationEvaluation {
+  const issues: string[] = [];
+  const output = input.output;
+
+  if (!output) {
+    issues.push('Nėra AI rezultato.');
+  } else if (output.isMock) {
+    issues.push('Bandomasis (mock) AI rezultatas nepublikuojamas.');
+  }
+
+  if (!output?.title?.trim()) {
+    issues.push('Trūksta pavadinimo.');
+  }
+  if (!output?.description?.trim()) {
+    issues.push('Trūksta aprašymo.');
+  }
+  if (!output?.category?.trim()) {
+    issues.push('Trūksta kategorijos.');
+  }
+  if (!output?.priceSuggestion || output.priceSuggestion.amountCents <= 0) {
+    issues.push('Trūksta kainos su rinkos šaltiniu.');
+  }
+  if (input.photoCount < 1) {
+    issues.push('Trūksta nuotraukos.');
+  }
+  if (!output?.condition?.trim() && !input.intakeCondition) {
+    issues.push('Trūksta būklės.');
+  }
+  if (output && output.safetyFlags.length > 0) {
+    issues.push(`Saugos abejonė: ${output.safetyFlags.join('; ')}`);
+  }
+  for (const missing of output?.missingInformation ?? []) {
+    if (REQUIRED_PUBLISH_FIELDS.has(missing.field.toLowerCase())) {
+      issues.push(`Trūksta būtino fakto (${missing.field}): ${missing.question}`);
+    }
+  }
+
+  return { publishable: issues.length === 0, issues };
+}
+
+export interface ProductRunSource {
+  runId: string;
+  provider: string;
+  modelId: string;
+  promptVersion: string;
+  durationMs: number | null;
+  costMicroUsd: number | null;
+}
+
+export interface ProductDraftFromRun {
+  title: string;
+  description: string;
+  category: string;
+  condition: ItemCondition | null;
+  conditionNote: string | null;
+  priceCents: number;
+  attributes: ProductAttribute[];
+  internalNotes: ProductInternalNotes;
+  publicationIssues: string[];
+  status: Extract<ProductStatus, 'draft' | 'published'>;
+  publishedAt: string | null;
+}
+
+/**
+ * Maps one validated AI card to a product row. The only place that decides how
+ * AI output becomes catalog data; both the worker and the API use it.
+ */
+export function buildProductFromRun(params: {
+  output: AiRunOutput;
+  intakeCondition: ItemCondition | null;
+  photoCount: number;
+  run: ProductRunSource;
+  now?: Date;
+}): ProductDraftFromRun {
+  const { output, intakeCondition, photoCount, run } = params;
+  const evaluation = evaluateProductPublication({ output, photoCount, intakeCondition });
+  const now = params.now ?? new Date();
+
+  const attributes: ProductAttribute[] = [];
+  for (const attribute of output.attributes) {
+    if (attribute.value === null || attribute.value.trim() === '') {
+      continue;
+    }
+    attributes.push({
+      name: attribute.name.trim(),
+      value: attribute.value.trim(),
+    });
+    if (attributes.length >= 40) {
+      break;
+    }
+  }
+
+  const internalNotes: ProductInternalNotes = {
+    runId: run.runId,
+    provider: run.provider,
+    modelId: run.modelId,
+    promptVersion: run.promptVersion,
+    durationMs: run.durationMs,
+    costMicroUsd: run.costMicroUsd,
+    identification: output.identification,
+    priceSuggestion: output.priceSuggestion,
+    priceSourceUrl: output.priceSuggestion?.sourceUrl ?? null,
+    safetyFlags: output.safetyFlags,
+    warnings: output.warnings,
+    missingInformation: output.missingInformation,
+    sources: output.sources,
+  };
+
+  return {
+    title: output.title?.trim() || 'Nepavadinta prekė',
+    description: output.description.trim(),
+    category: output.category?.trim() || 'Kita',
+    condition: intakeCondition,
+    conditionNote: output.condition?.trim() || null,
+    priceCents: output.priceSuggestion?.amountCents ?? 0,
+    attributes,
+    internalNotes,
+    publicationIssues: evaluation.issues,
+    status: evaluation.publishable ? 'published' : 'draft',
+    publishedAt: evaluation.publishable ? now.toISOString() : null,
+  };
+}
 
 export {
   ADMIN_PASSWORD_CHANGE_MIN_LENGTH,

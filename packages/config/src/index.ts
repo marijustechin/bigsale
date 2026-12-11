@@ -121,6 +121,20 @@ const allowedOriginsSchema = z
 
 const uploadDirSchema = z.string().min(1).default('./uploads');
 
+/** USD amount as written in `.env`, e.g. `0.50`. Converted to integer micro-USD. */
+const usdAmountSchema = z
+  .string()
+  .trim()
+  .regex(/^\d+(\.\d{1,6})?$/, 'Turi būti USD suma, pvz. 0.50')
+  .default('0.50');
+
+/** 1 USD = 1 000 000 micro-USD; money stays integer, never a float in the DB. */
+export function usdToMicroUsd(value: string): number {
+  const [whole = '0', fraction = ''] = value.split('.');
+  const padded = `${fraction}000000`.slice(0, 6);
+  return Number(whole) * 1_000_000 + Number(padded);
+}
+
 export const serverEnvSchema = serverEnvBase.superRefine(applyEnvironmentSecretPolicy);
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -136,13 +150,61 @@ export const apiEnvSchema = serverEnvBase
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
 
-export const workerEnvSchema = serverEnvBase
-  .extend({
-    UPLOAD_DIR: uploadDirSchema,
-  })
-  .superRefine(applyEnvironmentSecretPolicy);
+/**
+ * Worker-only AI settings. The OpenAI key never reaches the API or the web
+ * process: the adapter and every paid call live in the worker.
+ */
+const workerAiEnv = {
+  OPENAI_API_KEY: z.string().trim().min(1).optional(),
+  OPENAI_BASE_URL: z
+    .string()
+    .trim()
+    .min(1)
+    .default('https://api.openai.com/v1')
+    .refine((value) => {
+      try {
+        new URL(value);
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'OPENAI_BASE_URL turi būti pilnas URL'),
+  /** Hard ceiling for one item's processing (all runs of that item). */
+  AI_ITEM_BUDGET_USD: usdAmountSchema.default('0.50'),
+  /** Hard ceiling for the whole experiment; never exceeded by planned spend. */
+  AI_TOTAL_BUDGET_USD: usdAmountSchema.default('5.00'),
+  AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(256).max(32_000).default(4_000),
+  AI_MAX_SEARCH_CALLS: z.coerce.number().int().min(0).max(10).default(3),
+  AI_REASONING_EFFORT: z.enum(['low', 'medium', 'high']).default('low'),
+};
+
+const workerEnvBase = serverEnvBase.extend({
+  UPLOAD_DIR: uploadDirSchema,
+  ...workerAiEnv,
+});
+
+export const workerEnvSchema = workerEnvBase.superRefine(applyEnvironmentSecretPolicy).transform(
+  (env) => ({
+    ...env,
+    AI_ITEM_BUDGET_MICRO_USD: usdToMicroUsd(env.AI_ITEM_BUDGET_USD),
+    AI_TOTAL_BUDGET_MICRO_USD: usdToMicroUsd(env.AI_TOTAL_BUDGET_USD),
+  }),
+);
 
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;
+
+export type WorkerAiEnv = Pick<
+  WorkerEnv,
+  | 'AI_ENABLED'
+  | 'LLM_MODEL'
+  | 'OPENAI_API_KEY'
+  | 'OPENAI_BASE_URL'
+  | 'AI_ITEM_BUDGET_MICRO_USD'
+  | 'AI_TOTAL_BUDGET_MICRO_USD'
+  | 'AI_MAX_OUTPUT_TOKENS'
+  | 'AI_MAX_SEARCH_CALLS'
+  | 'AI_REASONING_EFFORT'
+>;
 
 export const webEnvSchema = z.object({
   NODE_ENV: nodeEnvSchema,

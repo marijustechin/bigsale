@@ -51,6 +51,12 @@ enum ExperimentRunStatus {
   failed
 }
 
+enum ProductStatus {
+  draft
+  published
+  hidden
+}
+
 enum EvaluationVerdict {
   PUBLISH
   CORRECTION_REQUIRED
@@ -102,6 +108,7 @@ model IntakeItem {
   updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   photos          IntakePhoto[]
   experiment      ExperimentItem?
+  product         Product?
 
   @@unique([createdBy, clientRequestId])
   @@index([createdBy, createdAt(sort: Desc)])
@@ -212,8 +219,16 @@ model ExperimentRun {
   reasoningTokens Int?     @map("reasoning_tokens")
   searchCalls     Int?     @map("search_calls")
   costMicroUsd    Int?     @map("cost_micro_usd")
+  /// BS-005 budget reservation: the worst-case cost of the in-flight call. Set
+  /// before any network request, cleared when the call settles. Summed together
+  /// with `cost_micro_usd` to enforce the total budget before spending.
+  costReservedMicroUsd Int? @map("cost_reserved_micro_usd")
+  /// BS-005 human decision: accepted result and/or a free-form note.
+  acceptedAt      DateTime? @map("accepted_at") @db.Timestamptz(6)
+  feedback        String?
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   evaluation      ExperimentEvaluation?
+  product         Product?
 
   @@unique([expItemId, mode, attempt])
   @@index([expItemId, mode, attempt(sort: Desc)])
@@ -240,4 +255,36 @@ model ExperimentEvaluation {
   evaluatedAt           DateTime @map("evaluated_at") @db.Timestamptz(6)
 
   @@map("exp_evaluations")
+}
+
+/// BS-006: one storefront product per accepted AI card. Photos and intake facts
+/// stay on `IntakeItem`; this table holds only what the buyer-facing catalog and
+/// the admin editor need. `internalNotes` never leaves the admin API.
+model Product {
+  id                String        @id @default(uuid()) @db.Uuid
+  intakeItemId      String        @unique @map("intake_item_id") @db.Uuid
+  intakeItem        IntakeItem    @relation(fields: [intakeItemId], references: [id], onDelete: Restrict)
+  runId             String?       @unique @map("run_id") @db.Uuid
+  run               ExperimentRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  status            ProductStatus @default(draft)
+  title             String
+  description       String
+  category          String
+  condition         ItemCondition?
+  conditionNote     String?       @map("condition_note")
+  priceCents        Int           @map("price_cents")
+  attributes        Json          @default("[]")
+  /// Buyer-invisible AI tracing: warnings, sources, missing facts, price
+  /// rationale, model/cost. Read only through the admin API.
+  internalNotes     Json          @default("{}") @map("internal_notes")
+  /// Human-readable reasons that kept an auto-created product in draft.
+  publicationIssues Json          @default("[]") @map("publication_issues")
+  publishedAt       DateTime?     @map("published_at") @db.Timestamptz(6)
+  hiddenAt          DateTime?     @map("hidden_at") @db.Timestamptz(6)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([category])
+  @@map("products")
 }

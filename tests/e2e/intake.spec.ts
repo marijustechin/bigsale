@@ -49,7 +49,7 @@ test('įkelia dvi nuotraukas, perrikiuoja, įrašo papildomus laukus ir tęsia s
   await page.getByText('Papildoma informacija (neprivaloma)').click();
   await page.getByLabel('Barkodas').fill('4770123456789');
   await page.getByLabel('Būklė').selectOption('good');
-  await page.getByLabel('Fizinio patikrinimo pastaba').fill('Įbrėžimas ant dangčio');
+  await page.getByLabel('Pastaba apie prekę').fill('Įbrėžimas ant dangčio');
   await page.getByLabel('Savikaina, EUR').fill('12,50');
 
   const responsePromise = page.waitForResponse(

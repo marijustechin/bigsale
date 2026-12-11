@@ -6,6 +6,7 @@ import { AuditModule } from './audit/audit.module';
 import { QueueModule } from './queue/queue.module';
 import type { AppQueue } from './queue/queue.service';
 import { AuthModule } from './auth/auth.module';
+import { CatalogModule } from './catalog/catalog.module';
 import { ExperimentsModule } from './experiments/experiments.module';
 import { IntakeModule } from './intake/intake.module';
 import { HealthModule } from './modules/health/health.module';
@@ -27,6 +28,7 @@ export class AppModule {
         AuthModule,
         IntakeModule,
         ExperimentsModule,
+        CatalogModule,
         HealthModule,
       ],
     };

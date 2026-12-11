@@ -1,11 +1,14 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '@bigsale/db';
+import type { ApiEnv } from '@bigsale/config';
 import {
   EXPERIMENT_MOCK_MODEL_ID,
   EXPERIMENT_MOCK_PROVIDER,
   EXPERIMENT_PROMPT_VERSION,
+  EXPERIMENT_OPENAI_PROVIDER,
+  OPENAI_PROMPT_VERSION,
   buildExperimentInputSnapshot,
-  type CreateLabItemRequest,
+  type CreateLabItemInput,
   type Evaluation,
   type EvaluationInput,
   type ExperimentMode,
@@ -15,8 +18,11 @@ import {
   type LabCandidatesResponse,
   type LabItemDetail,
   type LabItemsListResponse,
+  type LabRun,
+  type LabRunReviewRequest,
   type LabRunsResponse,
 } from '@bigsale/contracts';
+import { API_CONFIG } from '../config/api-config.module';
 import { AuditService } from '../audit/audit.service';
 import type { AdminPrincipal } from '../auth/auth.types';
 import { apiErrors } from '../common/api-error';
@@ -33,8 +39,28 @@ import {
   type LabItemDetailRow,
 } from './experiments.mappers';
 
-/** `parameters` recorded for the mock adapter. BS-005 adds the real model settings. */
-const MOCK_PARAMETERS = { temperature: 0 } satisfies Prisma.InputJsonValue;
+/** Adapter metadata recorded at creation; the worker corrects it after the run. */
+function runMetadata(env: Pick<ApiEnv, 'AI_ENABLED' | 'LLM_MODEL'>): {
+  provider: string;
+  modelId: string;
+  promptVersion: string;
+  parameters: Prisma.InputJsonValue;
+} {
+  return env.AI_ENABLED
+    ? {
+        provider: EXPERIMENT_OPENAI_PROVIDER,
+        modelId: env.LLM_MODEL,
+        promptVersion: OPENAI_PROMPT_VERSION,
+        // Real request settings are written by the worker when the run finishes.
+        parameters: {},
+      }
+    : {
+        provider: EXPERIMENT_MOCK_PROVIDER,
+        modelId: EXPERIMENT_MOCK_MODEL_ID,
+        promptVersion: EXPERIMENT_PROMPT_VERSION,
+        parameters: { temperature: 0 },
+      };
+}
 
 function isUniqueViolation(error: unknown): boolean {
   return (
@@ -53,6 +79,7 @@ export class ExperimentsService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(QueueService) private readonly queue: AppQueue,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(API_CONFIG) private readonly env: ApiEnv,
   ) {}
 
   async list(
@@ -97,7 +124,7 @@ export class ExperimentsService {
 
   async create(
     actor: AdminPrincipal,
-    input: CreateLabItemRequest,
+    input: CreateLabItemInput,
     requestId: string,
   ): Promise<LabItemDetail> {
     const intake = await this.prisma.intakeItem.findFirst({
@@ -123,7 +150,7 @@ export class ExperimentsService {
       const created = await this.prisma.experimentItem.create({
         data: {
           intakeItemId: intake.id,
-          category: (input.category ?? '').trim(),
+          category: input.category,
           titleHint: input.titleHint ?? null,
           createdBy: actor.userId,
         },
@@ -143,7 +170,7 @@ export class ExperimentsService {
       entityType: 'experiment_item',
       entityId: createdId,
       requestId,
-      metadata: { intakeItemId: intake.id, category: input.category ?? '' },
+      metadata: { intakeItemId: intake.id, category: input.category },
     });
 
     const row = await this.requireDetail(actor.userId, createdId);
@@ -226,6 +253,10 @@ export class ExperimentsService {
     return toGroundTruth(locked) as GroundTruth;
   }
 
+  /**
+   * Starts one run per mode. Since BS-005/D-040 the ground truth is optional:
+   * it is never a gate, it only enables the comparison view.
+   */
   async startRuns(
     actor: AdminPrincipal,
     id: string,
@@ -233,9 +264,6 @@ export class ExperimentsService {
     requestId: string,
   ): Promise<LabRunsResponse> {
     const item = await this.requireDetail(actor.userId, id);
-    if (!item.groundTruth?.lockedAt) {
-      throw apiErrors.groundTruthNotLocked();
-    }
 
     const photos = item.intakeItem.photos
       .filter((photo) => photo.status === 'ready')
@@ -245,10 +273,11 @@ export class ExperimentsService {
     }
 
     const runIds: string[] = [];
+    const metadata = runMetadata(this.env);
     for (const mode of modes) {
       const snapshot = buildExperimentInputSnapshot({
         mode,
-        promptVersion: EXPERIMENT_PROMPT_VERSION,
+        promptVersion: metadata.promptVersion,
         photos,
         intake: {
           barcode: item.intakeItem.barcode,
@@ -258,7 +287,7 @@ export class ExperimentsService {
         },
       });
 
-      const run = await this.createRun(item.id, mode, snapshot);
+      const run = await this.createRun(item.id, mode, snapshot, metadata);
       runIds.push(run.id);
 
       await this.audit.log({
@@ -267,7 +296,13 @@ export class ExperimentsService {
         entityType: 'experiment_run',
         entityId: run.id,
         requestId,
-        metadata: { expItemId: item.id, mode, attempt: run.attempt },
+        metadata: {
+          expItemId: item.id,
+          mode,
+          attempt: run.attempt,
+          provider: metadata.provider,
+          modelId: metadata.modelId,
+        },
       });
 
       try {
@@ -347,10 +382,52 @@ export class ExperimentsService {
     return toEvaluation(saved) as Evaluation;
   }
 
+  /**
+   * Human decision on a finished run: accepted, and/or a free-form note. It
+   * never publishes anything and never touches the AI output itself.
+   */
+  async reviewRun(
+    actor: AdminPrincipal,
+    runId: string,
+    input: LabRunReviewRequest,
+    requestId: string,
+  ): Promise<LabRun> {
+    const run = await this.prisma.experimentRun.findFirst({
+      where: { id: runId, item: { createdBy: actor.userId } },
+      select: { id: true, status: true, expItemId: true },
+    });
+    if (!run) {
+      throw apiErrors.runNotFound();
+    }
+    if (run.status !== 'succeeded') {
+      throw apiErrors.runNotReviewable();
+    }
+
+    const accepted = input.accepted ?? false;
+    const feedback = input.feedback ?? null;
+    const updated = await this.prisma.experimentRun.update({
+      where: { id: runId },
+      data: { acceptedAt: accepted ? new Date() : null, feedback },
+      include: { evaluation: true },
+    });
+
+    await this.audit.log({
+      actorId: actor.userId,
+      action: 'lab.run_reviewed',
+      entityType: 'experiment_run',
+      entityId: runId,
+      requestId,
+      metadata: { expItemId: run.expItemId, accepted, hasFeedback: feedback !== null },
+    });
+
+    return toLabRun(updated);
+  }
+
   private async createRun(
     expItemId: string,
     mode: ExperimentMode,
     snapshot: ReturnType<typeof buildExperimentInputSnapshot>,
+    metadata: ReturnType<typeof runMetadata>,
   ): Promise<{ id: string; attempt: number }> {
     for (let retry = 0; retry < 2; retry += 1) {
       const last = await this.prisma.experimentRun.findFirst({
@@ -365,10 +442,10 @@ export class ExperimentsService {
             mode,
             attempt: (last?.attempt ?? 0) + 1,
             status: 'queued',
-            provider: EXPERIMENT_MOCK_PROVIDER,
-            modelId: EXPERIMENT_MOCK_MODEL_ID,
-            promptVersion: EXPERIMENT_PROMPT_VERSION,
-            parameters: MOCK_PARAMETERS,
+            provider: metadata.provider,
+            modelId: metadata.modelId,
+            promptVersion: metadata.promptVersion,
+            parameters: metadata.parameters,
             inputSnapshot: snapshot as unknown as Prisma.InputJsonValue,
           },
           select: { id: true, attempt: true },

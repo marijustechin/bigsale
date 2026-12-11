@@ -1,6 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import type { AiRunOutput, ExperimentMode } from '@bigsale/contracts';
-import type { AiAdapter, ExperimentRunInput } from './ai-adapter';
+import {
+  EXPERIMENT_MOCK_MODEL_ID,
+  EXPERIMENT_MOCK_PROVIDER,
+  EXPERIMENT_PROMPT_VERSION,
+} from '@bigsale/contracts';
+import {
+  ZERO_USAGE,
+  type AiAdapter,
+  type AiRunResult,
+  type ExperimentRunInput,
+} from './ai-adapter';
 
 /** Small stable string hash; the same experiment always yields the same mock. */
 function hash(value: string): number {
@@ -30,15 +40,23 @@ const ATTRIBUTE_COUNT_BY_MODE: Record<ExperimentMode, number> = {
  */
 @Injectable()
 export class MockAiAdapter implements AiAdapter {
-  readonly provider = 'mock' as const;
+  readonly provider = EXPERIMENT_MOCK_PROVIDER;
+  readonly modelId = EXPERIMENT_MOCK_MODEL_ID;
+  readonly promptVersion = EXPERIMENT_PROMPT_VERSION;
+  readonly requestParameters = { temperature: 0 };
 
-  run(input: ExperimentRunInput): Promise<AiRunOutput> {
+  estimateCostMicroUsd(): Promise<number> {
+    return Promise.resolve(0);
+  }
+
+  run(input: ExperimentRunInput): Promise<AiRunResult> {
     const seed = hash(`${input.expItemId}:${input.mode}:${input.promptVersion}`);
     const suffix = (seed % 0xffff).toString(16).toUpperCase().padStart(4, '0');
     const attributeCount = ATTRIBUTE_COUNT_BY_MODE[input.mode];
 
-    return Promise.resolve({
+    const output: AiRunOutput = {
       isMock: true,
+      title: null,
       identification: {
         model: `MOCK model ${suffix}`,
         manufacturer: 'MOCK gamintojas',
@@ -55,7 +73,10 @@ export class MockAiAdapter implements AiAdapter {
       priceSuggestion: null,
       safetyFlags: [],
       sources: [],
+      missingInformation: [],
       warnings: ['Mock rezultatas, ne produkcijos duomenys'],
-    });
+    };
+
+    return Promise.resolve({ output, usage: ZERO_USAGE });
   }
 }

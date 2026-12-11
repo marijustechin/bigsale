@@ -1,9 +1,9 @@
 # PRODUCT.md
 
 > **BigSale – kanoninis produkto dokumentas**
-> **Versija:** 2.1
-> **Data:** 2026-12-10
-> **Būsena:** Modern Pop patvirtintas; komercinė filosofija ir PDP kryptis patikslinta 2026-12-10
+> **Versija:** 2.2
+> **Data:** 2026-12-11
+> **Būsena:** Modern Pop patvirtintas; BS-006 riba – katalogas ir vitrina be krepšelio / mokėjimų
 > **Autoritetas:** produkto klausimais šis dokumentas viršesnis už kitus `docs/` failus. Kiti dokumentai jį papildo, bet nekartoja.
 
 **Kas atsako į ką:**
@@ -276,7 +276,7 @@ Jei žinoma individuali – naudojama ji.
 5. Įkelia prekę.
 6. Iškart gali pereiti prie kitos prekės.
 
-Toliau fone dirba AI: identifikavimas, informacijos paieška, aprašymas, kategorija, atributai, kainodara ir (vėliau) publikavimas. **BS-001 metu eksperimentinės prekės nepublikuojamos.**
+Toliau fone dirba AI: identifikavimas, informacijos paieška, aprašymas, kategorija, atributai, kainodara ir publikavimas. **BS-001 eksperimento prekės nepublikuojamos.** Nuo BS-006 realios prekės, praėjusios publikavimo vartus, automatiškai atsiranda kataloge ir vitrinoje; administratorius jų kortelę gali koreguoti arba paslėpti. Krepšelis, mokėjimai ir pristatymas – vėlesni etapai.
 
 ### 10.1 Ideali eiga
 

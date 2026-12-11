@@ -55,17 +55,14 @@ export const LAB_ITEM_DETAIL_INCLUDE = {
 
 /**
  * Status is derived (BS-004 simplification S4) instead of stored: there is no
- * column that could drift from the runs it is supposed to describe.
+ * column that could drift from the runs it is supposed to describe. Since
+ * BS-005 the ground truth is optional, so it no longer shapes the status.
  */
 export function deriveStatus(params: {
-  groundTruthLocked: boolean;
   runs: { status: ExperimentRunStatus }[];
 }): ExperimentItemStatus {
-  if (!params.groundTruthLocked) {
-    return 'draft';
-  }
   if (params.runs.length === 0) {
-    return 'ground_truth_locked';
+    return 'draft';
   }
   if (params.runs.some((run) => run.status === 'queued' || run.status === 'running')) {
     return 'running';
@@ -147,6 +144,8 @@ export function toLabRun(row: LabRunRow): LabRun {
           costMicroUsd: row.costMicroUsd ?? 0,
         }
       : null,
+    acceptedAt: iso(row.acceptedAt),
+    feedback: row.feedback,
     evaluation: toEvaluation(row.evaluation),
   };
 }
@@ -182,7 +181,6 @@ export function toLabItemSummary(
     category: row.category,
     titleHint: row.titleHint,
     status: deriveStatus({
-      groundTruthLocked: Boolean(row.groundTruth?.lockedAt),
       runs,
     }),
     photoCount,

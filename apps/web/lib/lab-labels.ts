@@ -8,18 +8,16 @@ import type {
 } from '@bigsale/contracts';
 
 export const LAB_STATUS_LABELS: Record<ExperimentItemStatus, string> = {
-  draft: 'Etalonas neužfiksuotas',
-  ground_truth_locked: 'Etalonas užrakintas',
+  draft: 'Nepaleista',
   running: 'Vykdoma',
-  completed: 'Paleista',
+  completed: 'Paruošta',
   needs_attention: 'Reikia dėmesio',
 };
 
 export const LAB_STATUS_CLASSES: Record<ExperimentItemStatus, string> = {
   draft: 'bg-ink/10 text-ink ring-ink/30',
-  ground_truth_locked: 'bg-pop-blue/15 text-ink ring-pop-blue/50',
   running: 'bg-pop-yellow/40 text-ink ring-pop-yellow',
-  completed: 'bg-ink/10 text-ink ring-ink/30',
+  completed: 'bg-pop-blue/15 text-ink ring-pop-blue/50',
   needs_attention: 'bg-pop-magenta/15 text-pop-magenta ring-pop-magenta/50',
 };
 
@@ -41,6 +39,32 @@ export const MODE_DESCRIPTIONS: Record<ExperimentMode, string> = {
   B: 'Nuotraukos ir barkodas.',
   C: 'Nuotraukos, barkodas, būklė, fizinio patikrinimo pastaba ir savikaina.',
 };
+
+/** Known worker failure prefixes, translated for the person reading the card. */
+const RUN_ERROR_LABELS: { prefix: string; label: string }[] = [
+  { prefix: 'AI_DISABLED', label: 'AI išjungtas (AI_ENABLED=false) – kvietimas nebuvo siųstas.' },
+  { prefix: 'AI_NOT_CONFIGURED', label: 'Nėra OpenAI API rakto – kvietimas nebuvo siųstas.' },
+  {
+    prefix: 'BUDGET_EXCEEDED',
+    label: 'Bendras AI biudžetas išnaudotas – paleidimas sustabdytas prieš kvietimą.',
+  },
+  {
+    prefix: 'ITEM_BUDGET_EXCEEDED',
+    label: 'Šios prekės biudžeto riba viršyta – paleidimas sustabdytas prieš kvietimą.',
+  },
+  { prefix: 'OPENAI_TIMEOUT', label: 'OpenAI neatsakė laiku. Bandykite dar kartą.' },
+  { prefix: 'OPENAI_HTTP_', label: 'OpenAI grąžino klaidą.' },
+  { prefix: 'OPENAI_NO_OUTPUT_TEXT', label: 'OpenAI atsakyme nebuvo rezultato.' },
+  { prefix: 'OPENAI_INVALID', label: 'OpenAI atsakymas neatitiko schemos.' },
+  { prefix: 'PHOTOS_NOT_FOUND', label: 'Nerasta prekės nuotraukų.' },
+  { prefix: 'INVALID_RUN_INPUT', label: 'Neteisingi paleidimo duomenys.' },
+  { prefix: 'ENQUEUE_FAILED', label: 'Nepavyko pateikti į eilę.' },
+];
+
+export function runErrorLabel(error: string): string {
+  const match = RUN_ERROR_LABELS.find((item) => error.startsWith(item.prefix));
+  return match ? `${match.label} (${error})` : error;
+}
 
 export const VERDICT_LABELS: Record<EvaluationVerdict, string> = {
   PUBLISH: 'Tinka publikavimui',

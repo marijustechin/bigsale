@@ -5,6 +5,7 @@ import type { WorkerEnv } from '@bigsale/config';
 import { PrismaService } from '../prisma.service';
 import { WORKER_CONFIG } from '../config';
 import { resolveUploadPath } from '../storage';
+import { AutoIntakeService } from '../experiment/auto-intake.service';
 import {
   EXTENSION_BY_FORMAT,
   THUMB_MAX_SIDE,
@@ -30,6 +31,7 @@ export class MediaProcessorService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(WORKER_CONFIG) env: WorkerEnv,
+    @Inject(AutoIntakeService) private readonly autoIntake: AutoIntakeService,
   ) {
     this.baseDir = env.UPLOAD_DIR;
   }
@@ -106,6 +108,20 @@ export class MediaProcessorService {
     this.logger.log(
       `media.process done itemId=${itemId} status=${status} photos=${photos.length} failed=${failedPhotos} requestId=${requestId}`,
     );
+
+    if (status === 'ready') {
+      try {
+        await this.autoIntake.maybeProcess(itemId, requestId);
+      } catch (error: unknown) {
+        // Auto intake has its own error handling; media processing must still
+        // be considered successful so one item cannot block the flow.
+        this.logger.error(
+          `auto intake call failed itemId=${itemId} requestId=${requestId}: ${
+            error instanceof Error ? error.message : 'unknown error'
+          }`,
+        );
+      }
+    }
   }
 
   private async processPhoto(photo: IntakePhoto): Promise<void> {

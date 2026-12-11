@@ -239,13 +239,14 @@ describe('POST /api/admin/lab/items', () => {
       item.id,
     ]);
 
-    await lockGroundTruth(item.id);
-    const locked = await context.app.inject({
+    // Etalonas nebesprendžia būsenos – ją lemia paleidimai (BS-005 / D-040).
+    await startRuns(item.id, ['C']);
+    const running = await context.app.inject({
       method: 'GET',
-      url: '/api/admin/lab/items?status=ground_truth_locked',
+      url: '/api/admin/lab/items?status=running',
       headers: { cookie, origin: TEST_ORIGIN },
     });
-    expect(LabItemsListResponseSchema.parse(json(locked)).items.map((row) => row.id)).toEqual([
+    expect(LabItemsListResponseSchema.parse(json(running)).items.map((row) => row.id)).toEqual([
       item.id,
     ]);
 
@@ -318,15 +319,15 @@ describe('etalonas ir užrakinimas', () => {
     expect(audit).not.toBeNull();
   });
 
-  it('neleidžia paleisti be užrakinto etalono', async () => {
+  it('leidžia paleisti AI be etalono (etalonas ne vartai)', async () => {
     const intake = await createReadyIntake();
     const item = await createExperiment(intake.id);
 
-    const response = await startRuns(item.id, ['A']);
-    expect(response.statusCode).toBe(409);
-    expect(json<{ error: { code: string } }>(response).error.code).toBe(
-      'GROUND_TRUTH_NOT_LOCKED',
-    );
+    const response = await startRuns(item.id, ['C']);
+    expect(response.statusCode).toBe(202);
+    const runs = LabRunsResponseSchema.parse(json(response)).runs;
+    expect(runs).toHaveLength(1);
+    expect(runs[0]?.status).toBe('queued');
   });
 });
 
@@ -334,7 +335,6 @@ describe('A/B/C paleidimai', () => {
   it('paleidžia visus tris režimus vienu veiksmu ir izoliuoja įvestį', async () => {
     const intake = await createReadyIntake();
     const item = await createExperiment(intake.id);
-    await lockGroundTruth(item.id);
 
     const response = await startRuns(item.id, ['A', 'B', 'C']);
     expect(response.statusCode).toBe(202);
@@ -382,7 +382,6 @@ describe('A/B/C paleidimai', () => {
   it('pakartotinis paleidimas sukuria naują bandymą ir neperrašo istorijos', async () => {
     const intake = await createReadyIntake();
     const item = await createExperiment(intake.id);
-    await lockGroundTruth(item.id);
 
     const first = LabRunsResponseSchema.parse(json(await startRuns(item.id, ['A']))).runs[0];
     if (!first) {
@@ -408,7 +407,6 @@ describe('A/B/C paleidimai', () => {
   it('eilės klaida pažymi run\'ą failed, o kiti lieka', async () => {
     const intake = await createReadyIntake();
     const item = await createExperiment(intake.id);
-    await lockGroundTruth(item.id);
 
     context.queue.failNextExperiment = true;
     const runs = LabRunsResponseSchema.parse(json(await startRuns(item.id, ['A', 'B']))).runs;
@@ -420,7 +418,6 @@ describe('A/B/C paleidimai', () => {
   it('režimai nesikartoja ir užklausa validuojama', async () => {
     const intake = await createReadyIntake();
     const item = await createExperiment(intake.id);
-    await lockGroundTruth(item.id);
 
     const response = await startRuns(item.id, ['A', 'A']);
     expect(response.statusCode).toBe(400);
@@ -445,7 +442,6 @@ describe('vertinimas', () => {
   it('atmeta nebaigtą run\'ą kodu RUN_NOT_EVALUABLE', async () => {
     const intake = await createReadyIntake();
     const item = await createExperiment(intake.id);
-    await lockGroundTruth(item.id);
     const run = LabRunsResponseSchema.parse(json(await startRuns(item.id, ['A']))).runs[0];
     if (!run) {
       throw new Error('missing run');
@@ -464,7 +460,6 @@ describe('vertinimas', () => {
   it('išsaugo ir atnaujina vertinimą sėkmingam run\'ui', async () => {
     const intake = await createReadyIntake();
     const item = await createExperiment(intake.id);
-    await lockGroundTruth(item.id);
     const run = LabRunsResponseSchema.parse(json(await startRuns(item.id, ['C']))).runs[0];
     if (!run) {
       throw new Error('missing run');
@@ -527,7 +522,6 @@ describe('vertinimas', () => {
   it('validuoja balus', async () => {
     const intake = await createReadyIntake();
     const item = await createExperiment(intake.id);
-    await lockGroundTruth(item.id);
     const run = LabRunsResponseSchema.parse(json(await startRuns(item.id, ['A']))).runs[0];
     if (!run) {
       throw new Error('missing run');
@@ -545,6 +539,129 @@ describe('vertinimas', () => {
     });
     expect(response.statusCode).toBe(400);
     expect(json<{ error: { code: string } }>(response).error.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe('priėmimas ir pastaba', () => {
+  const CONTRACT_OUTPUT = {
+    isMock: false,
+    title: 'Bosch TKA 3 virdulys',
+    identification: { model: 'TKA 3', manufacturer: 'Bosch', confidence: 'high' },
+    attributes: [{ name: 'Talpa', value: '1,7 l', sourceUrl: 'https://example.com/tka3' }],
+    description: 'Nerūdijančio plieno virdulys.',
+    category: 'Virtuvės technika',
+    condition: 'Labai gera',
+    priceSuggestion: { amountCents: 1899, sourceUrl: 'https://example.com/kaina' },
+    safetyFlags: [],
+    sources: [{ url: 'https://example.com/kaina', title: 'Kaina', quote: '1899' }],
+    missingInformation: [{ field: 'Dydis', question: 'Koks dydis?' }],
+    warnings: [],
+  };
+
+  async function succeededRun(): Promise<{ runId: string; expItemId: string }> {
+    const intake = await createReadyIntake();
+    const item = await createExperiment(intake.id);
+    const run = LabRunsResponseSchema.parse(json(await startRuns(item.id, ['C']))).runs[0];
+    if (!run) {
+      throw new Error('missing run');
+    }
+    await context.prisma.experimentRun.update({
+      where: { id: run.id },
+      data: {
+        status: 'succeeded',
+        output: CONTRACT_OUTPUT,
+        finishedAt: new Date(),
+        durationMs: 1234,
+        inputTokens: 12_000,
+        outputTokens: 2_000,
+        reasoningTokens: 500,
+        searchCalls: 2,
+        costMicroUsd: 55_000,
+      },
+    });
+    return { runId: run.id, expItemId: item.id };
+  }
+
+  it('priima rezultatą ir grąžina laukus sutartimi', async () => {
+    const { runId, expItemId } = await succeededRun();
+
+    const response = await context.app.inject({
+      method: 'PUT',
+      url: `/api/admin/lab/runs/${runId}/review`,
+      headers: headers(),
+      payload: JSON.stringify({ accepted: true, feedback: null }),
+    });
+    expect(response.statusCode).toBe(200);
+
+    const detail = await context.app.inject({
+      method: 'GET',
+      url: `/api/admin/lab/items/${expItemId}`,
+      headers: { cookie, origin: TEST_ORIGIN },
+    });
+    const parsed = LabItemDetailSchema.parse(json(detail));
+    const run = parsed.runs.find((row) => row.id === runId);
+    expect(run?.acceptedAt).not.toBeNull();
+    expect(run?.feedback).toBeNull();
+    expect(run?.output?.missingInformation[0]?.question).toBe('Koks dydis?');
+
+    const audit = await context.prisma.auditLog.findFirst({
+      where: { action: 'lab.run_reviewed', entityId: runId },
+    });
+    expect(audit).not.toBeNull();
+  });
+
+  it('išsaugo laisvą pastabą be priėmimo', async () => {
+    const { runId } = await succeededRun();
+
+    const response = await context.app.inject({
+      method: 'PUT',
+      url: `/api/admin/lab/runs/${runId}/review`,
+      headers: headers(),
+      payload: JSON.stringify({ accepted: false, feedback: '  Kaina per maža  ' }),
+    });
+    expect(response.statusCode).toBe(200);
+
+    const stored = await context.prisma.experimentRun.findUniqueOrThrow({ where: { id: runId } });
+    expect(stored.acceptedAt).toBeNull();
+    expect(stored.feedback).toBe('Kaina per maža');
+  });
+
+  it('atmeta nebaigtą paleidimą kodu RUN_NOT_REVIEWABLE', async () => {
+    const intake = await createReadyIntake();
+    const item = await createExperiment(intake.id);
+    const run = LabRunsResponseSchema.parse(json(await startRuns(item.id, ['C']))).runs[0];
+    if (!run) {
+      throw new Error('missing run');
+    }
+
+    const response = await context.app.inject({
+      method: 'PUT',
+      url: `/api/admin/lab/runs/${run.id}/review`,
+      headers: headers(),
+      payload: JSON.stringify({ accepted: true, feedback: null }),
+    });
+    expect(response.statusCode).toBe(409);
+    expect(json<{ error: { code: string } }>(response).error.code).toBe('RUN_NOT_REVIEWABLE');
+  });
+
+  it('reikalauja sesijos ir CSRF', async () => {
+    const { runId } = await succeededRun();
+
+    const anonymous = await context.app.inject({
+      method: 'PUT',
+      url: `/api/admin/lab/runs/${runId}/review`,
+      headers: { origin: TEST_ORIGIN, 'content-type': 'application/json' },
+      payload: JSON.stringify({ accepted: true, feedback: null }),
+    });
+    expect(anonymous.statusCode).toBe(401);
+
+    const noOrigin = await context.app.inject({
+      method: 'PUT',
+      url: `/api/admin/lab/runs/${runId}/review`,
+      headers: { cookie, 'content-type': 'application/json' },
+      payload: JSON.stringify({ accepted: true, feedback: null }),
+    });
+    expect(noOrigin.statusCode).toBe(403);
   });
 });
 

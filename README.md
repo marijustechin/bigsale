@@ -2,7 +2,7 @@
 
 Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotojas fotografuoja prekę, sistema ją identifikuoja, aprašo, įkainoja ir publikuoja; pirkėjas gauna sąžiningai įvertintą daiktą už gerą kainą.
 
-**Būsena (2026-12-11):** **BS-002 DONE · HUMAN_APPROVED**. **BS-003 DONE · HUMAN_APPROVED** (Marijus, 2026-12-11): admin auth su DB sesijomis, mobilus prekės įvedimas, 1–8 nuotraukų įkėlimas, idempotencija, `media.process` worker su EXIF/GPS šalinimu, būsenos ir retry, „Mano paskyra“ ir slaptažodžio keitimas. **BS-004 realizuota** (laboratorija su mock AI). Po realaus Mariaus testo **privalomas laboratorinis procesas atmestas (D-040)**: tikslas – nuotraukos → AI → prekės kortelė → priėmimas arba pastaba; etalonas, A/B/C ir anketos – neprivalomi įrankiai. Mokamų AI kvietimų nebuvo; `prototype/` neliestas.
+**Būsena (2026-12-11):** **BS-002 DONE · HUMAN_APPROVED**. **BS-003 DONE · HUMAN_APPROVED** (Marijus, 2026-12-11): admin auth su DB sesijomis, mobilus prekės įvedimas, 1–8 nuotraukų įkėlimas, idempotencija, `media.process` worker su EXIF/GPS šalinimu, būsenos ir retry, „Mano paskyra“ ir slaptažodžio keitimas. **BS-004 realizuota** (laboratorija su mock AI). Po realaus Mariaus testo **privalomas laboratorinis procesas atmestas (D-040)**. **BS-005 BAIGTA** (D-042): OpenAI `gpt-6.2-sol` adapteris, biudžeto rezervacija, realus ARNE paleidimas su `openai-intake-v7`; promptas užšaldytas `docs/tasks/BS-005-PROMPT-v7.md`. **BS-006 įgyvendinta** (D-043): automatinis AI po įkėlimo, `products` katalogas su publikavimo vartais, Modern Pop v2 vitrina `/`, `/prekes`, `/prekes/[id]`, admin `/admin/products`; ARNE sportbačiai – pirmoji reali prekė. `pnpm check` ir `pnpm test:e2e` žali.
 
 ## Reikalavimai
 
@@ -47,8 +47,8 @@ docker compose up --build
 | `db` | PostgreSQL 18, volume | `127.0.0.1:5432` |
 | `migrate` | `prisma migrate deploy`, vienkartinis | — |
 | `api` | NestJS + Fastify | **nepublikuojamas** |
-| `web` | Next.js `next start`, same-origin `/api` proxy | `0.0.0.0:3000` |
-| `worker` | pg-boss (`system.noop`, `media.process`) | — |
+| `web` | Next.js `next start`, vitrina + admin, same-origin `/api` proxy | `0.0.0.0:3000` |
+| `worker` | pg-boss (`system.noop`, `media.process`, auto AI, catalog publisher) | — |
 
 - `docker compose ps` turi rodyti `db`, `api`, `web` kaip `healthy`, `migrate` – `Exited (0)`, `worker` – veikiantį.
 - Nuotraukos saugomos named volume `bigsale-uploads`, prijungtame prie `api` ir `worker` (`/data/uploads`); konteinerių restartas jų nepraranda.
@@ -85,15 +85,15 @@ Kitos komandos: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm db:gen
 
 ```
 apps/
-  web/            # Next.js 16 App Router: /admin, /admin/account, /admin/items/*, /api proxy
-  api/            # NestJS 12 + Fastify: auth, intake, media, queue, audit, health
-  worker/         # NestJS standalone + pg-boss: system.noop, media.process
+  web/            # Next.js 16 App Router: /, /prekes, /prekes/[id], /admin/*, /api proxy
+  api/            # NestJS 12 + Fastify: auth, intake, media, catalog, queue, audit, health
+  worker/         # NestJS standalone + pg-boss: system.noop, media.process, auto AI, catalog publisher
 packages/
   contracts/      # Zod schemas + client-safe guards (be Zod browser bundle)
   db/             # Prisma schema/client, migracijos, seed, test DB tools
   config/         # Zod env validacija (api / worker / web)
   security/       # Argon2id, sesijos tokenai, secret politika
-prototype/        # patvirtintas statinis Modern Pop prototipas (neliestas)
+prototype/        # patvirtintas statinis Modern Pop prototipas (dizaino šaltinis)
 docs/             # įskaitant docs/evidence/BS-003/
 scripts/          # docker healthcheck
 tests/e2e/        # Playwright
@@ -104,7 +104,7 @@ uploads/          # lokali nuotraukų saugykla (gitignored)
 
 TypeScript 5.9 · Next.js 16.5 / React 19.3 · Tailwind CSS 4.3 · NestJS 12.6 + Fastify 5.12 · PostgreSQL 18 · Prisma 6.19 · Zod 4.6 · pg-boss 12.41 · `@node-rs/argon2` 2.2 · `@fastify/multipart` 10.1 · sharp 0.35 · Vitest 5 · Playwright 1.65.
 
-Prisma 6.19 pasirinktas vietoje 7/8 perėjimo: `latest` registre šiuo metu rodo 8.0 RC, o pamatui reikia stabilaus, su Node 24 ir Alpine suderinto varianto. OpenAI modelis – `gpt-6.2-sol`, konfigūruojamas per `LLM_MODEL`; AI adapteris bus BS-005, dabar `AI_ENABLED=false`.
+Prisma 6.19 pasirinktas vietoje 7/8 perėjimo: `latest` registre šiuo metu rodo 8.0 RC, o pamatui reikia stabilaus, su Node 24 ir Alpine suderinto varianto. OpenAI modelis – `gpt-6.2-sol`, konfigūruojamas per `LLM_MODEL`; realus adapteris – BS-005 (`AI_ENABLED`, `OPENAI_API_KEY`). Numatytai `AI_ENABLED=false`: tada dirba deterministinis mock ir joks tinklo kvietimas neįvyksta.
 
 ## Saugumas ir duomenys
 
@@ -117,11 +117,13 @@ Prisma 6.19 pasirinktas vietoje 7/8 perėjimo: `latest` registre šiuo metu rodo
 - Įkėlimas idempotentiškas (`Idempotency-Key` UUID v4); nepavykęs įkėlimas nepalieka DB įrašų ar failų; pakartotinis neįkelia antros prekės.
 - Failai nėra `public/`; prieiga – tik autentifikuota API. `audit_log` nerašo slaptažodžių, tokenų ar raw IP/UA.
 - Next.js neturi DB prieigos ir LLM raktų; naršyklė visada kreipiasi į same-origin `/api`, o route handler streamina į `API_URL`.
+- AI apdorojimas (BS-005/BS-006): `AI_ENABLED=true` + `OPENAI_API_KEY` tik worker'yje. Biudžetas – $0,50 vienai prekei, $5 eksperimentui, kontroliuojamas **prieš** kvietimą rezervacija. Po įkėlimo AI paruošia kortelę ir sukuria katalogo įrašą; **publikavimo vartai** (`evaluateProductPublication`) neleidžia publikuoti be pavadinimo, aprašymo, kategorijos, kainos, nuotraukos, būklės arba su saugos vėliava. Vidinės pastabos ir šaltiniai pirkėjui nerodomi.
+- **Katalogas (BS-006):** `GET /api/store/products`, `/api/store/products/[id]`, nuotraukų endpointas – tik `published` prekės ir tik pirkėjo laukai. Admin `/admin/products` – korekcija, slėpimas, publikavimas. Jokio krepšelio, mokėjimų, pristatymo ar paskyrų.
 - Žinomas trūkumas: CSP su nonce dar neįgyvendinta (fiksuota BS-003 užduotyje prieš produkciją).
 
 ## Vizualinis prototipas
 
-**Modern Pop (priimtas 2026-12-10):** [`prototype/`](prototype/) – 36 demo prekės su realistiškomis nuotraukomis, oficialus logotipas, paletė #FAF9F6 / #171717 / #F5D840 / #CE2857 / #1599DC. Prototipas nebeplėtojamas be atskiro sprendimo; storefront lieka jame, kol bus pastatyta reali parduotuvė.
+**Modern Pop (priimtas 2026-12-10):** [`prototype/`](prototype/) – 36 demo prekės su realistiškomis nuotraukomis, oficialus logotipas, paletė #FAF9F6 / #171717 / #F5D840 / #CE2857 / #1599DC. Nuo BS-006 reali vitrina yra Next.js `/`, `/prekes`, `/prekes/[id]`; prototipas lieka dizaino šaltiniu, ne runtime.
 
 ```bash
 python -m http.server 4173 --directory prototype
@@ -157,14 +159,18 @@ python -m http.server 4173 --directory prototype
 | [docs/tasks/BS-002-MINIMAL-FOUNDATION.md](docs/tasks/BS-002-MINIMAL-FOUNDATION.md) | BS-002 DONE · HUMAN_APPROVED |
 | [docs/tasks/BS-003-ADMIN-INTAKE.md](docs/tasks/BS-003-ADMIN-INTAKE.md) | BS-003 DONE · HUMAN_APPROVED; kontraktas ir įrodymai |
 | [docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md](docs/tasks/BS-004-EXPERIMENT-WORKBENCH.md) | BS-004 laboratorija (realizuota); etalonas / A/B/C / anketos – neprivalomi (D-040) |
-| [docs/tasks/BS-005-OPENAI-INTAKE.md](docs/tasks/BS-005-OPENAI-INTAKE.md) | BS-005: OpenAI SOL adapteris ir prekės kortelė (viena maža užduotis) |
+| [docs/tasks/BS-005-OPENAI-INTAKE.md](docs/tasks/BS-005-OPENAI-INTAKE.md) | BS-005 BAIGTA: OpenAI SOL adapteris ir prekės kortelė |
+| [docs/tasks/BS-005-PROMPT-v7.md](docs/tasks/BS-005-PROMPT-v7.md) | Užšaldytas `openai-intake-v7` promptas ir realaus ARNE paleidimo įrodymas |
+| [docs/tasks/BS-006-CATALOG-STOREFRONT.md](docs/tasks/BS-006-CATALOG-STOREFRONT.md) | BS-006: nuo nuotraukos iki prekės parduotuvėje; katalogas, vitrina, PDP, admin korekcija |
 | [docs/deploy/PILOT-DEPLOYMENT.md](docs/deploy/PILOT-DEPLOYMENT.md) | PILOT diegimas sdr-node (Sakrui Admin) |
 | [docs/tasks/BS-001-2A-READINESS.md](docs/tasks/BS-001-2A-READINESS.md) | BS-001 2A pasirengimas |
 | [docs/research/AI-ECONOMICS.md](docs/research/AI-ECONOMICS.md) | AI kaštų modelis |
 
 ## Toliau
 
-1. **BS-005** – viena maža užduotis: OpenAI `gpt-6.2-sol` adapteris (`AI_ADAPTER`), `web_search`, biudžeto guard, prekės kortelė, priėmimas / pastaba. Tada **BS-001 2A** – 3–5 realios prekės ir rezultatų vertinimas.
+1. **BS-006 žmogaus peržiūra** – atidaryti <http://localhost:3100> (arba `:3000` su `pnpm dev`), pamatyti ARNE sportbačius, patikrinti admin korekciją ir slėpimą.
+2. **Krepšelis, checkout, mokėjimai, pristatymas** – atskira užduotis po BS-006 patvirtinimo; iki tol parduotuvė testinė.
+3. **BS-001 2A** – 3–5 realios prekės ir rezultatų vertinimas, kai bus atskirai patvirtintas biudžetas.
 4. **PILOT** – Mariaus / Današo priėmimas ir Sakro Admin atliekamas atnaujinimas.
 
 Projektas privatus. Turinys ir kodas neplatinami be savininko sutikimo.

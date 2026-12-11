@@ -93,6 +93,8 @@ services:
       <<: *common-env
       DATABASE_URL: postgresql://bigsale:bigsale@db:5432/bigsale
       UPLOAD_DIR: /data/uploads
+      # BS-005: realūs AI kvietimai – tik worker'yje, niekada web/API.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     volumes:
       - bigsale-uploads:/data/uploads
     depends_on:

@@ -43,18 +43,26 @@ export default async function AccountPage() {
         className="mt-6 rounded-2xl border border-ink/15 bg-white p-5 sm:p-6"
       >
         <h2 id="lab-heading" className="text-xl font-black tracking-tight">
-          BS-001 laboratorija (eksperimentas)
+          Katalogas ir AI įrankiai
         </h2>
         <p className="mt-1 text-sm text-ink/70">
-          Atskira eksperimentų zona su MOCK AI. Rezultatai nėra produkcijos duomenys ir
-          nepublikuojami. Kasdieniam darbui (prekių įkėlimui) jos nereikia.
+          Kasdienis darbas vyksta kataloge: įkėlus nuotraukas, AI paruošia prekę automatiškai.
+          Laboratorija liko neprivalomas įrankis AI rezultatams peržiūrėti.
         </p>
-        <Link
-          href="/admin/lab"
-          className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-ink px-5 font-black"
-        >
-          Atidaryti laboratoriją
-        </Link>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            href="/admin/products"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-pop-yellow px-5 font-black text-ink ring-2 ring-ink"
+          >
+            Atidaryti katalogą
+          </Link>
+          <Link
+            href="/admin/lab"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-ink px-5 font-black"
+          >
+            Atidaryti AI apdorojimą
+          </Link>
+        </div>
       </section>
     </main>
   );

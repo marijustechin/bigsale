@@ -1,9 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { MediaProcessorService } from '../src/media/media-processor.service';
+import type { AutoIntakeService } from '../src/experiment/auto-intake.service';
 import {
   createAdmin,
   createWorkerTestContext,
@@ -86,11 +87,19 @@ async function createItemWithPhoto(
 
 beforeAll(async () => {
   context = await createWorkerTestContext();
-  processor = new MediaProcessorService(context.prisma, context.env);
+  processor = new MediaProcessorService(context.prisma, context.env, {
+    maybeProcess: async () => undefined,
+  } as unknown as AutoIntakeService);
 });
 
 afterAll(async () => {
   await context.prisma.$disconnect();
+});
+
+// The test database is shared between files: start every test from a clean
+// state instead of relying on whichever file ran before.
+beforeEach(async () => {
+  await resetWorkerDatabase(context.prisma);
 });
 
 afterEach(async () => {

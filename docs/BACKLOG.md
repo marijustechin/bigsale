@@ -1,7 +1,7 @@
 # BACKLOG.md
 
 > **Funkcijos ir idėjos.** Prioritetai – hipotezės, ne įsipareigojimai. Produkto tiesa – `PRODUCT.md`.
-> **Versija:** 2.2 · **Data:** 2026-12-11
+> **Versija:** 2.3 · **Data:** 2026-12-11
 
 ---
 
@@ -13,7 +13,7 @@
 | B-002 | AI aprašymai ir atributai | P0 | BS-001 |
 | B-003 | AI rinkos kainų tyrimas | P0 | BS-001 |
 | B-004 | Fotografavimo sąsaja | P0 | Mobile capture |
-| B-005 | Katalogas ir patraukli parduotuvė | P0 | Prototipas |
+| B-005 | Katalogas ir patraukli parduotuvė | P0 | Realizuota BS-006: Modern Pop v2 vitrina su realiomis prekėmis |
 | B-006 | Prekių vietos ir identifikavimas | P0 | Grupės ID / QR |
 | B-007 | Krepšelis, užsakymai, mokėjimai | P0 | Fazė 1 |
 | B-008 | **Vidinė** kainų istorija | P0 | Nuo pirmos dienos; nepublikojama |
@@ -37,8 +37,10 @@
 | B-026 | Svarbūs defektai virš CTA | P0 | Prieš pirkimo veiksmą |
 | B-027 | Admin intake UI | P0 | Kamera / galerija, kelios nuotraukos, „kitas“ |
 | B-028 | BS-001 laboratorija | P0 | Realizuota: run'ai, šaltiniai, kaštai, mock adapteris. **Etalonas, A/B/C ir anketos – neprivalomi (D-040)**; toliau – BS-005 OpenAI adapteris ir prekės kortelė |
-| B-029 | OpenAI adapteris + biudžeto guard | P0 | `gpt-6.2-sol`, `web_search`, `AI_ENABLED` |
+| B-029 | OpenAI adapteris + biudžeto guard | P0 | Realizuota (BS-005): `gpt-6.2-sol`, `web_search`, `AI_ENABLED`, rezervacija prieš kvietimą (D-041). Realus ARNE paleidimas atliktas 2026-12-11, promptas užšaldytas (D-042) |
 | B-030 | Nuotraukų rikiavimo UX horizontalioje peržiūroje | P3 | „Aukštyn/Žemyn“ nelogiški horizontaliame tinklelyje; ateityje drag & drop arba pagrindinės nuotraukos pasirinkimas. Užregistruota 2026-12-11, dabar netaisoma. |
+| B-031 | Prekių katalogas ir vitrina | P0 | Realizuota BS-006: `products`, automatinis AI po įkėlimo, publikavimo vartai, `/`, `/prekes`, `/prekes/[id]` |
+| B-032 | Admin katalogo korekcija ir slėpimas | P0 | Realizuota BS-006: `/admin/products`, `/admin/products/[id]`, `PUT` / `PATCH status` |
 
 P0 – pagrindas ir pirmi bandymai. P1 – komerciniam paleidimui. P2 – augimas. P3 – vėliau.
 
