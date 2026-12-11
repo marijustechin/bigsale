@@ -1,161 +1,41 @@
-Git evidence (BS-003)
-=====================
+Git evidence (BS-003 account/password update, 2026-12-11)
+=======================================================
 
 $ git log --oneline -3
-bdae9d9 docs(bs-003): record implementation, decisions and acceptance evidence
-c3f4904 feat(bs-003): implement admin intake with auth, uploads and media processing
-097357c docs(bs-002): close task as done after human approval
+1966fdc docs(bs-003): document account and password change evidence
+e8ba66c feat(bs-003): add account password change with session revocation
+f147562 docs(deploy): add PILOT requirements for sdr-node
 
-$ git diff --stat 097357c..HEAD
-.env.example                                       |    32 +-
- .gitignore                                         |     3 +
- AGENTS.md                                          |    13 +-
- Dockerfile                                         |     1 +
- README.md                                          |    83 +-
- apps/api/package.json                              |     6 +-
- apps/api/src/app.factory.ts                        |    26 +-
- apps/api/src/app.module.ts                         |    22 +-
- apps/api/src/audit/audit.module.ts                 |     9 +
- apps/api/src/audit/audit.service.ts                |    45 +
- apps/api/src/auth/admin-auth.guard.ts              |    47 +
- apps/api/src/auth/auth.controller.ts               |    76 +
- apps/api/src/auth/auth.module.ts                   |    22 +
- apps/api/src/auth/auth.service.ts                  |    88 +
- apps/api/src/auth/auth.types.ts                    |     5 +
- apps/api/src/auth/csrf.guard.ts                    |    37 +
- apps/api/src/auth/login-rate-limit.service.ts      |    55 +
- apps/api/src/auth/session-cookie.ts                |    45 +
- apps/api/src/auth/session.service.ts               |    95 +
- apps/api/src/common/all-exceptions.filter.ts       |     5 +
- apps/api/src/common/api-error.ts                   |    61 +
- apps/api/src/common/fastify-augmentation.ts        |     9 +
- apps/api/src/common/public.decorator.ts            |     6 +
- apps/api/src/common/request.util.ts                |    38 +
- apps/api/src/common/zod-validation.pipe.ts         |    16 +-
- apps/api/src/database/database.module.ts           |     3 +-
- apps/api/src/intake/intake.controller.ts           |   117 +
- apps/api/src/intake/intake.mappers.ts              |    51 +
- apps/api/src/intake/intake.module.ts               |    11 +
- apps/api/src/intake/intake.service.ts              |   291 +
- apps/api/src/main.ts                               |     5 +-
- apps/api/src/media/image-inspection.ts             |   123 +
- apps/api/src/media/media.constants.ts              |    27 +
- apps/api/src/media/media.module.ts                 |     9 +
- apps/api/src/media/storage.service.ts              |    98 +
- apps/api/src/media/upload.service.ts               |   233 +
- apps/api/src/modules/health/health.controller.ts   |     2 +
- apps/api/src/queue/queue.constants.ts              |     6 +
- apps/api/src/queue/queue.module.ts                 |    23 +
- apps/api/src/queue/queue.service.ts                |    71 +
- apps/api/test/auth.test.ts                         |   240 +
- apps/api/test/health.test.ts                       |     9 +-
- apps/api/test/helpers/test-app.ts                  |   190 +
- apps/api/test/intake.test.ts                       |   521 +
- apps/api/test/media.test.ts                        |   227 +
- apps/api/test/zod-validation.pipe.test.ts          |     5 +
- apps/api/vitest.config.mts                         |    11 +
- .../(protected)/items/[id]/item-detail-view.tsx    |   255 +
- apps/web/app/admin/(protected)/items/[id]/page.tsx |    57 +
- .../admin/(protected)/items/new/intake-form.tsx    |   624 ++
- apps/web/app/admin/(protected)/items/new/page.tsx  |    26 +
- apps/web/app/admin/(protected)/layout.tsx          |    35 +
- apps/web/app/admin/{ => (protected)}/page.tsx      |    41 +-
- apps/web/app/admin/layout.tsx                      |     2 +-
- apps/web/app/admin/login/login-form.tsx            |   110 +
- apps/web/app/admin/login/page.tsx                  |    48 +
- apps/web/app/api/[...path]/route.ts                |   141 +
- apps/web/app/page.tsx                              |     5 +-
- apps/web/components/health-status.tsx              |   104 +-
- apps/web/components/items-list.tsx                 |   100 +
- apps/web/components/items-panel.tsx                |    84 +
- apps/web/components/logout-button.tsx              |    35 +
- apps/web/components/status-badge.tsx               |    12 +
- apps/web/lib/api.ts                                |    29 +
- apps/web/lib/items.ts                              |    37 +
- apps/web/lib/labels.ts                             |    42 +
- apps/web/lib/session.ts                            |    45 +
- apps/web/next.config.ts                            |    22 +
- apps/web/proxy.ts                                  |    30 +
- apps/worker/package.json                           |     7 +-
- apps/worker/src/media/media-processor.service.ts   |   150 +
- apps/worker/src/media/media.constants.ts           |     6 +
- apps/worker/src/media/photo-processor.ts           |   116 +
- apps/worker/src/prisma.service.ts                  |    15 +
- apps/worker/src/queue.service.ts                   |    21 +-
- apps/worker/src/storage.ts                         |    25 +
- apps/worker/src/worker.module.ts                   |     4 +
- apps/worker/test/helpers/test-context.ts           |    55 +
- apps/worker/test/media-processor.test.ts           |   241 +
- apps/worker/test/photo-processor.test.ts           |   166 +
- apps/worker/vitest.config.mts                      |    19 +
- docker-compose.yml                                 |    18 +-
- docs/ARCHITECTURE.md                               |   198 +-
- docs/DECISIONS.md                                  |    11 +-
- docs/GLOSSARY.md                                   |     5 +
- docs/QUALITY.md                                    |    12 +-
- docs/ROADMAP.md                                    |     2 +-
- docs/evidence/BS-003/admin-capture-desktop.png     |   Bin 0 -> 45908 bytes
- docs/evidence/BS-003/admin-capture-mobile.png      |   Bin 0 -> 52716 bytes
- docs/evidence/BS-003/admin-desktop-dashboard.png   |   Bin 0 -> 62640 bytes
- docs/evidence/BS-003/admin-item-mobile.png         |   Bin 0 -> 54563 bytes
- docs/evidence/BS-003/admin-mobile-dashboard.png    |   Bin 0 -> 53992 bytes
- docs/evidence/BS-003/config-guards.txt             |    19 +
- docs/evidence/BS-003/db-samples.txt                |    28 +
- docs/evidence/BS-003/docker-compose-ps.txt         |     6 +
- docs/evidence/BS-003/docker-lan.txt                |    17 +
- docs/evidence/BS-003/docker-ports.txt              |    19 +
- docs/evidence/BS-003/docker-required-env.txt       |    12 +
- docs/evidence/BS-003/docker-restart.txt            |    27 +
- docs/evidence/BS-003/e2e.txt                       |   114 +
- docs/evidence/BS-003/exif.txt                      |    13 +
- docs/evidence/BS-003/lan-browser.txt               |     5 +
- docs/evidence/BS-003/lighthouse-admin.json         | 10066 +++++++++++++++++++
- docs/evidence/BS-003/lighthouse-login.json         |  9866 ++++++++++++++++++
- docs/evidence/BS-003/lighthouse-new.json           |  9844 ++++++++++++++++++
- docs/evidence/BS-003/lighthouse.txt                |    16 +
- docs/evidence/BS-003/oversize.txt                  |    16 +
- docs/evidence/BS-003/pnpm-check.txt                |   239 +
- docs/evidence/BS-003/pnpm-install.txt              |     4 +
- docs/evidence/BS-003/seed-guards.txt               |    38 +
- docs/tasks/BS-003-ADMIN-INTAKE.md                  |   124 +-
- eslint.config.mjs                                  |     1 +
- package.json                                       |    10 +-
- packages/config/src/index.ts                       |   104 +-
- packages/config/test/env.test.ts                   |    80 +-
- packages/contracts/package.json                    |     5 +
- packages/contracts/src/client.ts                   |   239 +
- packages/contracts/src/index.ts                    |   154 +
- packages/contracts/test/contracts.test.ts          |   165 +
- packages/db/package.json                           |     6 +-
- .../migration.sql                                  |   129 +
- packages/db/prisma/schema.prisma                   |   110 +
- packages/db/src/index.ts                           |    12 +-
- packages/db/src/seed-admin.ts                      |    41 +
- packages/db/src/seed.ts                            |     6 +-
- packages/db/src/test-prepare.ts                    |    61 +
- packages/db/src/test-reset.ts                      |    28 +
- packages/security/package.json                     |    22 +
- packages/security/src/constants.ts                 |    67 +
- packages/security/src/index.ts                     |    18 +
- packages/security/src/password.ts                  |    25 +
- packages/security/src/session.ts                   |    62 +
- packages/security/test/security.test.ts            |    87 +
- packages/security/tsconfig.build.json              |    10 +
- packages/security/tsconfig.json                    |     8 +
- packages/security/vitest.config.mts                |     8 +
- playwright.config.ts                               |    57 +-
- pnpm-lock.yaml                                     |   197 +-
- tests/e2e/a11y.spec.ts                             |   119 +
- tests/e2e/admin.spec.ts                            |    35 -
- tests/e2e/auth.spec.ts                             |    45 +
- tests/e2e/fixtures/not-an-image.jpg                |     1 +
- tests/e2e/fixtures/photo-1.jpg                     |   Bin 0 -> 17629 bytes
- tests/e2e/fixtures/photo-2.jpg                     |   Bin 0 -> 17743 bytes
- tests/e2e/fixtures/photo-3.jpg                     |   Bin 0 -> 12794 bytes
- tests/e2e/global-setup.ts                          |   127 +
- tests/e2e/helpers.ts                               |    24 +
- tests/e2e/intake.spec.ts                           |   148 +
- 148 files changed, 38439 insertions(+), 318 deletions(-)
+$ git diff --stat f147562..HEAD
+AGENTS.md                                          |    2 +-
+ README.md                                          |    9 +-
+ apps/api/src/auth/auth.controller.ts               |   24 +
+ apps/api/src/auth/auth.service.ts                  |   56 +-
+ apps/api/test/password.test.ts                     |  183 +
+ .../(protected)/account/change-password-form.tsx   |  263 +
+ apps/web/app/admin/(protected)/account/page.tsx    |   41 +
+ .../admin/(protected)/items/new/intake-form.tsx    |    9 +-
+ apps/web/app/admin/(protected)/layout.tsx          |    6 +
+ docs/ARCHITECTURE.md                               |   24 +-
+ docs/DECISIONS.md                                  |    3 +-
+ docs/GLOSSARY.md                                   |    2 +
+ docs/QUALITY.md                                    |    7 +-
+ docs/ROADMAP.md                                    |    2 +-
+ docs/deploy/PILOT-DEPLOYMENT.md                    |   13 +-
+ docs/evidence/BS-003/admin-account-desktop.png     |  Bin 0 -> 41990 bytes
+ docs/evidence/BS-003/admin-account-mobile.png      |  Bin 0 -> 36141 bytes
+ docs/evidence/BS-003/e2e.txt                       |  103 +-
+ docs/evidence/BS-003/lighthouse-account.json       | 9891 ++++++++++++++++++++
+ docs/evidence/BS-003/lighthouse.txt                |    3 +-
+ docs/evidence/BS-003/password-change.txt           |   19 +
+ docs/evidence/BS-003/pnpm-check.txt                |  243 +-
+ docs/tasks/BS-003-ADMIN-INTAKE.md                  |   75 +-
+ packages/contracts/src/client.ts                   |   20 +-
+ packages/contracts/src/index.ts                    |   26 +
+ packages/contracts/test/contracts.test.ts          |   41 +
+ tests/e2e/a11y.spec.ts                             |   10 +
+ tests/e2e/zz-account.spec.ts                       |   84 +
+ 28 files changed, 10957 insertions(+), 202 deletions(-)
 
 Tracked .env? 
 no
