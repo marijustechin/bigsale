@@ -29,7 +29,10 @@ const TEST_ENV: ApiEnv = {
 };
 
 const queryRaw = vi.fn();
-const queueOverride = { sendMediaProcess: vi.fn(async () => undefined) };
+const queueOverride = {
+  sendMediaProcess: vi.fn(async () => undefined),
+  sendExperimentRun: vi.fn(async () => undefined),
+};
 
 async function createTestApplication(): Promise<NestFastifyApplication> {
   const moduleRef = await Test.createTestingModule({

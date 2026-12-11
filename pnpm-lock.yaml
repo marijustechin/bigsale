@@ -136,6 +136,9 @@ importers:
       '@bigsale/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@bigsale/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@bigsale/db':
         specifier: workspace:*
         version: link:../../packages/db

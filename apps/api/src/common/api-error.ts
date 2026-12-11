@@ -58,4 +58,36 @@ export const apiErrors = {
       ERROR_CODES.PROCESSING_FAILED,
       'Nepavyko pradėti apdorojimo. Bandykite dar kartą.',
     ),
+  intakeItemNotReady: (): ApiHttpError =>
+    new ApiHttpError(
+      409,
+      ERROR_CODES.INTAKE_ITEM_NOT_READY,
+      'Prekė dar neparuošta eksperimentui – nuotraukos turi būti apdorotos.',
+    ),
+  experimentItemExists: (): ApiHttpError =>
+    new ApiHttpError(
+      409,
+      ERROR_CODES.EXPERIMENT_ITEM_EXISTS,
+      'Šiai prekei eksperimentas jau sukurtas.',
+    ),
+  groundTruthNotLocked: (): ApiHttpError =>
+    new ApiHttpError(
+      409,
+      ERROR_CODES.GROUND_TRUTH_NOT_LOCKED,
+      'Pirma užfiksuokite ir užrakinkite etaloną.',
+    ),
+  groundTruthAlreadyLocked: (): ApiHttpError =>
+    new ApiHttpError(
+      409,
+      ERROR_CODES.GROUND_TRUTH_ALREADY_LOCKED,
+      'Etalonas užrakintas ir nebegali būti keičiamas.',
+    ),
+  runNotFound: (): ApiHttpError =>
+    new ApiHttpError(404, ERROR_CODES.RUN_NOT_FOUND, 'Paleidimas nerastas.'),
+  runNotEvaluable: (): ApiHttpError =>
+    new ApiHttpError(
+      409,
+      ERROR_CODES.RUN_NOT_EVALUABLE,
+      'Vertinti galima tik sėkmingai pasibaigusį paleidimą.',
+    ),
 };

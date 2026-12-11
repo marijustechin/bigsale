@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { requireAdminSession } from '../../../../lib/session';
 import { ChangePasswordForm } from './change-password-form';
 
@@ -35,6 +36,25 @@ export default async function AccountPage() {
           prisijungimai bus atjungti.
         </p>
         <ChangePasswordForm />
+      </section>
+
+      <section
+        aria-labelledby="lab-heading"
+        className="mt-6 rounded-2xl border border-ink/15 bg-white p-5 sm:p-6"
+      >
+        <h2 id="lab-heading" className="text-xl font-black tracking-tight">
+          BS-001 laboratorija (eksperimentas)
+        </h2>
+        <p className="mt-1 text-sm text-ink/70">
+          Atskira eksperimentų zona su MOCK AI. Rezultatai nėra produkcijos duomenys ir
+          nepublikuojami. Kasdieniam darbui (prekių įkėlimui) jos nereikia.
+        </p>
+        <Link
+          href="/admin/lab"
+          className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-ink px-5 font-black"
+        >
+          Atidaryti laboratoriją
+        </Link>
       </section>
     </main>
   );

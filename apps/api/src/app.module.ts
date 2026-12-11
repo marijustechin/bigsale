@@ -4,13 +4,14 @@ import { ApiConfigModule } from './config/api-config.module';
 import { DatabaseModule } from './database/database.module';
 import { AuditModule } from './audit/audit.module';
 import { QueueModule } from './queue/queue.module';
-import type { MediaQueue } from './queue/queue.service';
+import type { AppQueue } from './queue/queue.service';
 import { AuthModule } from './auth/auth.module';
+import { ExperimentsModule } from './experiments/experiments.module';
 import { IntakeModule } from './intake/intake.module';
 import { HealthModule } from './modules/health/health.module';
 
 export interface AppModuleOptions {
-  queueOverride?: MediaQueue;
+  queueOverride?: AppQueue;
 }
 
 @Module({})
@@ -25,6 +26,7 @@ export class AppModule {
         QueueModule.forRoot(options.queueOverride),
         AuthModule,
         IntakeModule,
+        ExperimentsModule,
         HealthModule,
       ],
     };

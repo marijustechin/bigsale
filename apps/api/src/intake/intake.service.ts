@@ -13,7 +13,7 @@ import { AuditService } from '../audit/audit.service';
 import type { AdminPrincipal } from '../auth/auth.types';
 import { apiErrors } from '../common/api-error';
 import { PrismaService } from '../database/prisma.service';
-import { QueueService, type MediaQueue } from '../queue/queue.service';
+import { QueueService, type AppQueue } from '../queue/queue.service';
 import { StorageService } from '../media/storage.service';
 import { parseItemFields, UploadService } from '../media/upload.service';
 import { toItemDetail, toItemSummary, type ItemWithPhotos } from './intake.mappers';
@@ -42,7 +42,7 @@ export class IntakeService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(UploadService) private readonly uploads: UploadService,
     @Inject(StorageService) private readonly storage: StorageService,
-    @Inject(QueueService) private readonly queue: MediaQueue,
+    @Inject(QueueService) private readonly queue: AppQueue,
     @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
@@ -78,38 +78,43 @@ export class IntakeService {
 
       let created: ItemWithPhotos;
       try {
-        created = await this.prisma.$transaction(async (tx) => {
-          await tx.intakeItem.create({
-            data: {
-              id: itemId,
-              createdBy: actor.userId,
-              clientRequestId: idempotencyKey,
-              status: 'processing',
-              barcode: fields.barcode,
-              condition: fields.condition,
-              physicalCheck: fields.physicalCheck,
-              costCents: fields.costCents,
-            },
-          });
-          await tx.intakePhoto.createMany({
-            data: plannedPhotos.map((photo) => ({
-              id: photo.id,
-              itemId,
-              storageKey: this.storage.finalKey(itemId, photo.id, photo.file.extension),
-              mimeType: photo.file.mimeType,
-              bytes: photo.file.bytes,
-              width: photo.file.width,
-              height: photo.file.height,
-              checksumSha256: photo.file.checksumSha256,
-              sortOrder: photo.sortOrder,
-              status: 'pending',
-            })),
-          });
-          return tx.intakeItem.findUniqueOrThrow({
-            where: { id: itemId },
-            include: { photos: { orderBy: { sortOrder: 'asc' } } },
-          });
-        });
+        // A cold Prisma engine may need more than the 2 s default to acquire
+        // its first connection; the write itself stays atomic either way.
+        created = await this.prisma.$transaction(
+          async (tx) => {
+            await tx.intakeItem.create({
+              data: {
+                id: itemId,
+                createdBy: actor.userId,
+                clientRequestId: idempotencyKey,
+                status: 'processing',
+                barcode: fields.barcode,
+                condition: fields.condition,
+                physicalCheck: fields.physicalCheck,
+                costCents: fields.costCents,
+              },
+            });
+            await tx.intakePhoto.createMany({
+              data: plannedPhotos.map((photo) => ({
+                id: photo.id,
+                itemId,
+                storageKey: this.storage.finalKey(itemId, photo.id, photo.file.extension),
+                mimeType: photo.file.mimeType,
+                bytes: photo.file.bytes,
+                width: photo.file.width,
+                height: photo.file.height,
+                checksumSha256: photo.file.checksumSha256,
+                sortOrder: photo.sortOrder,
+                status: 'pending',
+              })),
+            });
+            return tx.intakeItem.findUniqueOrThrow({
+              where: { id: itemId },
+              include: { photos: { orderBy: { sortOrder: 'asc' } } },
+            });
+          },
+          { maxWait: 10_000, timeout: 15_000 },
+        );
       } catch (error: unknown) {
         if (isUniqueViolation(error)) {
           const raced = await this.findByIdempotency(actor.userId, idempotencyKey);

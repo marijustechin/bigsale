@@ -14,7 +14,7 @@ async function main(): Promise<void> {
   const prisma = new PrismaClient({ datasourceUrl: testUrl });
   try {
     await prisma.$executeRawUnsafe(
-      'TRUNCATE TABLE "audit_log", "admin_sessions", "intake_photos", "intake_items", "admin_users" RESTART IDENTITY CASCADE',
+      'TRUNCATE TABLE "exp_evaluations", "exp_runs", "exp_ground_truth", "exp_items", "audit_log", "admin_sessions", "intake_photos", "intake_items", "admin_users" RESTART IDENTITY CASCADE',
     );
     console.log(`Testinė DB išvalyta: ${databaseName}`);
   } finally {

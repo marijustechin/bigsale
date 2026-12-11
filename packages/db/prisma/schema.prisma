@@ -38,6 +38,25 @@ enum ItemCondition {
   for_parts
 }
 
+enum ExperimentMode {
+  A
+  B
+  C
+}
+
+enum ExperimentRunStatus {
+  queued
+  running
+  succeeded
+  failed
+}
+
+enum EvaluationVerdict {
+  PUBLISH
+  CORRECTION_REQUIRED
+  REJECT
+}
+
 model AdminUser {
   id           String         @id @default(uuid()) @db.Uuid
   email        String         @unique
@@ -46,6 +65,7 @@ model AdminUser {
   updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   sessions     AdminSession[]
   items        IntakeItem[]
+  experiments  ExperimentItem[] @relation("ExperimentCreator")
   auditEntries AuditLog[]     @relation("AuditActor")
 
   @@map("admin_users")
@@ -81,6 +101,7 @@ model IntakeItem {
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   photos          IntakePhoto[]
+  experiment      ExperimentItem?
 
   @@unique([createdBy, clientRequestId])
   @@index([createdBy, createdAt(sort: Desc)])
@@ -124,4 +145,99 @@ model AuditLog {
   @@index([createdAt(sort: Desc)])
   @@index([entityType, entityId])
   @@map("audit_log")
+}
+
+/// BS-004 experiment item. 1:1 with an existing BS-003 intake item: the
+/// laboratory reuses the same photos and never copies or publishes anything.
+model ExperimentItem {
+  id           String   @id @default(uuid()) @db.Uuid
+  intakeItemId String   @unique @map("intake_item_id") @db.Uuid
+  intakeItem   IntakeItem @relation(fields: [intakeItemId], references: [id], onDelete: Restrict)
+  category     String
+  titleHint    String?  @map("title_hint")
+  createdBy    String   @map("created_by") @db.Uuid
+  creator      AdminUser @relation("ExperimentCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  groundTruth  ExperimentGroundTruth?
+  runs         ExperimentRun[]
+
+  @@index([createdBy, createdAt(sort: Desc)])
+  @@map("exp_items")
+}
+
+/// Independent human reference recorded before any run. Locked once; the lock
+/// is irreversible and the record never enters any AI payload.
+model ExperimentGroundTruth {
+  id               String   @id @default(uuid()) @db.Uuid
+  expItemId        String   @unique @map("exp_item_id") @db.Uuid
+  item             ExperimentItem @relation(fields: [expItemId], references: [id], onDelete: Cascade)
+  model            String
+  manufacturer     String?
+  attributes       Json     @default("{}")
+  condition        String?
+  defects          String?
+  included         String?
+  marketPriceCents Int?     @map("market_price_cents")
+  priceSources     Json     @default("[]") @map("price_sources")
+  safetyFlags      Json     @default("[]") @map("safety_flags")
+  evaluator        String
+  recordedAt       DateTime @map("recorded_at") @db.Timestamptz(6)
+  lockedAt         DateTime? @map("locked_at") @db.Timestamptz(6)
+
+  @@map("exp_ground_truth")
+}
+
+/// Append-only run history: every attempt is a new row. Cost fields live on the
+/// run itself (BS-004 simplification S1) instead of a separate exp_costs table.
+model ExperimentRun {
+  id              String   @id @default(uuid()) @db.Uuid
+  expItemId       String   @map("exp_item_id") @db.Uuid
+  item            ExperimentItem @relation(fields: [expItemId], references: [id], onDelete: Cascade)
+  mode            ExperimentMode
+  attempt         Int
+  status          ExperimentRunStatus @default(queued)
+  provider        String
+  modelId         String   @map("model_id")
+  promptVersion   String   @map("prompt_version")
+  parameters      Json     @default("{}")
+  inputSnapshot   Json     @map("input_snapshot")
+  output          Json?
+  error           String?
+  startedAt       DateTime? @map("started_at") @db.Timestamptz(6)
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz(6)
+  durationMs      Int?     @map("duration_ms")
+  inputTokens     Int?     @map("input_tokens")
+  outputTokens    Int?     @map("output_tokens")
+  reasoningTokens Int?     @map("reasoning_tokens")
+  searchCalls     Int?     @map("search_calls")
+  costMicroUsd    Int?     @map("cost_micro_usd")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  evaluation      ExperimentEvaluation?
+
+  @@unique([expItemId, mode, attempt])
+  @@index([expItemId, mode, attempt(sort: Desc)])
+  @@map("exp_runs")
+}
+
+/// One human evaluation per run. Critical factual and critical safety errors
+/// are separate lists; either can produce a REJECT verdict.
+model ExperimentEvaluation {
+  id                    String   @id @default(uuid()) @db.Uuid
+  runId                 String   @unique @map("run_id") @db.Uuid
+  run                   ExperimentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  verdict               EvaluationVerdict
+  commercialScore       Int      @map("commercial_score")
+  lithuanianScore       Int      @map("lithuanian_score")
+  identificationOk      Boolean  @map("identification_ok")
+  attributesOk          Boolean  @map("attributes_ok")
+  priceOk               Boolean  @map("price_ok")
+  criticalFactualErrors Json     @default("[]") @map("critical_factual_errors")
+  criticalSafetyErrors  Json     @default("[]") @map("critical_safety_errors")
+  noncriticalErrors     Json     @default("[]") @map("noncritical_errors")
+  notes                 String?
+  evaluator             String
+  evaluatedAt           DateTime @map("evaluated_at") @db.Timestamptz(6)
+
+  @@map("exp_evaluations")
 }

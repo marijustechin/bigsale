@@ -11,6 +11,11 @@ import type { WorkerEnv } from '@bigsale/config';
 import { WORKER_CONFIG } from './config';
 import { MediaProcessorService } from './media/media-processor.service';
 import { MEDIA_QUEUE, type MediaJobData } from './media/media.constants';
+import { ExperimentProcessorService } from './experiment/experiment-processor.service';
+import {
+  EXPERIMENT_QUEUE,
+  type ExperimentJobData,
+} from './experiment/experiment.constants';
 
 const SMOKE_JOB = 'system.noop';
 
@@ -26,6 +31,7 @@ export class QueueService implements OnApplicationBootstrap, OnApplicationShutdo
   constructor(
     @Inject(WORKER_CONFIG) env: WorkerEnv,
     @Inject(MediaProcessorService) private readonly media: MediaProcessorService,
+    @Inject(ExperimentProcessorService) private readonly experiments: ExperimentProcessorService,
   ) {
     this.boss = new PgBoss({
       connectionString: env.DATABASE_URL,
@@ -62,6 +68,21 @@ export class QueueService implements OnApplicationBootstrap, OnApplicationShutdo
         await this.media.processItem(job.data.itemId, job.data.requestId);
       }
     });
+
+    // No automatic retries: a failed run stays in history and a new attempt is
+    // started explicitly from the laboratory.
+    await this.boss.createQueue(EXPERIMENT_QUEUE, { retryLimit: 0 });
+    await this.boss.work<ExperimentJobData>(
+      EXPERIMENT_QUEUE,
+      async (jobs: Job<ExperimentJobData>[]) => {
+        for (const job of jobs) {
+          this.logger.log(
+            `experiment.run start runId=${job.data.runId} requestId=${job.data.requestId}`,
+          );
+          await this.experiments.processRun(job.data.runId, job.data.requestId);
+        }
+      },
+    );
 
     const requestId = randomUUID();
     await this.boss.send(SMOKE_JOB, { requestId });

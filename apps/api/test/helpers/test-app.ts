@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { ApiEnv } from '@bigsale/config';
 import { hashPassword } from '@bigsale/security';
-import type { MediaQueue } from '../../src/queue/queue.service';
+import type { AppQueue } from '../../src/queue/queue.service';
 import { PrismaService } from '../../src/database/prisma.service';
 import { createApplication } from '../../src/app.factory';
 
@@ -14,7 +14,9 @@ export const TEST_ORIGIN = 'http://localhost:3000';
 
 export interface QueueState {
   sends: { itemId: string; requestId: string }[];
+  experimentSends: { runId: string; requestId: string }[];
   failNext: boolean;
+  failNextExperiment: boolean;
 }
 
 export interface TestContext {
@@ -50,14 +52,26 @@ export async function createTestContext(): Promise<TestContext> {
   await rm(uploadDir, { recursive: true, force: true });
   await mkdir(uploadDir, { recursive: true });
 
-  const queue: QueueState = { sends: [], failNext: false };
-  const queueOverride: MediaQueue = {
+  const queue: QueueState = {
+    sends: [],
+    experimentSends: [],
+    failNext: false,
+    failNextExperiment: false,
+  };
+  const queueOverride: AppQueue = {
     sendMediaProcess: async (itemId, requestId) => {
       if (queue.failNext) {
         queue.failNext = false;
         throw new Error('queue unavailable');
       }
       queue.sends.push({ itemId, requestId });
+    },
+    sendExperimentRun: async (runId, requestId) => {
+      if (queue.failNextExperiment) {
+        queue.failNextExperiment = false;
+        throw new Error('queue unavailable');
+      }
+      queue.experimentSends.push({ runId, requestId });
     },
   };
 
@@ -71,7 +85,7 @@ export async function createTestContext(): Promise<TestContext> {
 
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "audit_log", "admin_sessions", "intake_photos", "intake_items", "admin_users" RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE "exp_evaluations", "exp_runs", "exp_ground_truth", "exp_items", "audit_log", "admin_sessions", "intake_photos", "intake_items", "admin_users" RESTART IDENTITY CASCADE',
   );
 }
 
