@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 4.6 · **Data:** 2026-12-12 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota; BS-005 BAIGTA; BS-006 įgyvendinta ir taisyta (v8, workflow, reprocess), laukia žmogaus peržiūros
+> **Versija:** 4.7 · **Data:** 2026-12-12 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota; BS-005 BAIGTA; BS-006 įgyvendinta ir taisyta (v9, workflow, reprocess, safety warnings), laukia žmogaus peržiūros
 
 ---
 
@@ -210,10 +210,10 @@ tests/e2e/                  # Playwright + axe
 
 **Taisyklės:**
 - Vienas `products` įrašas vienai `intake_items` prekei; pakartotinis AI apdorojimas neduoda dublikato.
-- Automatinis publikavimas tik praėjus `evaluateProductPublication`: pavadinimas, aprašymas, kategorija, kaina > 0, bent viena nuotrauka, būklė (AI arba žmogaus), 0 saugos vėliavų, nėra būtinų trūkstamų faktų.
-- Administratorius gali koreguoti pirkėjo laukus ir slėpti / skelbti; saugos vėliavos blokuoja publikavimą.
+- Automatinis publikavimas tik praėjus `evaluateProductPublication`: pavadinimas, aprašymas, kategorija, kaina > 0, bent viena nuotrauka, būklė (AI arba žmogaus), nėra `blockingIssue`, nėra būtinų trūkstamų faktų. Įprasti `safetyFlags` neblokuoja.
+- Administratorius gali koreguoti pirkėjo laukus ir slėpti / skelbti; blokuoja tik LLM `blockingIssue` (konkreti nesaugi / draudžiama prekė), ne įprasti įspėjimai.
 - Automatinis `draft` gali būti atnaujintas nauju AI bandymu (`POST /api/admin/items/:id/reprocess`) ir publikuojamas tik praėjęs vartus. `manually_edited_at` apsaugo administratoriaus korekcijas nuo perrašymo.
-- Viešas `/api/store/*` DTO **neapima** `internal_notes`, `sources`, `warnings`, `missingInformation`, `safetyFlags` ar kaštų.
+- Viešas `/api/store/*` DTO **neapima** `internal_notes`, `sources`, `warnings`, `missingInformation`, `blockingIssue` ar kaštų; `safetyFlags` atskirai rodomi kaip `safetyWarnings`.
 - `status=hidden` – prekė nerodoma vitrinoje, bet įrašas ir istorija lieka.
 
 ### 6.4 Commerce (vėliau)
@@ -237,13 +237,13 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 4. **Extract** – struktūruoti atributai su šaltiniais ir pasitikėjimu.
 5. **Price** – pasiūlymas pagal kompus ir savininko politiką.
 6. **Validate** – vartai: identitetas, faktai, sauga, kaina, kategorija, nuotraukos.
-7. **Publish** – BS-006: automatiškai su vartais (D-043); saugos abejonė ar būtino fakto trūkumas palieka `draft`.
+7. **Publish** – BS-006: automatiškai su vartais (D-043 / D-045); būtino fakto trūkumas arba LLM `blockingIssue` palieka `draft`; įprasti saugos įspėjimai neblokuoja.
 
 ### 7.1 OpenAI adapteris
 
 - Modelis: **`gpt-6.2-sol`** (`LLM_MODEL`); `AI_ENABLED=true` parenka `OpenAiAiAdapter`, `false` – mock. Kito pasirinkimo nėra.
 - Responses API (`POST {OPENAI_BASE_URL}/responses`): `input_text` + `input_image` (`detail: high`), `store: false`.
-- `text.format` – `json_schema` su `strict: true`; schema atitinka `AiRunOutputSchema` (`packages/contracts`). Promptas `openai-intake-v8`: kai prekė matoma, `condition` privalo būti vizualaus vertinimo tekstas; schema neleidžia `null`. Paslėpti defektai – atskiras `missingInformation` klausimas.
+- `text.format` – `json_schema` su `strict: true`; schema atitinka `AiRunOutputSchema` (`packages/contracts`). Promptas `openai-intake-v9`: kai prekė matoma, `condition` privalo būti vizualaus vertinimo tekstas; schema neleidžia `null`. `safetyFlags` – pirkėjo įspėjimai, ne vartai; blokuoja tik LLM `blockingIssue`. Paslėpti defektai – atskiras `missingInformation` klausimas.
 - `web_search` įrankis; `searchCalls` skaičiuojamas iš `web_search_call` elementų, šaltiniai – iš `url_citation` annotacijų.
 - `max_output_tokens` ir `reasoning.effort` – konfigūruojami; jie yra kietosios kašto ribos.
 - Rakto ir modelio nustatymai – tik worker'yje (`WorkerEnv`); API ir web jų negauna.

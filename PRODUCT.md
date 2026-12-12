@@ -161,8 +161,9 @@ Metrikos skaičiuojamos atskirai. Kritinių klaidų tikslas – **0 tolerancijos
 
 ✅ Saugos abejonė = neparduodama. Žyma „dalims“ nesuteikia leidimo parduoti nesaugią prekę.
 
-- Elektros sauga, baterijos, vaikų, cheminės prekės – griežtesni vartai.
-- Sprendžia saugos taisyklės + žmogus; jokių automatinių išimčių.
+- **Įprastas gaminio saugos įspėjimas** (pvz., „smulkios detalės“, „10+“, „suaugusiojo priežiūra“) nėra saugos abejonė – jis rodomas pirkėjui ir netrukdo parduoti.
+- Elektros sauga, baterijos, vaikų, cheminės prekės – vertinamos konkrečiai pagal prekę, ne pagal kategorijos draudimą.
+- Sprendžia konkretus, pagrįstas saugos defektas + žmogus; jokių automatinių kategorijų išimčių.
 - Prekė su galimu saugos defektu – nurašoma arba utilizuojama, ne „dalims“.
 - Politika peržiūrima su teisininku prieš paleidžiant.
 

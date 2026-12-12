@@ -1023,6 +1023,30 @@
   white-space: pre-line;
 }
 
+.store .safety-warnings {
+  padding: 14px 16px;
+  border: 1.4px solid var(--ink);
+  border-radius: 12px;
+  background: var(--yellow);
+}
+
+.store .safety-warnings h2 {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.store .safety-warnings ul {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
 .store .feature-list {
   display: grid;
   gap: 8px;

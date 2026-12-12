@@ -1,8 +1,8 @@
 # BS-006 · Nuo nuotraukos iki prekės parduotuvėje
 
-> **Užduotis:** įkeltos nuotraukos + trumpa pastaba → AI kortelė → prekė kataloge → reali prekė BigSale vitrinoje. Jei trūksta būtinos informacijos arba yra saugos abejonių – prekė lieka juodraštyje.
-> **Statusas:** **taisyta 2026-12-12; laukia žmogaus peržiūros.** Pirmas realus bandymas (pilkas džemperis) atskleidė `condition = null` problemą – ji išspręsta promptu `openai-intake-v8` ir `reprocess` keliu, džemperis paskelbtas automatiškai. Naujas testinis įkėlimas (šalikas) taip pat automatiškai atsirado parduotuvėje. `pnpm check` ir `pnpm test:e2e` žali.
-> **Priklauso nuo:** BS-003 intake, BS-005 OpenAI adapteris ir užšaldytas `openai-intake-v7` promptas (`BS-005-PROMPT-v7.md`), patvirtintas Modern Pop v2 prototipas.
+> **Užduotis:** įkeltos nuotraukos + trumpa pastaba → AI kortelė → prekė kataloge → reali prekė BigSale vitrinoje. Jei trūksta būtinos informacijos arba LLM nurodo konkretų `blockingIssue` – prekė lieka juodraštyje. Įprasti saugos įspėjimai rodomi pirkėjui ir neblokuoja.
+> **Statusas:** **taisyta 2026-12-12; laukia žmogaus peržiūros.** Pirmas realus bandymas (pilkas džemperis) atskleidė `condition = null` problemą – ji išspręsta promptu `openai-intake-v8` ir `reprocess` keliu. Antras realus bandymas (LEGO) atskleidė, kad bet koks `safetyFlags` sąrašas neteisėtai blokavo publikavimą – tai išspręsta `openai-intake-v9`: įprasti saugos įspėjimai rodomi pirkėjui, o blokuoja tik konkretus LLM `blockingIssue`. Džemperis ir LEGO paskelbti automatiškai, be rankinio publikavimo. `pnpm check` ir `pnpm test:e2e` žali.
+> **Priklauso nuo:** BS-003 intake, BS-005 OpenAI adapteris (v7 istorinis; galioja v9), patvirtintas Modern Pop v2 prototipas.
 > **Nekuriame:** krepšelio, mokėjimų, pristatymo, klientų paskyrų, akcijų, kolekcijų, paieškos indekso, antros laboratorijos, naujų AI eksperimentų.
 
 ---
@@ -25,15 +25,31 @@ Marijus įkėlė pilką džemperį (`5c84e1c6…`, viena nuotrauka, pastaba „D
 - Būklę vertink vizualiai ir visada užpildyk, kai prekė matoma: condition turi būti tavo vertinimo tekstas (pvz., „Vizualiai gera: ...“), o ne null. Jei abejoji dėl defektų, kurių nuotraukoje nesimato, tai įvardyk condition tekste ir klausk atskirai per missingInformation – condition vis tiek užpildyk. null tik tada, kai prekės iš viso nesimato.
 ```
 
-V7 užšaldytas failas (`BS-005-PROMPT-v7.md`) nekeičiamas – tai istorinis etapas. Nuo šiol galioja v8.
+V7 užšaldytas failas (`BS-005-PROMPT-v7.md`) nekeičiamas – tai istorinis etapas. Nuo šiol galioja v9.
+
+### v9 (2026-12-12, po LEGO atvejo)
+
+**Problema:** LEGO konstruktorius su dėžutės įspėjimu „10+, smulkios detalės“ negalėjo būti publikuotas, nes bet koks netuščias `safetyFlags` sąrašas blokavo. Pagal tą pačią taisyklę būtų blokuojami peiliai, žirklės, stiklinės, virduliai ir didelė asortimento dalis. Tai buvo mūsų sugalvota, ne teisinė taisyklė.
+
+**Sprendimas:**
+- `safetyFlags` – tik pirkėjui rodomi įprasti saugos įspėjimai; jie **niekada neblokuoja** publikavimo. PDP rodomas blokas „Saugos įspėjimai“.
+- Blokuoja tik `blockingIssue` – laisvos formos LLM sprendimas konkrečiai nesaugios, draudžiamos ar prekybos reikalavimų neatitinkančios prekės atveju. Jokių kategorijų sąrašų, išimčių ar saugos klasifikatorių.
+- Promptas `openai-intake-v9` prašo LLM vertinti būtent šios prekės kontekstą, o ne taikyti bendrus draudimus.
+
+**Prompt v9 papildymas (tikslus tekstas):**
+
+```text
+- safetyFlags – įprasti pirkėjui rodomi saugos įspėjimai (pvz., „Smulkios detalės“, „10+“, „Suaugusiojo priežiūra“). Jie niekada nėra priežastis nepublikuoti prekės – tiesiog įrašyk juos į kortelę.
+- blockingIssue užpildyk tik tada, kai pats, vertindamas būtent šios prekės kontekstą, nustatai, kad ji nesaugi, draudžiama parduoti arba neatitinka prekybos reikalavimų. Įrašyk konkrečią priežastį; kitu atveju null. Nekurk kategorijų sąrašų ar bendrų draudimų.
+```
 
 ## 1. Siekiamas rezultatas
 
 1. Darbuotojas įkelia 1–8 nuotraukas ir, jei reikia, trumpą pastabą (dydis, būklė, defektas).
 2. Sistema **be laboratorijos** paleidžia AI (režimas C), gauna prekės kortelę.
 3. Kortelė automatiškai išsaugoma kataloge:
-   - **publikojama**, jei yra pavadinimas, aprašymas, kategorija, kaina, bent viena nuotrauka, būklė ir nėra saugos vėliavų;
-   - **juodraštis**, jei ko nors trūksta arba yra saugos abejonių – su aiškiomis priežastimis administratoriui.
+   - **publikojama**, jei yra pavadinimas, aprašymas, kategorija, kaina, bent viena nuotrauka, būklė ir nėra `blockingIssue`;
+   - **juodraštis**, jei ko nors trūksta arba LLM nurodė konkretų draudimą – su aiškiomis priežastimis administratoriui.
 4. Administratorius `/admin/products` gali koreguoti prekę (pavadinimą, aprašymą, kategoriją, būklę, kainą, atributus) ir ją paslėpti / vėl paskelbti.
 5. Pirkėjas `/` ir `/prekes` mato tik realias, paskelbtas prekes; `/prekes/[id]` – nuotraukas, kainą, aprašymą, charakteristikas ir sąžiningą būklę.
 6. **Vidinės AI pastabos, šaltiniai, kainodaros pagrindimas ir trūkstamų faktų klausimai pirkėjui nerodomi.**
@@ -43,9 +59,9 @@ V7 užšaldytas failas (`BS-005-PROMPT-v7.md`) nekeičiamas – tai istorinis et
 - **Viena prekė = vienas `Product` įrašas, susietas 1:1 su `IntakeItem`.** Nuotraukos nekopijuojamos – naudojamos jau apdorotos intake nuotraukos.
 - **Laboratorija lieka įrankiu, ne kasdienio darbo dalimi.** Intake srautas automatiškai sukuria `ExperimentItem` (jei jo dar nėra) ir režimo C run'ą. Run'as – tas pats `experiment.run` kelias, ta pati istorija ir kaštų kontrolė.
 - **AI niekada nerašo į parduotuvę tiesiogiai.** Worker'is validuoja `AiRunOutput`, taiko publikavimo vartus ir tik tada sukuria `Product`; žmogaus korekcija – per API.
-- **Vartai blokuoja tik tai, kas būtina parduoti:** pavadinimas, aprašymas, kategorija, kaina > 0, nuotrauka, būklė (AI arba žmogaus), 0 saugos vėliavų. Neesminiai trūkstami faktai (pvz., modelio kodas) publikuoti netrukdo, bet lieka vidinėse pastabose.
+- **Vartai blokuoja tik tai, kas būtina parduoti:** pavadinimas, aprašymas, kategorija, kaina > 0, nuotrauka, būklė (AI arba žmogaus) ir nėra `blockingIssue`. Įprasti `safetyFlags` neblokuoja – jie rodomi pirkėjui. Neesminiai trūkstami faktai (pvz., modelio kodas) publikuoti netrukdo, bet lieka vidinėse pastabose.
 - **Administratoriaus pakeitimai neperrašomi** vėlesnio AI paleidimo: produktas sukuriamas vieną kartą; pakartotinis apdorojimas nesukuria dublikato.
-- **Pirkėjo DTO neturi vidinių laukų.** `internalNotes`, `sources`, `warnings`, `missingInformation`, `safetyFlags`, kainos šaltinis – tik admin API.
+- **Pirkėjo DTO neturi vidinių laukų.** `internalNotes`, `sources`, `warnings`, `missingInformation`, `blockingIssue`, kainos šaltinis – tik admin API. `safetyFlags` rodomi pirkėjui kaip `safetyWarnings`.
 - **Modern Pop v2** – ta pati paletė, logotipas, prekių tankis ir kortelės; be demo prekių, be krepšelio, be akcijų.
 
 ## 3. Ką keičiame
@@ -89,21 +105,22 @@ Neblokuoja: modelio kodo, medžiagos, komplektacijos ar kito neesminio fakto tr�
 - [x] **2026-12-12 taisymas:** naujas testinis įkėlimas per įprastą admin API/UI automatiškai paskelbtas (`catalog.product_auto_published`, šalikas `94d69aa2…`), be rankinio publikavimo. Testinis šalikas po patikrinimo paslėptas, kad vitrina liktų švari.
 - [x] **2026-12-12 taisymas:** pilkas džemperis `5c84e1c6…` po `reprocess` su v8 automatiškai tapo `published` (`catalog.product_auto_republished`), ne rankiniu būdu.
 - [x] **2026-12-12 taisymas:** admin sąraše matoma pagrindinės nuotraukos miniatiūra ir AI/pirkėjo pavadinimas; būsena – „Apdorojama / Paskelbta / Nepaskelbta“ su konkrečia priežastimi. Nuotraukų apdorojimas nebėra rodomas kaip „Paruošta“.
+- [x] **2026-12-12 taisymas (LEGO):** įprasti `safetyFlags` neblokuoja publikavimo ir rodomi PDP; LEGO `9b7e54e4…` automatiškai paskelbtas po v9 `reprocess`, saugos įspėjimas „Smulkios detalės“ lieka pirkėjui. Blokuoja tik LLM `blockingIssue`.
 
 ## 6. Įrodymai
 
-- `pnpm check` (2026-12-12, po taisymo): `db:test:prepare` + typecheck + lint + **security 16 / contracts 46 / config 9 / API 104 / worker 59** testų + `build` – žalia (`docs/evidence/BS-006/pnpm-check.txt`).
-- `pnpm test:e2e` (2026-12-12, po taisymo): **23 passed** (2,1 min.), įskaitant „nuo nuotraukos iki realios prekės parduotuvėje“ (publikavimas → vitrina → PDP → admin korekcija → slėpimas → grąžinimas), admin sąrašo miniatiūrą/pavadinimą/būseną, 390 px ir axe serious/critical = 0 (`docs/evidence/BS-006/e2e.txt`).
+- `pnpm check` (2026-12-12, po v9 taisymo): `db:test:prepare` + typecheck + lint + **security 16 / contracts 48 / config 9 / API 105 / worker 60** testų + `build` – žalia (`docs/evidence/BS-006/pnpm-check.txt`).
+- `pnpm test:e2e` (2026-12-12, po v9 taisymo): **23 passed** (2,6 min.), įskaitant „nuo nuotraukos iki realios prekės parduotuvėje“, admin sąrašo miniatiūrą/pavadinimą/būseną, 390 px ir axe serious/critical = 0 (`docs/evidence/BS-006/e2e.txt`).
 - ARNE produktas: `efebf52f-e7a0-4861-b104-32253267e2be`, `status=published`, `price_cents=6500`, `category=Avalynė > Laisvalaikio sportbačiai`, 2 nuotraukos, `published_at=2026-12-11T19:40:58Z`; šaltinio run `ce2666be-aae5-49ed-a8e2-9d27c9e724de` (`openai-intake-v7`, 27 579 µUSD). DB išrašas – `db-product.txt`.
 - **Pilkas džemperis** (`intake 5c84e1c6…`): priežastis – v7 `condition = null`; produktas `a41c80d3…` su `issues=["Trūksta būklės."]`. Po v8 `reprocess` run `d6cef8b8…` (13,4 s, 42 266 µUSD) produktas tapo `published`, `condition_note` – „Vizualiai gera: …“, be rankinio publikavimo. Auditas: `catalog.product_auto_drafted` → `catalog.product_auto_republished`.
 - **Naujas testinis įkėlimas** (šalikas, `caca5366…`): per įprastą admin įkėlimą automatiškai paskelbtas run'u `23adc6aa…` (`openai-intake-v8`, 8,8 s, 27 287 µUSD), auditas `catalog.product_auto_published`. Po patikrinimo šalikas paslėptas (`catalog.product_hidden`), kad vitrina liktų švari.
-- **Saugos vartai** testiniu atveju (keptuvė, `cf385e24…`): automatiškai sukurtas `draft` su „Saugos abejonė: Tinkamumas sąlyčiui su maistu nepatvirtintas.“ – į vitriną nepateko.
+- **LEGO Star Wars 75389** (`intake 68fdbf21…`, produktas `9b7e54e4…`): v8 buvo neteisėtai sustabdytas dėl `safetyFlags` („Smulkios detalės – pavojus užspringti“). Po v9 `reprocess` run `0bd35fd2…` (13,5 s, 40 098 µUSD) produktas automatiškai tapo `published`; `safetyWarnings` rodomi PDP bloke „Saugos įspėjimai“, `publication_issues=[]`. Auditas: `catalog.product_auto_drafted` → `catalog.product_auto_republished`.
 - API: `GET /api/store/products` grąžina tik pirkėjo laukus; `GET /api/store/products/efeb…/photos/4997…/main` – `200 image/jpeg` (220 833 B). Pavyzdys – `store-api.json`.
-- Ekranai: `home-fixed.png`, `admin-items-fixed.png`, `item-detail-published.png` (`docs/evidence/BS-006/`), taip pat ankstesni ARNE `home-desktop.png`, `pdp-desktop.png`, `admin-products.png`, `admin-product-edit.png`.
-- **Mokami kvietimai:** du v8 paleidimai taisymo patikrai (džemperis 42 266 µUSD, šalikas 27 287 µUSD); bendra suma vis dar gerokai žemiau $5 lubos.
+- Ekranai: `pdp-lego.png`, `home-lego.png`, `admin-items-lego.png` (v9), `home-fixed.png`, `admin-items-fixed.png`, `item-detail-published.png` (v8) (`docs/evidence/BS-006/`), taip pat ARNE `home-desktop.png`, `pdp-desktop.png`, `admin-products.png`, `admin-product-edit.png`.
+- **Mokami kvietimai:** v8 – džemperis 42 266 µUSD ir šalikas 27 287 µUSD; v9 – LEGO 40 098 µUSD. Bendra suma vis dar gerokai žemiau $5 lubos.
 
 ## 7. Ko ši užduotis nedaro
 
 - Nekuria krepšelio, checkout, mokėjimų, pristatymo, klientų paskyrų, akcijų, kuponų, Wishlist.
 - Nekuria kategorijų medžio, paieškos indekso, SEO sitemap, Merchant Center feed.
-- Nekeicia BS-003 intake UX; BS-005 v7 lieka istoriniu promptu, galioja v8 (D-044).
+- Nekeicia BS-003 intake UX; BS-005 v7 lieka istoriniu promptu, galioja v9 (D-045).

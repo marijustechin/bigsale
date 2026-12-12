@@ -68,14 +68,28 @@ describe('evaluateProductPublication', () => {
     expect(evaluation.issues.join(' ')).toContain('būklės');
   });
 
-  it('saugos vėliava visada blokuoja', () => {
+  it('įprasti saugos įspėjimai neblokuoja publikavimo', () => {
     const evaluation = evaluateProductPublication({
-      output: output({ safetyFlags: ['Galimas elektros defektas'] }),
+      output: output({
+        safetyFlags: ['Smulkios detalės – pavojus užspringti', 'Rekomenduojama 10+'],
+      }),
+      photoCount: 1,
+      intakeCondition: 'good',
+    });
+    expect(evaluation.publishable).toBe(true);
+    expect(evaluation.issues).toEqual([]);
+  });
+
+  it('konkretus LLM nurodytas draudimas blokuoja', () => {
+    const evaluation = evaluateProductPublication({
+      output: output({
+        blockingIssue: 'Prekė neatitinka CE ženklinimo reikalavimų.',
+      }),
       photoCount: 1,
       intakeCondition: 'good',
     });
     expect(evaluation.publishable).toBe(false);
-    expect(evaluation.issues.join(' ')).toContain('Saugos abejonė');
+    expect(evaluation.issues.join(' ')).toContain('Prekė neparduodama');
   });
 
   it('būtinas trūkstamas faktas blokuoja, neesminis – ne', () => {
@@ -133,15 +147,31 @@ describe('buildProductFromRun', () => {
     expect(built.publicationIssues).toEqual([]);
   });
 
-  it('saugos vėliavą palieka juodraštyje', () => {
+  it('saugo įspėjimus pirkėjui, bet jie neblokuoja', () => {
     const built = buildProductFromRun({
-      output: output({ safetyFlags: ['Baterija gali išsipūtusi'] }),
+      output: output({ safetyFlags: ['Smulkios detalės – pavojus užspringti'] }),
+      intakeCondition: 'good',
+      photoCount: 1,
+      run,
+    });
+    expect(built.status).toBe('published');
+    expect(built.internalNotes.safetyFlags).toEqual([
+      'Smulkios detalės – pavojus užspringti',
+    ]);
+    expect(built.internalNotes.blockingIssue).toBeNull();
+    expect(built.publicationIssues).toEqual([]);
+  });
+
+  it('konkretų draudimą palieka juodraštyje', () => {
+    const built = buildProductFromRun({
+      output: output({ blockingIssue: 'Draudžiama parduoti be CE dokumentų.' }),
       intakeCondition: 'good',
       photoCount: 1,
       run,
     });
     expect(built.status).toBe('draft');
     expect(built.publishedAt).toBeNull();
-    expect(built.publicationIssues.join(' ')).toContain('Saugos abejonė');
+    expect(built.publicationIssues.join(' ')).toContain('Prekė neparduodama');
+    expect(built.internalNotes.blockingIssue).toContain('CE');
   });
 });

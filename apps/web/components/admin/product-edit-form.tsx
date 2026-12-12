@@ -352,8 +352,8 @@ export function ProductEditForm({ product }: { product: AdminProductDetail }) {
           Vidinės AI pastabos
         </h2>
         <p className="mt-1 text-sm text-ink/60">
-          Ši informacija pirkėjui nerodoma: šaltiniai, kainodaros pagrindimas, saugos vėliavos
-          ir atviri klausimai.
+          Ši informacija pirkėjui nerodoma: šaltiniai, kainodaros pagrindimas ir atviri
+          klausimai. Saugos įspėjimai rodomi pirkėjo kortelėje.
         </p>
 
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
@@ -381,9 +381,16 @@ export function ProductEditForm({ product }: { product: AdminProductDetail }) {
           </div>
         </dl>
 
-        {notes.safetyFlags.length > 0 ? (
+        {notes.blockingIssue ? (
           <div className="mt-4 rounded-xl border border-pop-magenta/40 bg-white p-3">
-            <h3 className="text-sm font-black text-pop-magenta">Saugos vėliavos</h3>
+            <h3 className="text-sm font-black text-pop-magenta">Prekė neparduodama</h3>
+            <p className="mt-1 text-sm text-ink/75">{notes.blockingIssue}</p>
+          </div>
+        ) : null}
+
+        {notes.safetyFlags.length > 0 ? (
+          <div className="mt-4 rounded-xl border border-ink/20 bg-pop-yellow/20 p-3">
+            <h3 className="text-sm font-black">Saugos įspėjimai (rodomi pirkėjui)</h3>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink/75">
               {notes.safetyFlags.map((flag) => (
                 <li key={flag}>{flag}</li>

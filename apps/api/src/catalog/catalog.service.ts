@@ -411,9 +411,9 @@ export class CatalogService {
     if (!row.condition && !row.conditionNote) {
       issues.push('Trūksta būklės.');
     }
-    const safetyFlags = parseInternalNotes(row.internalNotes).safetyFlags;
-    if (safetyFlags.length > 0) {
-      issues.push(`Saugos abejonė: ${safetyFlags.join('; ')}`);
+    const blockingIssue = parseInternalNotes(row.internalNotes).blockingIssue;
+    if (blockingIssue) {
+      issues.push(`Prekė neparduodama: ${blockingIssue}`);
     }
     return issues;
   }

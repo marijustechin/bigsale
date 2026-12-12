@@ -256,9 +256,38 @@ describe('catalog API', () => {
     expect(StoreProductsResponseSchema.parse(json(emptyList)).items).toHaveLength(0);
   });
 
-  it('saugos vėliava sukuria juodraštį ir neleidžia publikuoti', async () => {
+  it('įprasti saugos įspėjimai publikuoja ir rodomi pirkėjui', async () => {
     const { intakeItemId } = await createIntakeWithRun({
-      output: card({ safetyFlags: ['Galimas elektros defektas'] }),
+      output: card({
+        safetyFlags: ['Smulkios detalės – pavojus užspringti', 'Rekomenduojama 10+'],
+      }),
+    });
+
+    const created = await context.app.inject({
+      method: 'POST',
+      url: '/api/admin/products',
+      headers: headers(),
+      payload: JSON.stringify({ intakeItemId }),
+    });
+    expect(created.statusCode).toBe(201);
+    const product: AdminProductDetail = AdminProductDetailSchema.parse(json(created));
+    expect(product.status).toBe('published');
+    expect(product.publicationIssues).toEqual([]);
+
+    const detail = await context.app.inject({
+      method: 'GET',
+      url: `/api/store/products/${product.id}`,
+    });
+    const parsed = StoreProductDetailSchema.parse(json(detail));
+    expect(parsed.safetyWarnings).toEqual([
+      'Smulkios detalės – pavojus užspringti',
+      'Rekomenduojama 10+',
+    ]);
+  });
+
+  it('konkretus draudimas sukuria juodraštį ir neleidžia publikuoti', async () => {
+    const { intakeItemId } = await createIntakeWithRun({
+      output: card({ blockingIssue: 'Draudžiama parduoti be CE dokumentų.' }),
     });
 
     const created = await context.app.inject({
@@ -270,7 +299,7 @@ describe('catalog API', () => {
     expect(created.statusCode).toBe(201);
     const product: AdminProductDetail = AdminProductDetailSchema.parse(json(created));
     expect(product.status).toBe('draft');
-    expect(product.publicationIssues.join(' ')).toContain('Saugos abejonė');
+    expect(product.publicationIssues.join(' ')).toContain('Prekė neparduodama');
 
     const publish = await context.app.inject({
       method: 'PATCH',
@@ -360,7 +389,7 @@ describe('catalog API', () => {
 
   it('juodraštis rodo konkrečią nepaskelbimo priežastį', async () => {
     const { intakeItemId } = await createIntakeWithRun({
-      output: card({ safetyFlags: ['Galimas elektros defektas'] }),
+      output: card({ blockingIssue: 'Draudžiama parduoti be CE dokumentų.' }),
     });
     await context.app.inject({
       method: 'POST',
@@ -378,7 +407,7 @@ describe('catalog API', () => {
     expect(parsed.workflowState).toBe('unpublished');
     expect(parsed.productStatus).toBe('draft');
     expect(parsed.workflowMessage).toContain('Nepaskelbta');
-    expect(parsed.workflowMessage).toContain('Saugos abejonė');
+    expect(parsed.workflowMessage).toContain('Prekė neparduodama');
   });
 
   it('reprocess paleidžia naują AI bandymą tam pačiam intake įrašui', async () => {
@@ -406,7 +435,7 @@ describe('catalog API', () => {
 
   it('vykstant naujam AI bandymui rodo apdorojama, net jei yra senas juodraštis', async () => {
     const { intakeItemId } = await createIntakeWithRun({
-      output: card({ safetyFlags: ['Galimas elektros defektas'] }),
+      output: card({ blockingIssue: 'Draudžiama parduoti be CE dokumentų.' }),
     });
     await context.app.inject({
       method: 'POST',

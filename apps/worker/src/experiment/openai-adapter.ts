@@ -44,6 +44,7 @@ const OUTPUT_JSON_SCHEMA = {
     'identification',
     'priceSuggestion',
     'safetyFlags',
+    'blockingIssue',
     'sources',
     'missingInformation',
     'warnings',
@@ -91,6 +92,7 @@ const OUTPUT_JSON_SCHEMA = {
       ],
     },
     safetyFlags: { type: 'array', items: { type: 'string' } },
+    blockingIssue: NULLABLE_STRING,
     sources: {
       type: 'array',
       items: {
@@ -129,6 +131,8 @@ export const INSTRUCTIONS = [
   '- Atsakyk tik JSON pagal pateiktą schemą, lietuvių kalba.',
   '- Faktas turi pagrindą: arba jį matai nuotraukoje, arba radai šaltinyje. Nežinai faktinės reikšmės (modelio, medžiagos, matmenų) – null. Niekada neišgalvok modelio, medžiagos, matmenų ar URL.',
   '- Būklę vertink vizualiai ir visada užpildyk, kai prekė matoma: condition turi būti tavo vertinimo tekstas (pvz., „Vizualiai gera: ...“), o ne null. Jei abejoji dėl defektų, kurių nuotraukoje nesimato, tai įvardyk condition tekste ir klausk atskirai per missingInformation – condition vis tiek užpildyk. null tik tada, kai prekės iš viso nesimato.',
+  '- safetyFlags – įprasti pirkėjui rodomi saugos įspėjimai (pvz., „Smulkios detalės“, „10+“, „Suaugusiojo priežiūra“). Jie niekada nėra priežastis nepublikuoti prekės – tiesiog įrašyk juos į kortelę.',
+  '- blockingIssue užpildyk tik tada, kai pats, vertindamas būtent šios prekės kontekstą, nustatai, kad ji nesaugi, draudžiama parduoti arba neatitinka prekybos reikalavimų. Įrašyk konkrečią priežastį; kitu atveju null. Nekurk kategorijų sąrašų ar bendrų draudimų.',
   '- Išvadas daryk drąsiai ir įvardyk jas kaip išvadą („tikėtina“, „panašu“, „pagal analogus“). Tai ne išgalvojimas, jei pasakai, kad tai tavo vertinimas.',
   '- Kainą nustatyk pats pagal rinką, kurią randi. Viena konkreti fiksuota parduotuvės kaina, be derybų. Nurodyk realų šaltinį, kuriuo rėmeisi. Tikslaus modelio neradai – ieškok analogų, bet kainą vis tiek pasiūlyk.',
   '- Nerašyk „veikia“, „patikrinta“, „testuota“ – fizinis testas neatliktas, nebent tai nurodyta duomenyse.',

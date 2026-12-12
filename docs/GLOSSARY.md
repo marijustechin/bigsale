@@ -1,7 +1,7 @@
 # GLOSSARY.md
 
 > **Terminai ir pavadinimų konvencijos.** Kad dokumentai, kodas ir UI reikštų tą patį.
-> **Versija:** 2.4 · **Data:** 2026-12-11
+> **Versija:** 2.5 · **Data:** 2026-12-12
 
 ---
 
@@ -50,7 +50,9 @@
 | Juodraštis | `draft` | Produktas, kurio nepraėjo vartai arba administratorius dar nepaskelbė |
 | Paslėpta | `hidden` | Anksčiau paskelbtas produktas, laikinai nerodomas vitrinoje |
 | Automatinis intake | `auto_intake` | Po `media.process` automatiškai sukuriamas režimo C AI run (kai `AI_ENABLED=true`) |
-| Vidinės AI pastabos | `internal_notes` | Šaltiniai, warnings, missingInformation, saugos vėliavos, kainos pagrindimas; **tik adminui** |
+| Vidinės AI pastabos | `internal_notes` | Šaltiniai, warnings, missingInformation, `blockingIssue`, kainos pagrindimas; **tik adminui** |
+| Saugos įspėjimas | `safetyFlags` | Įprastas pirkėjui rodomas gaminio įspėjimas (smulkios detalės, 10+); neblokuoja publikavimo |
+| Draudimo priežastis | `blockingIssue` | Konkretus LLM nustatytas pagrindas neparduoti (nesaugu / draudžiama / neatitinka reikalavimų); blokuoja publikavimą |
 | Laboratorija | `lab` | Atskira BS-001 eksperimentų zona (`/admin/lab`), ne darbuotojo intake |
 | Mock AI | `mock adapter` | Deterministinis AI adapteris be tinklo ir mokamų kvietimų |
 | Etalonas | `ground_truth` | Nepriklausomas žmogaus atsakymas; **neprivaloma** priemonė (D-040), ne vartai |

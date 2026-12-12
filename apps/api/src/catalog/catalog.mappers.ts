@@ -64,6 +64,7 @@ export function toStoreProductDetail(row: ProductRow): StoreProductDetail {
     description: row.description,
     attributes: parseAttributes(row.attributes),
     photos: toPhotos(row),
+    safetyWarnings: parseInternalNotes(row.internalNotes).safetyFlags,
   });
 }
 

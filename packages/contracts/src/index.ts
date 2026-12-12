@@ -254,8 +254,8 @@ export const EXPERIMENT_MOCK_MODEL_ID = 'mock-lab-model-v1';
 
 /** BS-005: the real adapter. Model id comes from `LLM_MODEL`. */
 export const EXPERIMENT_OPENAI_PROVIDER = 'openai';
-/** v8: vizuali būklė visada užpildoma, kai prekė matoma. */
-export const OPENAI_PROMPT_VERSION = 'openai-intake-v8';
+/** v9: safetyFlags – tik pirkėjo įspėjimai; blokuoja tik konkretus LLM `blockingIssue`. */
+export const OPENAI_PROMPT_VERSION = 'openai-intake-v9';
 
 /**
  * Derived item status. BS-005 drops `ground_truth_locked`: the ground truth is
@@ -423,7 +423,10 @@ export const AiRunOutputSchema = z.object({
   category: z.string().nullable(),
   condition: z.string().nullable(),
   priceSuggestion: AiRunPriceSuggestionSchema.nullable(),
+  /** Ordinary buyer-facing safety warnings; never a publication gate. */
   safetyFlags: z.array(z.string()),
+  /** Concrete, model-decided reason the item must not be sold; null normally. */
+  blockingIssue: z.string().nullable().default(null),
   sources: z.array(AiRunSourceSchema),
   missingInformation: z.array(AiRunMissingInformationSchema).default([]),
   warnings: z.array(z.string()),
@@ -684,6 +687,8 @@ export const StoreProductDetailSchema = StoreProductSummarySchema.extend({
   description: z.string().min(1),
   attributes: z.array(ProductAttributeSchema),
   photos: z.array(ProductPhotoSchema),
+  /** Ordinary product safety warnings shown to the buyer. */
+  safetyWarnings: z.array(z.string()).default([]),
 });
 
 export type StoreProductDetail = z.infer<typeof StoreProductDetailSchema>;
@@ -724,6 +729,7 @@ export const ProductInternalNotesSchema = z.object({
   priceSuggestion: AiRunPriceSuggestionSchema.nullable().default(null),
   priceSourceUrl: z.string().nullable().default(null),
   safetyFlags: z.array(z.string()).default([]),
+  blockingIssue: z.string().nullable().default(null),
   warnings: z.array(z.string()).default([]),
   missingInformation: z.array(AiRunMissingInformationSchema).default([]),
   sources: z.array(AiRunSourceSchema).default([]),
@@ -880,8 +886,8 @@ export function evaluateProductPublication(input: {
   if (!output?.condition?.trim() && !input.intakeCondition) {
     issues.push('Trūksta būklės.');
   }
-  if (output && output.safetyFlags.length > 0) {
-    issues.push(`Saugos abejonė: ${output.safetyFlags.join('; ')}`);
+  if (output?.blockingIssue?.trim()) {
+    issues.push(`Prekė neparduodama: ${output.blockingIssue}`);
   }
   for (const missing of output?.missingInformation ?? []) {
     if (REQUIRED_PUBLISH_FIELDS.has(missing.field.toLowerCase())) {
@@ -955,6 +961,7 @@ export function buildProductFromRun(params: {
     priceSuggestion: output.priceSuggestion,
     priceSourceUrl: output.priceSuggestion?.sourceUrl ?? null,
     safetyFlags: output.safetyFlags,
+    blockingIssue: output.blockingIssue,
     warnings: output.warnings,
     missingInformation: output.missingInformation,
     sources: output.sources,

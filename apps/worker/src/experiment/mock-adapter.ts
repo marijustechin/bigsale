@@ -72,6 +72,7 @@ export class MockAiAdapter implements AiAdapter {
       condition: null,
       priceSuggestion: null,
       safetyFlags: [],
+      blockingIssue: null,
       sources: [],
       missingInformation: [],
       warnings: ['Mock rezultatas, ne produkcijos duomenys'],

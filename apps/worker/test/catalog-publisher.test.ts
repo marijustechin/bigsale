@@ -126,19 +126,37 @@ describe('CatalogPublisherService', () => {
     expect(product?.publicationIssues).toEqual([]);
   });
 
-  it('saugos vėliavą palieka juodraštyje', async () => {
+  it('įprasti saugos įspėjimai neblokuoja ir lieka kortelėje', async () => {
     const { runId, intakeItemId } = await createRun({
-      output: card({ safetyFlags: ['Galimas elektros defektas'] }),
+      output: card({ safetyFlags: ['Smulkios detalės – pavojus užspringti'] }),
     });
 
     await publisher.publishFromRun(runId, 'request-1');
 
-    const product = await context.prisma.product.findUnique({
+    const product = await context.prisma.product.findUniqueOrThrow({
       where: { intakeItemId },
     });
-    expect(product?.status).toBe('draft');
-    expect(product?.publishedAt).toBeNull();
-    expect((product?.publicationIssues as string[]).join(' ')).toContain('Saugos abejonė');
+    expect(product.status).toBe('published');
+    expect(product.publicationIssues).toEqual([]);
+    expect((product.internalNotes as { safetyFlags: string[] }).safetyFlags).toEqual([
+      'Smulkios detalės – pavojus užspringti',
+    ]);
+  });
+
+  it('konkrečią draudimo priežastį palieka juodraštyje', async () => {
+    const { runId, intakeItemId } = await createRun({
+      output: card({ blockingIssue: 'Draudžiama parduoti be CE dokumentų.' }),
+    });
+
+    await publisher.publishFromRun(runId, 'request-1');
+
+    const product = await context.prisma.product.findUniqueOrThrow({
+      where: { intakeItemId },
+    });
+    expect(product.status).toBe('draft');
+    expect((product.publicationIssues as string[]).join(' ')).toContain(
+      'Prekė neparduodama',
+    );
   });
 
   it('mock rezultato nepaverčia produktu', async () => {

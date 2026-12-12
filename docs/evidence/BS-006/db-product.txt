@@ -1,4 +1,4 @@
-                  id                  |            intake_item_id            |                run_id                |  status   |                     title                     | price_cents |              category              | condition |        published_at        
+                  id                  |            intake_item_id            |                run_id                |  status   |                     title                     | price_cents |              category              | condition |        published_at
 --------------------------------------+--------------------------------------+--------------------------------------+-----------+-----------------------------------------------+-------------+------------------------------------+-----------+----------------------------
  efebf52f-e7a0-4861-b104-32253267e2be | da865dc3-cf50-4cf6-ad8c-28372b9c8a22 | ce2666be-aae5-49ed-a8e2-9d27c9e724de | published | Juodi ARNE laisvalaikio sportbačiai, 42 dydis |        6500 | Avalynė > Laisvalaikio sportbačiai |           | 2026-12-11 19:40:58.467+00
 (1 row)

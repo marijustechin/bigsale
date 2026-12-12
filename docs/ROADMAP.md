@@ -61,14 +61,14 @@ Fazė 0C: minimali reali sistema   ─┘
 | **BS-006** | Katalogas `products`, automatinis AI po įkėlimo, publikavimo vartai, Modern Pop v2 vitrina ir PDP, admin korekcija / slėpimas | BS-005 |
 | **BS-001 2A** | 3–5 realios prekės, paleidimas, rezultatai | BS-005 + Marijaus biudžetas |
 
-**Būsena 2026-12-12:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED**. BS-004 **realizuota**, bet **privalomas laboratorinis procesas atmestas** (D-040). BS-005 **BAIGTA** (D-042): realus ARNE paleidimas su `openai-intake-v7`, promptas užšaldytas. BS-006 **įgyvendinta ir taisyta po pirmo realaus bandymo** (D-043 / D-044): `openai-intake-v8`, admin workflow būsena, `reprocess`; pilkas džemperis ir testinis šalikas automatiškai paskelbti, ARNE – pirma prekė. Laukia žmogaus peržiūros.
+**Būsena 2026-12-12:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED**. BS-004 **realizuota**, bet **privalomas laboratorinis procesas atmestas** (D-040). BS-005 **BAIGTA** (D-042): realus ARNE paleidimas su `openai-intake-v7`, promptas užšaldytas. BS-006 **įgyvendinta ir taisyta po realių bandymų** (D-043 / D-044 / D-045): `openai-intake-v9`, admin workflow būsena, `reprocess`, saugos įspėjimai rodomi bet neblokuoja; pilkas džemperis, LEGO ir testinis šalikas automatiškai paskelbti, ARNE – pirma prekė. Laukia žmogaus peržiūros.
 
 **Kryptis:** [`docs/tasks/BS-006-CATALOG-STOREFRONT.md`](tasks/BS-006-CATALOG-STOREFRONT.md) – nuo nuotraukos iki prekės parduotuvėje. Laboratorijos dokumentas (`BS-004-EXPERIMENT-WORKBENCH.md`) ir BS-005 promptas – istorija ir neprivalomos priemonės, ne privalomas kelias.
 
 **Išėjimo kriterijai:**
 - Admin telefone įkelia realią prekę su keliomis nuotraukomis ir iškart pereina prie kitos.
 - Sistema be laboratorijos paruošia AI kortelę, sukuria katalogo įrašą ir, praėjus vartams, paskelbia prekę vitrinoje.
-- Trūkstami faktai pateikiami kaip konkretūs klausimai; saugos abejonė – juodraštis, ne publikavimas.
+- Trūkstami faktai pateikiami kaip konkretūs klausimai; įprasti saugos įspėjimai rodomi, o konkretus `blockingIssue` – juodraštis, ne publikavimas.
 - Pirkėjas mato realią prekę, nuotraukas, kainą, aprašymą ir charakteristikas; vidinės AI pastabos nerodomos.
 - Administratorius gali koreguoti ir paslėpti prekę.
 - `pnpm check` ir `pnpm test:e2e` žali; jokių mokamų kvietimų be biudžeto.

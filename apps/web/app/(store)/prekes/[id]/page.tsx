@@ -90,6 +90,20 @@ export default async function ProductPage({ params }: PageProps) {
 
           <p className="pdp-desc">{product.description}</p>
 
+          {product.safetyWarnings.length > 0 ? (
+            <section
+              className="safety-warnings"
+              aria-labelledby="safety-warnings-heading"
+            >
+              <h2 id="safety-warnings-heading">Saugos įspėjimai</h2>
+              <ul>
+                {product.safetyWarnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           {product.attributes.length > 0 ? (
             <section aria-labelledby="features-heading">
               <h2 id="features-heading" className="sr-only">

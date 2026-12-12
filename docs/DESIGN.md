@@ -59,6 +59,7 @@ Pagal juos vertiname kiekvieną sprendimą:
 - Reikšmingi defektai – matomi **prieš** pirkimo veiksmą.
 - Būklė, defektai ir komplektacija – aiškiai prieinami, bet suskleisti žemiau pirkimo veiksmo; komplektacija rodoma vieną kartą.
 - „Fiziniai testai“ – tik su faktiniais testų įrašais; vizuali apžiūra atskirai. Nėra testų – „Fiziniai testai neatlikti“.
+- Įprasti gaminio saugos įspėjimai (pvz., „smulkios detalės“, „10+“) rodomi PDP bloke „Saugos įspėjimai“ ir netrukdo parduoti; konkretus draudimas (`blockingIssue`) reiškia, kad prekė nepublikuojama.
 - Panašūs daiktai.
 - **Nėra** „kodėl pigiau“ ir kainos kelio.
 

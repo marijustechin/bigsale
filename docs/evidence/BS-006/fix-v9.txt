@@ -1,0 +1,27 @@
+# BS-006 · v9 saugos įspėjimų taisymas (2026-12-12)
+
+## Problema
+
+LEGO Star Wars 75389 (`intake 68fdbf21…`) turėjo AI `safetyFlags = ["Smulkios detalės – pavojus užspringti."]`, todėl automatiniai vartai paliko `draft`. Tai neteisinga: įprastas gaminio saugos įspėjimas nėra draudimas parduoti.
+
+## Sprendimas
+
+- `safetyFlags` – pirkėjui rodomi saugos įspėjimai; jie **niekada neblokuoja**.
+- Blokuoja tik LLM kontekstinis `blockingIssue` (laisva konkreti priežastis), be kategorijų sąrašų ar klasifikatorių.
+- Promptas `openai-intake-v9`; PDP rodo bloką „Saugos įspėjimai“.
+- Admin kortelėje `blockingIssue` rodomas kaip „Prekė neparduodama“, o `safetyFlags` – kaip pirkėjui rodomi įspėjimai.
+
+## Rezultatas
+
+- LEGO `reprocess` run `0bd35fd2…` (`openai-intake-v9`, 13,5 s, 40 098 µUSD): `published`, `publication_issues=[]`.
+- `safetyWarnings` API/PDP: „Smulkios detalės – pavojus užspringti.“
+- Auditas: `catalog.product_auto_drafted` (v8, dėl safetyFlags) → `catalog.product_auto_republished` (v9).
+- Vitrinoje: LEGO 119,99 €, pilkas džemperis 5,00 €, ARNE 65,00 €.
+
+## Įrodymai
+
+- `pdp-lego.png` – LEGO su saugos įspėjimu.
+- `home-lego.png` – vitrina su LEGO.
+- `admin-items-lego.png` – admin sąrašas su LEGO „Paskelbta“.
+- `pnpm-check.txt` – security 16 / contracts 48 / config 9 / API 105 / worker 60 + build.
+- `e2e.txt` – 23 passed, axe serious/critical = 0.

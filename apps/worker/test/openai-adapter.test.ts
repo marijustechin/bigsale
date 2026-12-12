@@ -78,6 +78,7 @@ const MODEL_CARD = {
   identification: { model: 'TKA 3', manufacturer: 'Bosch', confidence: 'high' },
   priceSuggestion: { amountCents: 1899, sourceUrl: 'https://example.com/kaina' },
   safetyFlags: [],
+  blockingIssue: null,
   sources: [],
   missingInformation: [],
   warnings: [],
