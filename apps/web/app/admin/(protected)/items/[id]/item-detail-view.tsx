@@ -9,33 +9,29 @@ import type { ItemDetail } from '@bigsale/contracts';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { StatusBadge } from '../../../../../components/status-badge';
+import { WorkflowBadge } from '../../../../../components/workflow-badge';
 import {
   conditionLabel,
   formatDateTime,
-  STATUS_LABELS,
 } from '../../../../../lib/labels';
 
 const POLL_INTERVAL_MS = 2500;
 
-function statusSummary(item: ItemDetail): string {
-  switch (item.status) {
-    case 'processing':
-      return 'Nuotraukos apdorojamos fone. Būsena atsinaujins automatiškai.';
-    case 'ready':
-      return 'Prekė paruošta. Nuotraukos apdorotos ir saugiai išsaugotos.';
-    case 'needs_attention':
-      return 'Vienos ar kelių nuotraukų apdoroti nepavyko. Bandykite dar kartą.';
-  }
-}
-
 export function ItemDetailView({ initialItem }: { initialItem: ItemDetail }) {
   const [item, setItem] = useState(initialItem);
   const [retrying, setRetrying] = useState(false);
-  const [retryError, setRetryError] = useState<string | null>(null);
+  const [reprocessing, setReprocessing] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  const hasProcessing = item.status === 'processing';
+  const workflowState =
+    item.workflowState ?? (item.status === 'processing' ? 'processing' : 'unpublished');
+  const workflowMessage =
+    item.workflowMessage ??
+    (item.status === 'processing' ? 'Nuotraukos apdorojamos.' : 'Būsena nežinoma.');
+  const hasProcessing = workflowState === 'processing' || item.status === 'processing';
   const hasFailedPhoto = item.photos.some((photo) => photo.status === 'failed');
+  const canReprocess =
+    !hasProcessing && item.productStatus !== 'published' && item.status !== 'needs_attention';
 
   useEffect(() => {
     if (!hasProcessing) {
@@ -68,12 +64,12 @@ export function ItemDetailView({ initialItem }: { initialItem: ItemDetail }) {
     };
   }, [hasProcessing, item.id]);
 
-  async function retry(): Promise<void> {
+  async function retryPhotos(): Promise<void> {
     if (retrying) {
       return;
     }
     setRetrying(true);
-    setRetryError(null);
+    setActionError(null);
     try {
       const response = await fetch(`/api/admin/items/${item.id}/retry`, { method: 'POST' });
       if (response.status === 401) {
@@ -82,16 +78,54 @@ export function ItemDetailView({ initialItem }: { initialItem: ItemDetail }) {
       }
       if (!response.ok) {
         const parsed = readErrorResponse(await response.json());
-        setRetryError(
+        setActionError(
           parsed ? parsed.error.message : 'Nepavyko paleisti pakartotinio apdorojimo.',
         );
         return;
       }
-      setItem((current) => ({ ...current, status: 'processing' }));
+      setItem((current) => ({
+        ...current,
+        status: 'processing',
+        workflowState: 'processing',
+        workflowMessage: 'Nuotraukos apdorojamos.',
+      }));
     } catch {
-      setRetryError('Nepavyko paleisti pakartotinio apdorojimo. Patikrinkite ryšį.');
+      setActionError('Nepavyko paleisti pakartotinio apdorojimo. Patikrinkite ryšį.');
     } finally {
       setRetrying(false);
+    }
+  }
+
+  async function reprocessWithAi(): Promise<void> {
+    if (reprocessing) {
+      return;
+    }
+    setReprocessing(true);
+    setActionError(null);
+    try {
+      const response = await fetch(`/api/admin/items/${item.id}/reprocess`, {
+        method: 'POST',
+      });
+      if (response.status === 401) {
+        window.location.assign(`/admin/login?returnUrl=/admin/items/${item.id}`);
+        return;
+      }
+      if (!response.ok) {
+        const parsed = readErrorResponse(await response.json());
+        setActionError(
+          parsed ? parsed.error.message : 'Nepavyko paleisti AI apdorojimo.',
+        );
+        return;
+      }
+      setItem((current) => ({
+        ...current,
+        workflowState: 'processing',
+        workflowMessage: 'AI apdoroja prekę.',
+      }));
+    } catch {
+      setActionError('Nepavyko paleisti AI apdorojimo. Patikrinkite ryšį.');
+    } finally {
+      setReprocessing(false);
     }
   }
 
@@ -103,7 +137,7 @@ export function ItemDetailView({ initialItem }: { initialItem: ItemDetail }) {
             Prekės būsena
           </p>
           <h1 className="mt-1 text-3xl font-black tracking-tight">
-            Prekė {item.id.slice(0, 8)}
+            {item.productId ? 'Katalogo prekė' : `Prekė ${item.id.slice(0, 8)}`}
           </h1>
         </div>
         <Link
@@ -122,27 +156,60 @@ export function ItemDetailView({ initialItem }: { initialItem: ItemDetail }) {
           <h2 id="status-heading" className="text-lg font-black">
             Būsena
           </h2>
-          <StatusBadge status={item.status} />
+          <WorkflowBadge state={workflowState} />
         </div>
-        <p className="mt-2 text-base text-ink/70">{statusSummary(item)}</p>
+        <p className="mt-2 text-base text-ink/70">{workflowMessage}</p>
         <p role="status" aria-live="polite" className="sr-only">
-          {STATUS_LABELS[item.status]}
+          {workflowState === 'published'
+            ? 'Prekė paskelbta.'
+            : workflowState === 'processing'
+              ? 'Prekė apdorojama.'
+              : 'Prekė nepaskelbta.'}
         </p>
 
-        {item.status === 'needs_attention' || hasFailedPhoto ? (
-          <button
-            type="button"
-            onClick={() => void retry()}
-            disabled={retrying}
-            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-pop-yellow px-5 font-black text-ink ring-2 ring-ink disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {retrying ? 'Bandoma…' : 'Bandyti dar kartą'}
-          </button>
-        ) : null}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {item.productId ? (
+            <Link
+              href={`/admin/products/${item.productId}`}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-ink bg-white px-4 font-bold"
+            >
+              Katalogo kortelė
+            </Link>
+          ) : null}
+          {item.productId && item.productStatus === 'published' ? (
+            <Link
+              href={`/prekes/${item.productId}`}
+              target="_blank"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-pop-yellow px-4 font-black text-ink ring-2 ring-ink"
+            >
+              Atidaryti parduotuvėje
+            </Link>
+          ) : null}
+          {canReprocess ? (
+            <button
+              type="button"
+              onClick={() => void reprocessWithAi()}
+              disabled={reprocessing}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-ink bg-white px-4 font-bold disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {reprocessing ? 'Paleidžiama…' : 'AI apdoroti iš naujo'}
+            </button>
+          ) : null}
+          {item.status === 'needs_attention' || hasFailedPhoto ? (
+            <button
+              type="button"
+              onClick={() => void retryPhotos()}
+              disabled={retrying}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-pop-yellow px-5 font-black text-ink ring-2 ring-ink disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {retrying ? 'Bandoma…' : 'Bandyti nuotraukas dar kartą'}
+            </button>
+          ) : null}
+        </div>
 
-        {retryError ? (
+        {actionError ? (
           <p role="alert" className="mt-3 text-sm font-semibold text-pop-magenta">
-            {retryError}
+            {actionError}
           </p>
         ) : null}
 

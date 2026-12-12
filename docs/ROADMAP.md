@@ -61,7 +61,7 @@ Fazė 0C: minimali reali sistema   ─┘
 | **BS-006** | Katalogas `products`, automatinis AI po įkėlimo, publikavimo vartai, Modern Pop v2 vitrina ir PDP, admin korekcija / slėpimas | BS-005 |
 | **BS-001 2A** | 3–5 realios prekės, paleidimas, rezultatai | BS-005 + Marijaus biudžetas |
 
-**Būsena 2026-12-11:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED** (Marijus, po realaus telefono ir kompiuterio testo). BS-004 **realizuota**, bet **privalomas laboratorinis procesas atmestas** po Mariaus realaus testo (D-040). BS-005 **BAIGTA** (D-042): realus ARNE paleidimas su `openai-intake-v7`, promptas užšaldytas; daugiau AI eksperimentų šiame etape nestartuojama. BS-006 **įgyvendinta** (D-043): ARNE sportbačiai – pirmoji reali parduotuvės prekė, katalogas ir vitrina veikia; laukia žmogaus peržiūros.
+**Būsena 2026-12-12:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED**. BS-004 **realizuota**, bet **privalomas laboratorinis procesas atmestas** (D-040). BS-005 **BAIGTA** (D-042): realus ARNE paleidimas su `openai-intake-v7`, promptas užšaldytas. BS-006 **įgyvendinta ir taisyta po pirmo realaus bandymo** (D-043 / D-044): `openai-intake-v8`, admin workflow būsena, `reprocess`; pilkas džemperis ir testinis šalikas automatiškai paskelbti, ARNE – pirma prekė. Laukia žmogaus peržiūros.
 
 **Kryptis:** [`docs/tasks/BS-006-CATALOG-STOREFRONT.md`](tasks/BS-006-CATALOG-STOREFRONT.md) – nuo nuotraukos iki prekės parduotuvėje. Laboratorijos dokumentas (`BS-004-EXPERIMENT-WORKBENCH.md`) ir BS-005 promptas – istorija ir neprivalomos priemonės, ne privalomas kelias.
 

@@ -75,7 +75,7 @@ test('prekės detalė neturi serious/critical pažeidimų', async ({ page }) => 
   await login(page);
   const id = await createItemThroughApi(page);
   await page.goto(`/admin/items/${id}`);
-  await expect(page.getByText('Prekė paruošta.', { exact: false })).toBeVisible({
+  await expect(page.getByText('AI dar neapdorota', { exact: false })).toBeVisible({
     timeout: 20_000,
   });
   await expectNoBlockingA11y(page);
@@ -121,7 +121,7 @@ test.describe('390 px mobilus', () => {
 
     const id = await createItemThroughApi(page);
     await page.goto(`/admin/items/${id}`);
-    await expect(page.getByText('Prekė paruošta.', { exact: false })).toBeVisible({
+    await expect(page.getByText('AI dar neapdorota', { exact: false })).toBeVisible({
       timeout: 20_000,
     });
     await expectNoHorizontalScroll(page);

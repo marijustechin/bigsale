@@ -320,6 +320,7 @@ export class CatalogService {
         conditionNote: input.conditionNote,
         priceCents: input.priceCents,
         attributes: input.attributes as unknown as Prisma.InputJsonValue,
+        manuallyEditedAt: new Date(),
       },
       include: PRODUCT_INCLUDE,
     });

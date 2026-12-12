@@ -5,8 +5,8 @@ import { PrismaService } from '../prisma.service';
 
 /**
  * Turns a successful real AI run into exactly one catalog product. Mock runs
- * are ignored. An existing product is never overwritten: admin edits win over a
- * later re-processing of the same item.
+ * are ignored. An auto-created draft may be refreshed by a newer AI attempt;
+ * published products and cards edited by an admin are never overwritten.
  */
 @Injectable()
 export class CatalogPublisherService {
@@ -32,7 +32,9 @@ export class CatalogPublisherService {
             intakeItem: {
               select: {
                 condition: true,
-                product: { select: { id: true } },
+                product: {
+                  select: { id: true, status: true, manuallyEditedAt: true },
+                },
                 photos: {
                   where: { status: 'ready' },
                   select: { id: true },
@@ -50,11 +52,16 @@ export class CatalogPublisherService {
     if (run.status !== 'succeeded' || run.output === null) {
       return;
     }
-    if (run.item.intakeItem.product) {
-      this.logger.log(
-        `catalog publisher: product already exists runId=${runId} productId=${run.item.intakeItem.product.id}`,
-      );
-      return;
+    const existing = run.item.intakeItem.product;
+    if (existing) {
+      const canRefreshDraft =
+        existing.status === 'draft' && existing.manuallyEditedAt === null;
+      if (!canRefreshDraft) {
+        this.logger.log(
+          `catalog publisher: product already exists runId=${runId} productId=${existing.id} status=${existing.status}`,
+        );
+        return;
+      }
     }
 
     const parsed = AiRunOutputSchema.safeParse(run.output);
@@ -81,42 +88,53 @@ export class CatalogPublisherService {
       },
     });
 
+    const data = {
+      runId: run.id,
+      status: built.status,
+      title: built.title,
+      description: built.description,
+      category: built.category,
+      condition: built.condition,
+      conditionNote: built.conditionNote,
+      priceCents: built.priceCents,
+      attributes: built.attributes as unknown as Prisma.InputJsonValue,
+      internalNotes: built.internalNotes as unknown as Prisma.InputJsonValue,
+      publicationIssues: built.publicationIssues as unknown as Prisma.InputJsonValue,
+      publishedAt: built.publishedAt ? new Date(built.publishedAt) : null,
+    } satisfies Prisma.ProductUncheckedUpdateInput;
+
     try {
-      const created = await this.prisma.product.create({
-        data: {
-          intakeItemId: run.item.intakeItemId,
-          runId: run.id,
-          status: built.status,
-          title: built.title,
-          description: built.description,
-          category: built.category,
-          condition: built.condition,
-          conditionNote: built.conditionNote,
-          priceCents: built.priceCents,
-          attributes: built.attributes as unknown as Prisma.InputJsonValue,
-          internalNotes: built.internalNotes as unknown as Prisma.InputJsonValue,
-          publicationIssues: built.publicationIssues as unknown as Prisma.InputJsonValue,
-          publishedAt: built.publishedAt ? new Date(built.publishedAt) : null,
-        },
-        select: { id: true },
+      const product = existing
+        ? await this.prisma.product.update({
+            where: { id: existing.id },
+            data,
+            select: { id: true },
+          })
+        : await this.prisma.product.create({
+            data: {
+              intakeItemId: run.item.intakeItemId,
+              ...data,
+            },
+            select: { id: true },
+          });
+
+      const action = existing
+        ? built.status === 'published'
+          ? 'catalog.product_auto_republished'
+          : 'catalog.product_auto_updated'
+        : built.status === 'published'
+          ? 'catalog.product_auto_published'
+          : 'catalog.product_auto_drafted';
+
+      await this.audit(product.id, action, requestId, {
+        runId: run.id,
+        intakeItemId: run.item.intakeItemId,
+        issues: built.publicationIssues,
+        priceCents: built.priceCents,
       });
 
-      await this.audit(
-        created.id,
-        built.status === 'published'
-          ? 'catalog.product_auto_published'
-          : 'catalog.product_auto_drafted',
-        requestId,
-        {
-          runId: run.id,
-          intakeItemId: run.item.intakeItemId,
-          issues: built.publicationIssues,
-          priceCents: built.priceCents,
-        },
-      );
-
       this.logger.log(
-        `catalog publisher: product ${built.status} productId=${created.id} runId=${run.id} issues=${built.publicationIssues.length} requestId=${requestId}`,
+        `catalog publisher: product ${built.status} productId=${product.id} runId=${run.id} issues=${built.publicationIssues.length} requestId=${requestId}`,
       );
     } catch (error: unknown) {
       if (

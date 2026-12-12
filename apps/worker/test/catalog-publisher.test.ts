@@ -46,7 +46,7 @@ async function createRun(options: {
       createdBy: adminId,
       clientRequestId: randomUUID(),
       status: 'ready',
-      condition: options.condition ?? 'good',
+      condition: options.condition === undefined ? 'good' : options.condition,
     },
   });
   await context.prisma.intakePhoto.create({
@@ -167,6 +167,98 @@ describe('CatalogPublisherService', () => {
     const products = await context.prisma.product.findMany({ where: { intakeItemId } });
     expect(products).toHaveLength(1);
     expect(products[0]?.title).toBe('Administratoriaus pataisytas pavadinimas');
+  });
+
+  it('atnaujina automatinį juodraštį nauju AI rezultatu ir paskelbia', async () => {
+    const { runId, intakeItemId } = await createRun({
+      output: card({ condition: null, safetyFlags: [] }),
+      condition: null,
+    });
+
+    await publisher.publishFromRun(runId, 'request-1');
+    const draft = await context.prisma.product.findUniqueOrThrow({
+      where: { intakeItemId },
+    });
+    expect(draft.status).toBe('draft');
+    expect((draft.publicationIssues as string[]).join(' ')).toContain('būklės');
+
+    const experiment = await context.prisma.experimentItem.findUniqueOrThrow({
+      where: { intakeItemId },
+      select: { id: true },
+    });
+    const secondRun = await context.prisma.experimentRun.create({
+      data: {
+        expItemId: experiment.id,
+        mode: 'C',
+        attempt: 2,
+        status: 'succeeded',
+        provider: 'openai',
+        modelId: 'gpt-6.2-sol',
+        promptVersion: OPENAI_PROMPT_VERSION,
+        parameters: {},
+        inputSnapshot: { mode: 'C', promptVersion: OPENAI_PROMPT_VERSION, photos: [] },
+        output: card() as unknown as Prisma.InputJsonValue,
+        finishedAt: new Date(),
+        durationMs: 12000,
+        costMicroUsd: 30000,
+      },
+    });
+
+    await publisher.publishFromRun(secondRun.id, 'request-2');
+
+    const published = await context.prisma.product.findUniqueOrThrow({
+      where: { intakeItemId },
+    });
+    expect(published.id).toBe(draft.id);
+    expect(published.status).toBe('published');
+    expect(published.runId).toBe(secondRun.id);
+    expect(published.conditionNote).toContain('pado žymės');
+    expect(published.publicationIssues).toEqual([]);
+  });
+
+  it('neperrašo administratoriaus koreguoto juodraščio', async () => {
+    const { runId, intakeItemId } = await createRun({
+      output: card({ condition: null }),
+      condition: null,
+    });
+    await publisher.publishFromRun(runId, 'request-1');
+    await context.prisma.product.update({
+      where: { intakeItemId },
+      data: {
+        title: 'Rankinis pavadinimas',
+        manuallyEditedAt: new Date(),
+      },
+    });
+
+    const experiment = await context.prisma.experimentItem.findUniqueOrThrow({
+      where: { intakeItemId },
+      select: { id: true },
+    });
+    const secondRun = await context.prisma.experimentRun.create({
+      data: {
+        expItemId: experiment.id,
+        mode: 'C',
+        attempt: 2,
+        status: 'succeeded',
+        provider: 'openai',
+        modelId: 'gpt-6.2-sol',
+        promptVersion: OPENAI_PROMPT_VERSION,
+        parameters: {},
+        inputSnapshot: { mode: 'C', promptVersion: OPENAI_PROMPT_VERSION, photos: [] },
+        output: card() as unknown as Prisma.InputJsonValue,
+        finishedAt: new Date(),
+        durationMs: 12000,
+        costMicroUsd: 30000,
+      },
+    });
+
+    await publisher.publishFromRun(secondRun.id, 'request-2');
+
+    const product = await context.prisma.product.findUniqueOrThrow({
+      where: { intakeItemId },
+    });
+    expect(product.title).toBe('Rankinis pavadinimas');
+    expect(product.status).toBe('draft');
   });
 
   it('be nuotraukos sukuria juodraštį', async () => {

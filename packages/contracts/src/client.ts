@@ -8,7 +8,9 @@ import type {
   ItemsListResponse,
   ItemSummary,
   ItemCondition,
+  ItemWorkflowState,
   PhotoStatus,
+  ProductStatus,
 } from './index';
 
 /**
@@ -34,6 +36,12 @@ function isNullableString(value: unknown): value is string | null {
 
 const ITEM_STATUSES = new Set<IntakeItemStatus>(['processing', 'ready', 'needs_attention']);
 const PHOTO_STATUSES = new Set<PhotoStatus>(['pending', 'ready', 'failed']);
+const WORKFLOW_STATES = new Set<ItemWorkflowState>([
+  'processing',
+  'published',
+  'unpublished',
+]);
+const PRODUCT_STATUSES = new Set<ProductStatus>(['draft', 'published', 'hidden']);
 const CONDITIONS = new Set<ItemCondition>([
   'new',
   'like_new',
@@ -54,6 +62,51 @@ function isPhotoStatus(value: unknown): value is PhotoStatus {
 
 function isCondition(value: unknown): value is ItemCondition | null {
   return value === null || (typeof value === 'string' && CONDITIONS.has(value as ItemCondition));
+}
+
+function isWorkflowState(value: unknown): value is ItemWorkflowState {
+  return typeof value === 'string' && WORKFLOW_STATES.has(value as ItemWorkflowState);
+}
+
+function isProductStatus(value: unknown): value is ProductStatus | null {
+  return value === null || (typeof value === 'string' && PRODUCT_STATUSES.has(value as ProductStatus));
+}
+
+interface ItemWorkflowExtras {
+  productId?: string | null;
+  productStatus?: ProductStatus | null;
+  workflowState?: ItemWorkflowState;
+  workflowMessage?: string | null;
+}
+
+/** Optional workflow fields are validated only when present. */
+function readWorkflowExtras(value: Record<string, unknown>): ItemWorkflowExtras | null {
+  const extras: ItemWorkflowExtras = {};
+  if ('productId' in value) {
+    if (!isNullableString(value.productId)) {
+      return null;
+    }
+    extras.productId = value.productId;
+  }
+  if ('productStatus' in value) {
+    if (!isProductStatus(value.productStatus)) {
+      return null;
+    }
+    extras.productStatus = value.productStatus;
+  }
+  if ('workflowState' in value) {
+    if (!isWorkflowState(value.workflowState)) {
+      return null;
+    }
+    extras.workflowState = value.workflowState;
+  }
+  if ('workflowMessage' in value) {
+    if (!isNullableString(value.workflowMessage)) {
+      return null;
+    }
+    extras.workflowMessage = value.workflowMessage;
+  }
+  return extras;
 }
 
 export function readErrorResponse(value: unknown): ErrorResponse | null {
@@ -124,6 +177,10 @@ export function readItemDetail(value: unknown): ItemDetail | null {
   ) {
     return null;
   }
+  const extras = readWorkflowExtras(value);
+  if (!extras) {
+    return null;
+  }
   const photos: ItemPhotoResponse[] = [];
   for (const photo of value.photos) {
     const parsed = readPhoto(photo);
@@ -139,6 +196,7 @@ export function readItemDetail(value: unknown): ItemDetail | null {
     condition: value.condition,
     physicalCheck: value.physicalCheck,
     costCents: value.costCents as number | null,
+    ...extras,
     createdAt: value.createdAt,
     updatedAt: value.updatedAt,
     photos,
@@ -166,10 +224,31 @@ function readSummary(value: unknown): ItemSummary | null {
   ) {
     return null;
   }
+  const extras = readWorkflowExtras(value);
+  if (!extras) {
+    return null;
+  }
+  let title: string | null | undefined;
+  if ('title' in value) {
+    if (!isNullableString(value.title)) {
+      return null;
+    }
+    title = value.title;
+  }
+  let primaryPhotoId: string | null | undefined;
+  if ('primaryPhotoId' in value) {
+    if (!isNullableString(value.primaryPhotoId)) {
+      return null;
+    }
+    primaryPhotoId = value.primaryPhotoId;
+  }
   return {
     id: value.id,
     status: value.status,
     photoCount: value.photoCount,
+    ...(title !== undefined ? { title } : {}),
+    ...(primaryPhotoId !== undefined ? { primaryPhotoId } : {}),
+    ...extras,
     createdAt: value.createdAt,
     updatedAt: value.updatedAt,
   };

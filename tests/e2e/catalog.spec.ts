@@ -50,7 +50,7 @@ async function createIntake(page: Page): Promise<string> {
   expect(response.status()).toBe(201);
   const body = (await response.json()) as { id: string };
   await page.goto(`/admin/items/${body.id}`);
-  await expect(page.getByText('Prekė paruošta.', { exact: false })).toBeVisible({
+  await expect(page.getByText('AI dar neapdorota', { exact: false })).toBeVisible({
     timeout: 20_000,
   });
   return body.id;
@@ -138,6 +138,12 @@ test('nuo nuotraukos iki realios prekės parduotuvėje', async ({ page }) => {
   const intakeItemId = await createIntake(page);
   await seedSuccessfulRun(intakeItemId);
   const productId = await publishProduct(page, intakeItemId);
+
+  await page.goto('/admin');
+  await expect(
+    page.getByText('Juodi ARNE laisvalaikio sportbačiai', { exact: false }).first(),
+  ).toBeVisible();
+  await expect(page.getByText('Paskelbta').first()).toBeVisible();
 
   await page.goto('/');
   await expect(

@@ -5,25 +5,36 @@ import type { ItemSummary } from '@bigsale/contracts';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { formatDateTime } from '../lib/labels';
-import { StatusBadge } from './status-badge';
+import { AdminItemThumb } from './admin-item-thumb';
+import { WorkflowBadge } from './workflow-badge';
 
 const POLL_INTERVAL_MS = 2500;
 
 function statusAnnouncement(items: ItemSummary[]): string {
-  const processing = items.filter((item) => item.status === 'processing').length;
-  const attention = items.filter((item) => item.status === 'needs_attention').length;
+  const processing = items.filter(
+    (item) => item.workflowState === 'processing' || item.status === 'processing',
+  ).length;
+  const unpublished = items.filter(
+    (item) => item.workflowState === 'unpublished',
+  ).length;
   if (processing > 0) {
     return `Apdorojama ${processing} prek${processing === 1 ? 'ė' : 'ės'}.`;
   }
-  if (attention > 0) {
-    return `${attention} prek${attention === 1 ? 'ė' : 'ės'} reikalauja dėmesio.`;
+  if (unpublished > 0) {
+    return `${unpublished} prek${unpublished === 1 ? 'ė' : 'ės'} nepaskelbta.`;
   }
-  return 'Visos prekės apdorotos.';
+  return 'Visos prekės paskelbtos.';
+}
+
+function itemLabel(item: ItemSummary): string {
+  return item.title?.trim() || `Prekė ${item.id.slice(0, 8)}`;
 }
 
 export function ItemsList({ initialItems }: { initialItems: ItemSummary[] }) {
   const [items, setItems] = useState(initialItems);
-  const hasProcessing = items.some((item) => item.status === 'processing');
+  const hasProcessing = items.some(
+    (item) => item.workflowState === 'processing' || item.status === 'processing',
+  );
 
   useEffect(() => {
     if (!hasProcessing) {
@@ -75,24 +86,42 @@ export function ItemsList({ initialItems }: { initialItems: ItemSummary[] }) {
         </p>
       ) : (
         <ul className="mt-4 divide-y divide-ink/10">
-          {items.map((item) => (
-            <li key={item.id}>
-              <Link
-                href={`/admin/items/${item.id}`}
-                className="flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-lg px-1 py-3 hover:bg-paper"
-              >
-                <span className="flex flex-col">
-                  <span className="font-bold">
-                    Prekė {item.id.slice(0, 8)}
+          {items.map((item) => {
+            const workflow = item.workflowState ?? 'unpublished';
+            const message =
+              item.workflowMessage ??
+              (item.status === 'processing' ? 'Nuotraukos apdorojamos.' : 'Būsena nežinoma.');
+            return (
+              <li key={item.id}>
+                <Link
+                  href={`/admin/items/${item.id}`}
+                  className="flex min-h-16 items-center gap-3 rounded-lg px-1 py-3 hover:bg-paper"
+                >
+                  <span className="relative block size-14 shrink-0 overflow-hidden rounded-lg bg-ink/5">
+                    {item.primaryPhotoId ? (
+                      <AdminItemThumb itemId={item.id} photoId={item.primaryPhotoId} />
+                    ) : (
+                      <span className="grid h-full place-items-center text-xs text-ink/40">
+                        —
+                      </span>
+                    )}
                   </span>
-                  <span className="text-sm text-ink/60">
-                    {item.photoCount} nuotr. · {formatDateTime(item.createdAt)}
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">{itemLabel(item)}</span>
+                    <span className="mt-0.5 block text-sm text-ink/60">
+                      {item.photoCount} nuotr. · {formatDateTime(item.createdAt)}
+                    </span>
+                    <span className="mt-1 block text-xs font-medium text-ink/60">
+                      {message}
+                    </span>
                   </span>
-                </span>
-                <StatusBadge status={item.status} />
-              </Link>
-            </li>
-          ))}
+
+                  <WorkflowBadge state={workflow} />
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

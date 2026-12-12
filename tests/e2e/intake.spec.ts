@@ -80,7 +80,7 @@ test('įkelia dvi nuotraukas, perrikiuoja, įrašo papildomus laukus ir tęsia s
   expect(stored.photos[1]?.checksumSha256).toBe(sha256(photo1));
 
   await page.goto(`/admin/items/${created.id}`);
-  await expect(page.getByText('Prekė paruošta.', { exact: false })).toBeVisible({
+  await expect(page.getByText('AI dar neapdorota', { exact: false })).toBeVisible({
     timeout: 20_000,
   });
   await expect(page.getByAltText('Prekės nuotrauka 1')).toBeVisible();
@@ -112,7 +112,7 @@ test('klaida rodoma tekstu, nuotraukos išlieka, pakartojimas veikia', async ({ 
   expect(response.status()).toBe(201);
 
   await page.waitForURL(/\/admin\/items\/[0-9a-f-]+$/);
-  await expect(page.getByText('Prekė paruošta.', { exact: false })).toBeVisible({
+  await expect(page.getByText('AI dar neapdorota', { exact: false })).toBeVisible({
     timeout: 20_000,
   });
   await expect(page.getByAltText('Prekės nuotrauka 1')).toBeVisible();

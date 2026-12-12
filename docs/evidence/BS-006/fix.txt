@@ -1,0 +1,36 @@
+# BS-006 · Taisymas po pirmo realaus bandymo (2026-12-12)
+
+## Simptomas
+
+Marijus įkėlė pilką džemperį (`intake 5c84e1c6-edbf-4899-9a83-22e855bb2dde`, viena nuotrauka, pastaba „Dydis S“). Nuotrauka apdorota, admin sąraše „Paruošta“, parduotuvėje prekės nebuvo.
+
+## Priežastis
+
+- AI run `6d41b6df…` (`openai-intake-v7`) pavyko, bet `output.condition = null`.
+- Žmogus būklės nenurodė.
+- Publikavimo vartai teisingai nesukūrė `published`: `products.publication_issues = ["Trūksta būklės."]`.
+- Admin UI rodė tik nuotraukų būseną „Paruošta“, ne produkto būseną.
+
+## Taisymas
+
+1. `openai-intake-v8`: kai prekė matoma, `condition` privalo būti vizualaus vertinimo tekstas; JSON schema neleidžia `null`. Paslėpti defektai – atskiras `missingInformation` klausimas.
+2. Admin `workflowState`: `processing` / `published` / `unpublished` + konkretus pranešimas. Nuotraukų apdorojimas nebėra „Paruošta“.
+3. Admin sąrašas: miniatiūra, AI/pirkėjo pavadinimas, būsena ir priežastis.
+4. `POST /api/admin/items/:id/reprocess`: naujas AI bandymas per įprastą admin veiksmą. Automatinis `draft` atnaujinamas ir publikuojamas tik praėjus vartams; `manually_edited_at` apsaugo rankines korekcijas.
+
+## Rezultatas
+
+- Džemperis po `reprocess` (`run d6cef8b8…`, `openai-intake-v8`, 13,4 s, 42 266 µUSD) automatiškai tapo `published`; `condition_note` – „Vizualiai gera: …“.
+- Auditas: `catalog.product_auto_drafted` → `catalog.product_auto_republished`.
+- Naujas testinis įkėlimas (šalikas, `intake caca5366…`) per įprastą admin įkėlimą automatiškai paskelbtas (`run 23adc6aa…`, v8, 8,8 s, 27 287 µUSD; auditas `catalog.product_auto_published`). Po patikrinimo paslėptas, kad vitrina liktų švari.
+- Saugos vartų testas (keptuvė, `intake cf385e24…`): sukurtas `draft` su „Saugos abejonė: Tinkamumas sąlyčiui su maistu nepatvirtintas.“ – į vitriną nepateko.
+- Vitrinoje liko: pilkas džemperis (500 ct) ir ARNE sportbačiai (6500 ct).
+
+## Įrodymai
+
+- `docs/evidence/BS-006/admin-items-fixed.png` – sąrašas su miniatiūromis, pavadinimais ir būsenomis.
+- `docs/evidence/BS-006/item-detail-published.png` – džemperio detalė, „Paskelbta“.
+- `docs/evidence/BS-006/home-fixed.png` – vitrina su džemperiu ir ARNE.
+- `docs/evidence/BS-006/fix-db.txt` – produktų ir run'ų išrašas.
+- `docs/evidence/BS-006/fix-audit.txt` – auto-publish auditas.
+- `docs/evidence/BS-006/pnpm-check.txt`, `e2e.txt` – žali testai.

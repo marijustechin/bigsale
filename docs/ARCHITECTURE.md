@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 4.5 · **Data:** 2026-12-11 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota; BS-005 BAIGTA; BS-006 įgyvendinta (katalogas, vitrina, admin korekcija), laukia žmogaus peržiūros
+> **Versija:** 4.6 · **Data:** 2026-12-12 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota; BS-005 BAIGTA; BS-006 įgyvendinta ir taisyta (v8, workflow, reprocess), laukia žmogaus peržiūros
 
 ---
 
@@ -206,12 +206,13 @@ tests/e2e/                  # Playwright + axe
 
 | Lentelė | Esmė |
 |---|---|
-| `products` | `intake_item_id` unique (1:1), `run_id` (šaltinio AI run), `status` (`draft` / `published` / `hidden`), pirkėjo laukai (title, description, category, condition, condition_note, price_cents, attributes jsonb), **vidinės** `internal_notes` (šaltiniai, warnings, missingInformation, safetyFlags, kainos pagrindimas, modelis/kaštas) ir `publication_issues`, `published_at` / `hidden_at`, laikai |
+| `products` | `intake_item_id` unique (1:1), `run_id` (šaltinio AI run), `status` (`draft` / `published` / `hidden`), pirkėjo laukai (title, description, category, condition, condition_note, price_cents, attributes jsonb), **vidinės** `internal_notes` (šaltiniai, warnings, missingInformation, safetyFlags, kainos pagrindimas, modelis/kaštas), `publication_issues`, `manually_edited_at`, `published_at` / `hidden_at`, laikai |
 
 **Taisyklės:**
 - Vienas `products` įrašas vienai `intake_items` prekei; pakartotinis AI apdorojimas neduoda dublikato.
 - Automatinis publikavimas tik praėjus `evaluateProductPublication`: pavadinimas, aprašymas, kategorija, kaina > 0, bent viena nuotrauka, būklė (AI arba žmogaus), 0 saugos vėliavų, nėra būtinų trūkstamų faktų.
 - Administratorius gali koreguoti pirkėjo laukus ir slėpti / skelbti; saugos vėliavos blokuoja publikavimą.
+- Automatinis `draft` gali būti atnaujintas nauju AI bandymu (`POST /api/admin/items/:id/reprocess`) ir publikuojamas tik praėjęs vartus. `manually_edited_at` apsaugo administratoriaus korekcijas nuo perrašymo.
 - Viešas `/api/store/*` DTO **neapima** `internal_notes`, `sources`, `warnings`, `missingInformation`, `safetyFlags` ar kaštų.
 - `status=hidden` – prekė nerodoma vitrinoje, bet įrašas ir istorija lieka.
 
@@ -242,7 +243,7 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 
 - Modelis: **`gpt-6.2-sol`** (`LLM_MODEL`); `AI_ENABLED=true` parenka `OpenAiAiAdapter`, `false` – mock. Kito pasirinkimo nėra.
 - Responses API (`POST {OPENAI_BASE_URL}/responses`): `input_text` + `input_image` (`detail: high`), `store: false`.
-- `text.format` – `json_schema` su `strict: true`; schema atitinka `AiRunOutputSchema` (`packages/contracts`).
+- `text.format` – `json_schema` su `strict: true`; schema atitinka `AiRunOutputSchema` (`packages/contracts`). Promptas `openai-intake-v8`: kai prekė matoma, `condition` privalo būti vizualaus vertinimo tekstas; schema neleidžia `null`. Paslėpti defektai – atskiras `missingInformation` klausimas.
 - `web_search` įrankis; `searchCalls` skaičiuojamas iš `web_search_call` elementų, šaltiniai – iš `url_citation` annotacijų.
 - `max_output_tokens` ir `reasoning.effort` – konfigūruojami; jie yra kietosios kašto ribos.
 - Rakto ir modelio nustatymai – tik worker'yje (`WorkerEnv`); API ir web jų negauna.
@@ -290,16 +291,20 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 3. Worker'is kviečia OpenAI SOL adapterį su nuotraukomis ir `web_search`; biudžeto vartai nepakitę.
 4. Rezultatas validuojamas pagal `AiRunOutput` ir saugomas `exp_runs`.
 5. `CatalogPublisherService` taiko publikavimo vartus ir sukuria vieną `products` įrašą: `published` arba `draft` su `publication_issues`.
-6. Administratorius `/admin/products` mato produktus ir juodraščius, koreguoja kortelę, gali paslėpti / paskelbti.
-7. Pirkėjas `/` ir `/prekes` mato tik `published`; `/prekes/[id]` – nuotraukas, kainą, aprašymą, charakteristikas, būklę.
+6. Administratorius `/admin` mato faktinę būseną (`processing` / `published` / `unpublished` su priežastimi), o `/admin/products` – produktus ir juodraščius; koreguoja kortelę, gali paslėpti / paskelbti.
+7. Jei AI kortelė nepilna, admin gali paleisti `POST /api/admin/items/:id/reprocess`. Automatinis `draft` atnaujinamas nauju rezultatu ir publikuojamas tik praėjus vartams; rankiniu būdu koreguotas `draft` neperrašomas (`manually_edited_at`).
+8. Pirkėjas `/` ir `/prekes` mato tik `published`; `/prekes/[id]` – nuotraukas, kainą, aprašymą, charakteristikas, būklę.
 
 Laboratorija (`/admin/lab`) lieka AI rezultatų peržiūrai ir neprivalomam etalonui; ji nebereikalinga kasdieniam publikavimui.
 
 ### 8.3 Katalogo administravimas
 
+- `/admin` prekių sąrašas – miniatiūra, AI/pirkėjo pavadinimas, `workflowState` ir konkreti priežastis (ne „Paruošta“ po nuotraukų apdorojimo).
+- `/admin/items/[id]` – ta pati būsena, katalogo nuoroda, „AI apdoroti iš naujo“ (`POST /api/admin/items/:id/reprocess`) ir nuotraukų retry.
 - `/admin/products` – visi produktai, jų būsena, publikavimo priežastys ir „Paruošta publikuoti“ sąrašas (AI run'ai be produkto).
 - `/admin/products/[id]` – pirkėjo laukų korekcija, būklės pastaba, atributai, nuotraukos, vidinės AI pastabos ir greitas slėpimas / publikavimas.
 - `POST /api/admin/products` – idempotentiškas produkto sukūrimas iš naujausio sėkmingo AI run'o (naudojamas ir ARNE backfill'ui).
+- `POST /api/admin/items/:id/reprocess` – naujas AI bandymas tam pačiam intake įrašui (202, `runId`), be rankinio publikavimo.
 - `PUT /api/admin/products/:id` – kortelės korekcija; `PATCH /api/admin/products/:id/status` – `published` / `hidden` / `draft`.
 - Visi mutacijų keliai – su admin sesija, CSRF ir auditu.
 

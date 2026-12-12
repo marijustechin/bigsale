@@ -103,4 +103,16 @@ export const apiErrors = {
       `Prekės publikuoti negalima: ${issues.join(' ')}`,
       { fields: { publication: issues.join(' ') } },
     ),
+  productAlreadyPublished: (): ApiHttpError =>
+    new ApiHttpError(
+      409,
+      ERROR_CODES.PRODUCT_ALREADY_PUBLISHED,
+      'Prekė jau paskelbta parduotuvėje.',
+    ),
+  productManuallyEdited: (): ApiHttpError =>
+    new ApiHttpError(
+      409,
+      ERROR_CODES.PRODUCT_MANUALLY_EDITED,
+      'Prekė koreguota rankiniu būdu – AI rezultatas neperrašys pakeitimų.',
+    ),
 };

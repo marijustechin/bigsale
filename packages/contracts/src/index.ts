@@ -49,6 +49,8 @@ export const ERROR_CODES = {
   RUN_NOT_REVIEWABLE: 'RUN_NOT_REVIEWABLE',
   CATALOG_SOURCE_NOT_FOUND: 'CATALOG_SOURCE_NOT_FOUND',
   PRODUCT_NOT_PUBLISHABLE: 'PRODUCT_NOT_PUBLISHABLE',
+  PRODUCT_ALREADY_PUBLISHED: 'PRODUCT_ALREADY_PUBLISHED',
+  PRODUCT_MANUALLY_EDITED: 'PRODUCT_MANUALLY_EDITED',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;
 
@@ -115,6 +117,16 @@ export const ItemConditionSchema = z.enum([
 
 export type ItemCondition = z.infer<typeof ItemConditionSchema>;
 
+/** Product lifecycle in the catalog. */
+export const ProductStatusSchema = z.enum(['draft', 'published', 'hidden']);
+
+export type ProductStatus = z.infer<typeof ProductStatusSchema>;
+
+/** Human-facing state of one intake item in the admin, not the photo status. */
+export const ItemWorkflowStateSchema = z.enum(['processing', 'published', 'unpublished']);
+
+export type ItemWorkflowState = z.infer<typeof ItemWorkflowStateSchema>;
+
 export const IntakeItemStatusSchema = z.enum(['processing', 'ready', 'needs_attention']);
 
 export type IntakeItemStatus = z.infer<typeof IntakeItemStatusSchema>;
@@ -142,6 +154,14 @@ export const ItemSummarySchema = z.object({
   id: UuidSchema,
   status: IntakeItemStatusSchema,
   photoCount: z.number().int().min(0),
+  /** Product or latest AI title; absent until the AI has produced a card. */
+  title: z.string().nullable().optional(),
+  /** First ready photo, used for the admin thumbnail. */
+  primaryPhotoId: UuidSchema.nullable().optional(),
+  productId: UuidSchema.nullable().optional(),
+  productStatus: ProductStatusSchema.nullable().optional(),
+  workflowState: ItemWorkflowStateSchema.optional(),
+  workflowMessage: z.string().nullable().optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -155,6 +175,10 @@ export const ItemDetailSchema = z.object({
   condition: ItemConditionSchema.nullable(),
   physicalCheck: z.string().nullable(),
   costCents: z.number().int().min(0).nullable(),
+  productId: UuidSchema.nullable().optional(),
+  productStatus: ProductStatusSchema.nullable().optional(),
+  workflowState: ItemWorkflowStateSchema.optional(),
+  workflowMessage: z.string().nullable().optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   photos: z.array(ItemPhotoResponseSchema),
@@ -180,6 +204,14 @@ export const RetryItemResponseSchema = z.object({
 });
 
 export type RetryItemResponse = z.infer<typeof RetryItemResponseSchema>;
+
+/** Starts a new AI attempt for an existing intake item (normal admin action). */
+export const ReprocessItemResponseSchema = z.object({
+  runId: UuidSchema,
+  attempt: z.number().int().min(1),
+});
+
+export type ReprocessItemResponse = z.infer<typeof ReprocessItemResponseSchema>;
 
 export const ItemFieldsSchema = z.object({
   barcode: z.string().trim().min(1).max(64).nullable(),
@@ -222,8 +254,8 @@ export const EXPERIMENT_MOCK_MODEL_ID = 'mock-lab-model-v1';
 
 /** BS-005: the real adapter. Model id comes from `LLM_MODEL`. */
 export const EXPERIMENT_OPENAI_PROVIDER = 'openai';
-/** v7: kortelė pirkėjui, o ne ataskaita administratoriui. */
-export const OPENAI_PROMPT_VERSION = 'openai-intake-v7';
+/** v8: vizuali būklė visada užpildoma, kai prekė matoma. */
+export const OPENAI_PROMPT_VERSION = 'openai-intake-v8';
 
 /**
  * Derived item status. BS-005 drops `ground_truth_locked`: the ground truth is
@@ -615,10 +647,6 @@ export type LabRunsResponse = z.infer<typeof LabRunsResponseSchema>;
 // ---------------------------------------------------------------------------
 // BS-006 · Catalog and storefront
 // ---------------------------------------------------------------------------
-
-export const ProductStatusSchema = z.enum(['draft', 'published', 'hidden']);
-
-export type ProductStatus = z.infer<typeof ProductStatusSchema>;
 
 /** Buyer-facing characteristic. Source URLs stay in the internal notes. */
 export const ProductAttributeSchema = z.object({

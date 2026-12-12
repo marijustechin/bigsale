@@ -1,4 +1,4 @@
-import type { IntakeItemStatus, ItemCondition } from '@bigsale/contracts';
+import type { ItemCondition } from '@bigsale/contracts';
 
 export const CONDITION_OPTIONS: { value: ItemCondition; label: string }[] = [
   { value: 'new', label: 'Nauja' },
@@ -20,18 +20,6 @@ export function conditionLabel(condition: ItemCondition | null): string {
   }
   return CONDITION_LABELS.get(condition) ?? condition;
 }
-
-export const STATUS_LABELS: Record<IntakeItemStatus, string> = {
-  processing: 'Apdorojama',
-  ready: 'Paruošta',
-  needs_attention: 'Reikia dėmesio',
-};
-
-export const STATUS_CLASSES: Record<IntakeItemStatus, string> = {
-  processing: 'bg-pop-yellow/40 text-ink ring-pop-yellow',
-  ready: 'bg-pop-blue/15 text-ink ring-pop-blue/50',
-  needs_attention: 'bg-pop-magenta/15 text-pop-magenta ring-pop-magenta/50',
-};
 
 export function formatDateTime(iso: string): string {
   return new Intl.DateTimeFormat('lt-LT', {

@@ -5,7 +5,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   AdminProductDetailSchema,
   AiRunOutputSchema,
+  ItemDetailSchema,
+  ItemsListResponseSchema,
+  EXPERIMENT_PROMPT_VERSION,
   OPENAI_PROMPT_VERSION,
+  ReprocessItemResponseSchema,
   StoreProductDetailSchema,
   StoreProductsResponseSchema,
   type AdminProductDetail,
@@ -315,5 +319,88 @@ describe('catalog API', () => {
     });
     expect(response.statusCode).toBe(409);
     expect(response.body).toContain('CATALOG_SOURCE_NOT_FOUND');
+  });
+
+  it('admin sąrašas rodo pavadinimą, nuotrauką ir paskelbimo būseną', async () => {
+    const { intakeItemId } = await createIntakeWithRun();
+    const created = await context.app.inject({
+      method: 'POST',
+      url: '/api/admin/products',
+      headers: headers(),
+      payload: JSON.stringify({ intakeItemId }),
+    });
+    const product = AdminProductDetailSchema.parse(json(created));
+
+    const list = await context.app.inject({
+      method: 'GET',
+      url: '/api/admin/items?limit=20',
+      headers: { cookie },
+    });
+    expect(list.statusCode).toBe(200);
+    const parsedList = ItemsListResponseSchema.parse(json(list));
+    const item = parsedList.items.find((entry) => entry.id === intakeItemId);
+    expect(item).toMatchObject({
+      title: 'Juodi ARNE laisvalaikio sportbačiai, 42 dydis',
+      workflowState: 'published',
+      productId: product.id,
+      productStatus: 'published',
+    });
+    expect(item?.primaryPhotoId).toBeTruthy();
+
+    const detail = await context.app.inject({
+      method: 'GET',
+      url: `/api/admin/items/${intakeItemId}`,
+      headers: { cookie },
+    });
+    const parsedDetail = ItemDetailSchema.parse(json(detail));
+    expect(parsedDetail.workflowState).toBe('published');
+    expect(parsedDetail.workflowMessage).toContain('Paskelbta');
+    expect(parsedDetail.productId).toBe(product.id);
+  });
+
+  it('juodraštis rodo konkrečią nepaskelbimo priežastį', async () => {
+    const { intakeItemId } = await createIntakeWithRun({
+      output: card({ safetyFlags: ['Galimas elektros defektas'] }),
+    });
+    await context.app.inject({
+      method: 'POST',
+      url: '/api/admin/products',
+      headers: headers(),
+      payload: JSON.stringify({ intakeItemId }),
+    });
+
+    const detail = await context.app.inject({
+      method: 'GET',
+      url: `/api/admin/items/${intakeItemId}`,
+      headers: { cookie },
+    });
+    const parsed = ItemDetailSchema.parse(json(detail));
+    expect(parsed.workflowState).toBe('unpublished');
+    expect(parsed.productStatus).toBe('draft');
+    expect(parsed.workflowMessage).toContain('Nepaskelbta');
+    expect(parsed.workflowMessage).toContain('Saugos abejonė');
+  });
+
+  it('reprocess paleidžia naują AI bandymą tam pačiam intake įrašui', async () => {
+    const { intakeItemId } = await createIntakeWithRun();
+    context.queue.experimentSends.length = 0;
+
+    const response = await context.app.inject({
+      method: 'POST',
+      url: `/api/admin/items/${intakeItemId}/reprocess`,
+      headers: { cookie, origin: TEST_ORIGIN },
+    });
+
+    expect(response.statusCode).toBe(202);
+    const parsed = ReprocessItemResponseSchema.parse(json(response));
+    expect(parsed.attempt).toBe(2);
+    expect(context.queue.experimentSends).toHaveLength(1);
+    expect(context.queue.experimentSends[0]?.runId).toBe(parsed.runId);
+
+    const run = await context.prisma.experimentRun.findUniqueOrThrow({
+      where: { id: parsed.runId },
+    });
+    expect(run.status).toBe('queued');
+    expect(run.promptVersion).toBe(EXPERIMENT_PROMPT_VERSION);
   });
 });

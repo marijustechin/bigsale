@@ -59,7 +59,7 @@ async function createReadyItem(page: Page): Promise<string> {
   const body = (await response.json()) as { id: string };
 
   await page.goto(`/admin/items/${body.id}`);
-  await expect(page.getByText('Prekė paruošta.', { exact: false })).toBeVisible({
+  await expect(page.getByText('AI dar neapdorota', { exact: false })).toBeVisible({
     timeout: 20_000,
   });
   return body.id;

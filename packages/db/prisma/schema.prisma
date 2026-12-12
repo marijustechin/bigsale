@@ -279,6 +279,9 @@ model Product {
   internalNotes     Json          @default("{}") @map("internal_notes")
   /// Human-readable reasons that kept an auto-created product in draft.
   publicationIssues Json          @default("[]") @map("publication_issues")
+  /// Set when an admin edits the buyer-facing card, so a later AI run never
+  /// overwrites a human decision.
+  manuallyEditedAt  DateTime?     @map("manually_edited_at") @db.Timestamptz(6)
   publishedAt       DateTime?     @map("published_at") @db.Timestamptz(6)
   hiddenAt          DateTime?     @map("hidden_at") @db.Timestamptz(6)
   createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)

@@ -20,6 +20,7 @@ import {
   type ItemDetail,
   type ItemsListResponse,
   type PhotoVariant,
+  type ReprocessItemResponse,
   type RetryItemResponse,
 } from '@bigsale/contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -90,6 +91,15 @@ export class IntakeController {
     @Param(new ZodValidationPipe(ItemIdParamsSchema)) params: { id: string },
   ): Promise<RetryItemResponse> {
     return this.intake.retry(requirePrincipal(request), params.id, request.id);
+  }
+
+  @Post(':id/reprocess')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async reprocess(
+    @Req() request: FastifyRequest,
+    @Param(new ZodValidationPipe(ItemIdParamsSchema)) params: { id: string },
+  ): Promise<ReprocessItemResponse> {
+    return this.intake.reprocess(requirePrincipal(request), params.id, request.id);
   }
 
   @Get(':id/photos/:photoId/:variant')
