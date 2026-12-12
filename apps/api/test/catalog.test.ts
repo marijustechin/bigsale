@@ -403,4 +403,43 @@ describe('catalog API', () => {
     expect(run.status).toBe('queued');
     expect(run.promptVersion).toBe(EXPERIMENT_PROMPT_VERSION);
   });
+
+  it('vykstant naujam AI bandymui rodo apdorojama, net jei yra senas juodraštis', async () => {
+    const { intakeItemId } = await createIntakeWithRun({
+      output: card({ safetyFlags: ['Galimas elektros defektas'] }),
+    });
+    await context.app.inject({
+      method: 'POST',
+      url: '/api/admin/products',
+      headers: headers(),
+      payload: JSON.stringify({ intakeItemId }),
+    });
+
+    const experiment = await context.prisma.experimentItem.findUniqueOrThrow({
+      where: { intakeItemId },
+      select: { id: true },
+    });
+    await context.prisma.experimentRun.create({
+      data: {
+        expItemId: experiment.id,
+        mode: 'C',
+        attempt: 2,
+        status: 'queued',
+        provider: 'openai',
+        modelId: 'gpt-6.2-sol',
+        promptVersion: OPENAI_PROMPT_VERSION,
+        parameters: {},
+        inputSnapshot: { mode: 'C', promptVersion: OPENAI_PROMPT_VERSION, photos: [] },
+      },
+    });
+
+    const detail = await context.app.inject({
+      method: 'GET',
+      url: `/api/admin/items/${intakeItemId}`,
+      headers: { cookie },
+    });
+    const parsed = ItemDetailSchema.parse(json(detail));
+    expect(parsed.workflowState).toBe('processing');
+    expect(parsed.workflowMessage).toBe('AI apdoroja prekę.');
+  });
 });

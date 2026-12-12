@@ -92,7 +92,7 @@ Neblokuoja: modelio kodo, medžiagos, komplektacijos ar kito neesminio fakto tr�
 
 ## 6. Įrodymai
 
-- `pnpm check` (2026-12-12, po taisymo): `db:test:prepare` + typecheck + lint + **security 16 / contracts 46 / config 9 / API 103 / worker 59** testų + `build` – žalia (`docs/evidence/BS-006/pnpm-check.txt`).
+- `pnpm check` (2026-12-12, po taisymo): `db:test:prepare` + typecheck + lint + **security 16 / contracts 46 / config 9 / API 104 / worker 59** testų + `build` – žalia (`docs/evidence/BS-006/pnpm-check.txt`).
 - `pnpm test:e2e` (2026-12-12, po taisymo): **23 passed** (2,1 min.), įskaitant „nuo nuotraukos iki realios prekės parduotuvėje“ (publikavimas → vitrina → PDP → admin korekcija → slėpimas → grąžinimas), admin sąrašo miniatiūrą/pavadinimą/būseną, 390 px ir axe serious/critical = 0 (`docs/evidence/BS-006/e2e.txt`).
 - ARNE produktas: `efebf52f-e7a0-4861-b104-32253267e2be`, `status=published`, `price_cents=6500`, `category=Avalynė > Laisvalaikio sportbačiai`, 2 nuotraukos, `published_at=2026-12-11T19:40:58Z`; šaltinio run `ce2666be-aae5-49ed-a8e2-9d27c9e724de` (`openai-intake-v7`, 27 579 µUSD). DB išrašas – `db-product.txt`.
 - **Pilkas džemperis** (`intake 5c84e1c6…`): priežastis – v7 `condition = null`; produktas `a41c80d3…` su `issues=["Trūksta būklės."]`. Po v8 `reprocess` run `d6cef8b8…` (13,4 s, 42 266 µUSD) produktas tapo `published`, `condition_note` – „Vizualiai gera: …“, be rankinio publikavimo. Auditas: `catalog.product_auto_drafted` → `catalog.product_auto_republished`.
