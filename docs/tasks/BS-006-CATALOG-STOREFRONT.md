@@ -81,14 +81,17 @@ V7 užšaldytas failas (`BS-005-PROMPT-v7.md`) nekeičiamas – tai istorinis et
 Blokuoja publikavimą (produktas – `draft`, priežastys matomos adminui):
 
 1. Nėra AI rezultato (`output = null`) arba rezultatas mock (`isMock = true`).
-2. Tuščias `title`, `description` arba `category`.
+2. Tuščias `title` arba `description`.
 3. `priceSuggestion = null` arba `amountCents <= 0`.
 4. Nėra nė vienos `ready` nuotraukos.
-5. `safetyFlags` nelygus tuščiam sąrašui.
-6. Nėra būklės: nei AI `condition`, nei žmogaus nurodyta `intake.condition`.
-7. `missingInformation` turi `field` iš būtinų: `title`, `description`, `category`, `price`, `photos`.
+5. Nėra būklės: nei AI `condition`, nei žmogaus nurodyta `intake.condition`.
+6. LLM nurodė konkretų `blockingIssue`.
 
-Neblokuoja: modelio kodo, medžiagos, komplektacijos ar kito neesminio fakto trūkumas; jie lieka `internalNotes` ir adminui rodomi kaip „Trūksta informacijos“.
+**Neblokuoja:**
+- `category = null` – naudojamas fallback „Kita“;
+- `safetyFlags` – rodomi pirkėjui;
+- `missingInformation` – tai neužpildyti faktai, o ne publikavimo vartai; tikrieji laukai jau tikrinami aukščiau;
+- modelio kodo, medžiagos, komplektacijos ar kito neesminio fakto trūkumas.
 
 ## 5. Priėmimo kriterijai
 
@@ -109,7 +112,7 @@ Neblokuoja: modelio kodo, medžiagos, komplektacijos ar kito neesminio fakto tr�
 
 ## 6. Įrodymai
 
-- `pnpm check` (2026-12-12, po v9 taisymo): `db:test:prepare` + typecheck + lint + **security 16 / contracts 48 / config 9 / API 105 / worker 60** testų + `build` – žalia (`docs/evidence/BS-006/pnpm-check.txt`).
+- `pnpm check` (2026-12-12, po D-046): `db:test:prepare` + typecheck + lint + **security 16 / contracts 49 / config 9 / API 105 / worker 60** testų + `build` – žalia (`docs/evidence/BS-006/pnpm-check.txt`).
 - `pnpm test:e2e` (2026-12-12, po v9 taisymo): **23 passed** (2,6 min.), įskaitant „nuo nuotraukos iki realios prekės parduotuvėje“, admin sąrašo miniatiūrą/pavadinimą/būseną, 390 px ir axe serious/critical = 0 (`docs/evidence/BS-006/e2e.txt`).
 - ARNE produktas: `efebf52f-e7a0-4861-b104-32253267e2be`, `status=published`, `price_cents=6500`, `category=Avalynė > Laisvalaikio sportbačiai`, 2 nuotraukos, `published_at=2026-12-11T19:40:58Z`; šaltinio run `ce2666be-aae5-49ed-a8e2-9d27c9e724de` (`openai-intake-v7`, 27 579 µUSD). DB išrašas – `db-product.txt`.
 - **Pilkas džemperis** (`intake 5c84e1c6…`): priežastis – v7 `condition = null`; produktas `a41c80d3…` su `issues=["Trūksta būklės."]`. Po v8 `reprocess` run `d6cef8b8…` (13,4 s, 42 266 µUSD) produktas tapo `published`, `condition_note` – „Vizualiai gera: …“, be rankinio publikavimo. Auditas: `catalog.product_auto_drafted` → `catalog.product_auto_republished`.

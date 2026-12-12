@@ -14,11 +14,11 @@ $ pnpm --filter @bigsale/db generate
 $ node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js generate
 Prisma schema loaded from prisma\schema.prisma
 
-✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 287ms
+✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 386ms
 
 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
-Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
 
 Scope: 7 of 8 workspace projects
 packages/config typecheck$ tsc --noEmit
@@ -32,8 +32,8 @@ apps/web typecheck$ tsc --noEmit
 packages/db typecheck: Done
 apps/api typecheck$ tsc --noEmit
 apps/worker typecheck$ tsc --noEmit
-apps/web typecheck: Done
 apps/worker typecheck: Done
+apps/web typecheck: Done
 apps/api typecheck: Done
 $ eslint .
 $ pnpm db:generate && pnpm build:packages && pnpm -r --workspace-concurrency=1 --if-present test
@@ -41,7 +41,7 @@ $ pnpm --filter @bigsale/db generate
 $ node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js generate
 Prisma schema loaded from prisma\schema.prisma
 
-✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 323ms
+✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 297ms
 
 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
@@ -66,392 +66,394 @@ $ vitest run
 
  Test Files  1 passed (1)
       Tests  16 passed (16)
-   Start at  15:43:33
-   Duration  423ms (import 66%, transform 22%, tests 8%, worker 4%)
+   Start at  16:08:21
+   Duration  406ms (import 68%, transform 21%, tests 8%, worker 3%)
 
 $ vitest run
 
  RUN  v5.1.2 C:/Users/msmig/Projektai/bigsale/packages/contracts
 
- ✓ test/catalog.test.ts (9 tests) 20ms
- ✓ test/lab.test.ts (16 tests) 30ms
- ✓ test/contracts.test.ts (23 tests) 31ms
+ ✓ test/catalog.test.ts (10 tests) 20ms
+ ✓ test/contracts.test.ts (23 tests) 22ms
+ ✓ test/lab.test.ts (16 tests) 32ms
 
  Test Files  3 passed (3)
-      Tests  48 passed (48)
-   Start at  15:43:34
-   Duration  450ms (import 76%, tests 13%, transform 7%, worker 3%)
+      Tests  49 passed (49)
+   Start at  16:08:22
+   Duration  457ms (import 75%, tests 13%, transform 8%, worker 3%)
 
 $ vitest run
 
  RUN  v5.1.2 C:/Users/msmig/Projektai/bigsale/packages/security
 
- ✓ test/security.test.ts (9 tests) 82ms
+ ✓ test/security.test.ts (9 tests) 64ms
 
  Test Files  1 passed (1)
       Tests  9 passed (9)
-   Start at  15:43:35
-   Duration  486ms (transform 41%, tests 33%, import 22%, worker 4%, environment 1%)
+   Start at  16:08:23
+   Duration  397ms (transform 36%, tests 35%, import 24%, worker 6%)
 
 $ vitest run
 
  RUN  v5.1.2 C:/Users/msmig/Projektai/bigsale/apps/api
 
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [NestFactory] Starting Nest application...
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] AppModule dependencies initialized +11ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] DatabaseModule dependencies initialized +540ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] AuditModule dependencies initialized +5ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] HealthModule dependencies initialized +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] ExperimentsModule dependencies initialized +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] CatalogModule dependencies initialized +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RoutesResolver] AuthController {/api/auth}: +17ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +5ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/items/:id/reprocess, POST} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RoutesResolver] ExperimentsController {/api/admin/lab}: +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/lab/items, GET} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/lab/candidates, GET} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/lab/items, POST} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id, GET} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth, PUT} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth/lock, POST} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/runs, POST} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/review, PUT} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/evaluation, PUT} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RoutesResolver] StoreController {/api/store}: +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/store/products, GET} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/store/products/:id, GET} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/store/products/:id/photos/:photoId/:variant, GET} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RoutesResolver] AdminProductsController {/api/admin/products}: +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/products, GET} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/products/candidates, GET} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/products/:id, GET} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/products, POST} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/products/:id, PUT} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/admin/products/:id/status, PATCH} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RoutesResolver] HealthController {/api/health}: +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/health, GET} route +0ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +1ms
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
-[Nest] 29056  - 2026-12-12 15:43:39     LOG [NestApplication] Nest application successfully started +1ms
-[Nest] 29056  - 2026-12-12 15:43:43   ERROR [ExperimentsService] experiment.run enqueue failed runId=372f1101-7670-48be-a309-4d033f842080 requestId=f1eadd90-727b-4459-b3b5-48dd44aad2dd: queue unavailable
- ✓ test/experiments.test.ts (21 tests) 6713ms
+[Nest] 31404  - 2026-12-12 16:08:26     LOG [NestFactory] Starting Nest application...
+[Nest] 31404  - 2026-12-12 16:08:26     LOG [InstanceLoader] AppModule dependencies initialized +20ms
+[Nest] 31404  - 2026-12-12 16:08:26     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
+[Nest] 31404  - 2026-12-12 16:08:26     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [InstanceLoader] DatabaseModule dependencies initialized +1338ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [InstanceLoader] AuditModule dependencies initialized +19ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [InstanceLoader] MediaModule dependencies initialized +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [InstanceLoader] HealthModule dependencies initialized +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [InstanceLoader] ExperimentsModule dependencies initialized +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [InstanceLoader] CatalogModule dependencies initialized +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RoutesResolver] AuthController {/api/auth}: +16ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +6ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +2ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/items/:id/reprocess, POST} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RoutesResolver] ExperimentsController {/api/admin/lab}: +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/lab/items, GET} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/lab/candidates, GET} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/lab/items, POST} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id, GET} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth, PUT} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth/lock, POST} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/runs, POST} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/review, PUT} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/evaluation, PUT} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RoutesResolver] StoreController {/api/store}: +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/store/products, GET} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/store/products/:id, GET} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/store/products/:id/photos/:photoId/:variant, GET} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RoutesResolver] AdminProductsController {/api/admin/products}: +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/products, GET} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/products/candidates, GET} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/products/:id, GET} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/products, POST} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/products/:id, PUT} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/admin/products/:id/status, PATCH} route +1ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RoutesResolver] HealthController {/api/health}: +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/health, GET} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +0ms
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
+[Nest] 31404  - 2026-12-12 16:08:28     LOG [NestApplication] Nest application successfully started +0ms
+[Nest] 31404  - 2026-12-12 16:08:32   ERROR [ExperimentsService] experiment.run enqueue failed runId=0cbba5b3-b5bb-473b-bd1f-4d1a01f5551b requestId=d5110fc2-2a60-42b2-a957-d5c2dcac0cc6: queue unavailable
+ ✓ test/experiments.test.ts (21 tests) 7555ms
    ✓ POST /api/admin/lab/items (6)
-     ✓ sukuria eksperimentą tik iš paruoštos prekės 2285ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [NestFactory] Starting Nest application...
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] AppModule dependencies initialized +24ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] DatabaseModule dependencies initialized +6ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] AuditModule dependencies initialized +5ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] HealthModule dependencies initialized +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] ExperimentsModule dependencies initialized +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] CatalogModule dependencies initialized +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RoutesResolver] AuthController {/api/auth}: +19ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +6ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +2ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/items/:id/reprocess, POST} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RoutesResolver] ExperimentsController {/api/admin/lab}: +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/lab/items, GET} route +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/lab/candidates, GET} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/lab/items, POST} route +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id, GET} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth, PUT} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth/lock, POST} route +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/runs, POST} route +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/review, PUT} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/evaluation, PUT} route +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RoutesResolver] StoreController {/api/store}: +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/store/products, GET} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/store/products/:id, GET} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/store/products/:id/photos/:photoId/:variant, GET} route +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RoutesResolver] AdminProductsController {/api/admin/products}: +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/products, GET} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/products/candidates, GET} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/products/:id, GET} route +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/products, POST} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/products/:id, PUT} route +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/admin/products/:id/status, PATCH} route +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RoutesResolver] HealthController {/api/health}: +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/health, GET} route +0ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +1ms
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
-[Nest] 25116  - 2026-12-12 15:43:47     LOG [NestApplication] Nest application successfully started +0ms
-[Nest] 25116  - 2026-12-12 15:43:53   ERROR [IntakeService] media.process enqueue failed itemId=d02b8964-e0ea-4d16-8233-3e943c07da0e requestId=83b380a9-73af-4359-9b58-1003b2810290: queue unavailable
- ✓ test/intake.test.ts (23 tests) 6045ms
+     ✓ sukuria eksperimentą tik iš paruoštos prekės 2270ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [NestFactory] Starting Nest application...
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] AppModule dependencies initialized +25ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] DatabaseModule dependencies initialized +7ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] AuditModule dependencies initialized +4ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] HealthModule dependencies initialized +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] ExperimentsModule dependencies initialized +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] CatalogModule dependencies initialized +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RoutesResolver] AuthController {/api/auth}: +19ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +5ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +3ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/items/:id/reprocess, POST} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RoutesResolver] ExperimentsController {/api/admin/lab}: +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/lab/items, GET} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/lab/candidates, GET} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/lab/items, POST} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id, GET} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth, PUT} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth/lock, POST} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/runs, POST} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/review, PUT} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/evaluation, PUT} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RoutesResolver] StoreController {/api/store}: +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/store/products, GET} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/store/products/:id, GET} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/store/products/:id/photos/:photoId/:variant, GET} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RoutesResolver] AdminProductsController {/api/admin/products}: +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/products, GET} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/products/candidates, GET} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/products/:id, GET} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/products, POST} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/products/:id, PUT} route +1ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/admin/products/:id/status, PATCH} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RoutesResolver] HealthController {/api/health}: +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/health, GET} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +0ms
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
+[Nest] 24032  - 2026-12-12 16:08:36     LOG [NestApplication] Nest application successfully started +0ms
+[Nest] 24032  - 2026-12-12 16:08:42   ERROR [IntakeService] media.process enqueue failed itemId=45aba345-ba31-4896-8eb1-6307f641af3a requestId=1285ba0c-c221-4393-ba91-eaf7d298abc0: queue unavailable
+ ✓ test/intake.test.ts (23 tests) 6235ms
    ✓ POST /api/admin/items – sėkmės kelias (3)
-     ✓ įkelia vieną nuotrauką be papildomų laukų, sukuria DB įrašus ir job'ą 2272ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [NestFactory] Starting Nest application...
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] AppModule dependencies initialized +19ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] DatabaseModule dependencies initialized +8ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] AuditModule dependencies initialized +3ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] MediaModule dependencies initialized +1ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] HealthModule dependencies initialized +0ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] ExperimentsModule dependencies initialized +1ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] CatalogModule dependencies initialized +0ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [RoutesResolver] AuthController {/api/auth}: +11ms
-[Nest] 23196  - 2026-12-12 15:43:54     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +5ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/items/:id/reprocess, POST} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RoutesResolver] ExperimentsController {/api/admin/lab}: +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/lab/items, GET} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/lab/candidates, GET} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/lab/items, POST} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id, GET} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth, PUT} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth/lock, POST} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/runs, POST} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/review, PUT} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/evaluation, PUT} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RoutesResolver] StoreController {/api/store}: +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/store/products, GET} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/store/products/:id, GET} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/store/products/:id/photos/:photoId/:variant, GET} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RoutesResolver] AdminProductsController {/api/admin/products}: +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/products, GET} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/products/candidates, GET} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/products/:id, GET} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/products, POST} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/products/:id, PUT} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/admin/products/:id/status, PATCH} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RoutesResolver] HealthController {/api/health}: +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/health, GET} route +1ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +0ms
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
-[Nest] 23196  - 2026-12-12 15:43:55     LOG [NestApplication] Nest application successfully started +0ms
- ✓ test/catalog.test.ts (10 tests) 4204ms
+     ✓ įkelia vieną nuotrauką be papildomų laukų, sukuria DB įrašus ir job'ą 2295ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [NestFactory] Starting Nest application...
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] AppModule dependencies initialized +15ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] DatabaseModule dependencies initialized +7ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] AuditModule dependencies initialized +5ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] HealthModule dependencies initialized +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] ExperimentsModule dependencies initialized +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] CatalogModule dependencies initialized +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RoutesResolver] AuthController {/api/auth}: +13ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +6ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/items/:id/reprocess, POST} route +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RoutesResolver] ExperimentsController {/api/admin/lab}: +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/lab/items, GET} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/lab/candidates, GET} route +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/lab/items, POST} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id, GET} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth, PUT} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth/lock, POST} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/runs, POST} route +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/review, PUT} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/evaluation, PUT} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RoutesResolver] StoreController {/api/store}: +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/store/products, GET} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/store/products/:id, GET} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/store/products/:id/photos/:photoId/:variant, GET} route +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RoutesResolver] AdminProductsController {/api/admin/products}: +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/products, GET} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/products/candidates, GET} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/products/:id, GET} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/products, POST} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/products/:id, PUT} route +1ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/admin/products/:id/status, PATCH} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RoutesResolver] HealthController {/api/health}: +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/health, GET} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +0ms
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
+[Nest] 23072  - 2026-12-12 16:08:43     LOG [NestApplication] Nest application successfully started +0ms
+ ✓ test/catalog.test.ts (10 tests) 4155ms
    ✓ catalog API (10)
-     ✓ publikuoja ARNE kortelę ir rodo ją viešai be vidinių laukų 2335ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [NestFactory] Starting Nest application...
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] AppModule dependencies initialized +20ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] DatabaseModule dependencies initialized +6ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] AuditModule dependencies initialized +4ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] HealthModule dependencies initialized +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] ExperimentsModule dependencies initialized +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] CatalogModule dependencies initialized +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RoutesResolver] AuthController {/api/auth}: +14ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +7ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RoutesResolver] IntakeController {/api/admin/items}: +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/items/:id/reprocess, POST} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RoutesResolver] ExperimentsController {/api/admin/lab}: +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/lab/items, GET} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/lab/candidates, GET} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/lab/items, POST} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id, GET} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth, PUT} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth/lock, POST} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/runs, POST} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/review, PUT} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/evaluation, PUT} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RoutesResolver] StoreController {/api/store}: +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/store/products, GET} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/store/products/:id, GET} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/store/products/:id/photos/:photoId/:variant, GET} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RoutesResolver] AdminProductsController {/api/admin/products}: +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/products, GET} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/products/candidates, GET} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/products/:id, GET} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/products, POST} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/products/:id, PUT} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/admin/products/:id/status, PATCH} route +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RoutesResolver] HealthController {/api/health}: +0ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/health, GET} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +1ms
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
-[Nest] 23320  - 2026-12-12 15:44:00     LOG [NestApplication] Nest application successfully started +0ms
- ✓ test/password.test.ts (7 tests) 3492ms
+     ✓ publikuoja ARNE kortelę ir rodo ją viešai be vidinių laukų 2353ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [NestFactory] Starting Nest application...
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] AppModule dependencies initialized +20ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] ApiConfigModule dependencies initialized +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] DatabaseModule dependencies initialized +6ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] AuditModule dependencies initialized +4ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] HealthModule dependencies initialized +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] ExperimentsModule dependencies initialized +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] CatalogModule dependencies initialized +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [InstanceLoader] IntakeModule dependencies initialized +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RoutesResolver] AuthController {/api/auth}: +26ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +5ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +3ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/items/:id/reprocess, POST} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RoutesResolver] ExperimentsController {/api/admin/lab}: +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/lab/items, GET} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/lab/candidates, GET} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/lab/items, POST} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id, GET} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth, PUT} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth/lock, POST} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/runs, POST} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/review, PUT} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/evaluation, PUT} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RoutesResolver] StoreController {/api/store}: +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/store/products, GET} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/store/products/:id, GET} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/store/products/:id/photos/:photoId/:variant, GET} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RoutesResolver] AdminProductsController {/api/admin/products}: +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/products, GET} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/products/candidates, GET} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/products/:id, GET} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/products, POST} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/products/:id, PUT} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/admin/products/:id/status, PATCH} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RoutesResolver] HealthController {/api/health}: +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/health, GET} route +0ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +1ms
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
+[Nest] 25500  - 2026-12-12 16:08:49     LOG [NestApplication] Nest application successfully started +1ms
+ ✓ test/password.test.ts (7 tests) 3417ms
    ✓ POST /api/auth/password (7)
-     ✓ pakeičia slaptažodį, palieka dabartinę sesiją ir atjungia kitas 2374ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [NestFactory] Starting Nest application...
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] AppModule dependencies initialized +18ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] DatabaseModule dependencies initialized +5ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] AuditModule dependencies initialized +3ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] HealthModule dependencies initialized +1ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] ExperimentsModule dependencies initialized +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] CatalogModule dependencies initialized +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RoutesResolver] AuthController {/api/auth}: +8ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +6ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +1ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +1ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/items/:id/reprocess, POST} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +1ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RoutesResolver] ExperimentsController {/api/admin/lab}: +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/lab/items, GET} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/lab/candidates, GET} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/lab/items, POST} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id, GET} route +1ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth, PUT} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth/lock, POST} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/runs, POST} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/review, PUT} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/evaluation, PUT} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RoutesResolver] StoreController {/api/store}: +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/store/products, GET} route +1ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/store/products/:id, GET} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/store/products/:id/photos/:photoId/:variant, GET} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RoutesResolver] AdminProductsController {/api/admin/products}: +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/products, GET} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/products/candidates, GET} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/products/:id, GET} route +1ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/products, POST} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/products/:id, PUT} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/admin/products/:id/status, PATCH} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RoutesResolver] HealthController {/api/health}: +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/health, GET} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +0ms
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
-[Nest] 32704  - 2026-12-12 15:44:05     LOG [NestApplication] Nest application successfully started +0ms
- ✓ test/auth.test.ts (13 tests) 2863ms
- ✓ test/health.test.ts (4 tests) 358ms
- ✓ test/media.test.ts (17 tests) 32ms
- ✓ test/login-rate-limit.test.ts (6 tests) 11ms
- ✓ test/zod-validation.pipe.test.ts (4 tests) 7ms
+     ✓ pakeičia slaptažodį, palieka dabartinę sesiją ir atjungia kitas 2366ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [NestFactory] Starting Nest application...
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] AppModule dependencies initialized +11ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] ApiConfigModule dependencies initialized +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] QueueModule dependencies initialized +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] DatabaseModule dependencies initialized +5ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] AuditModule dependencies initialized +4ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] MediaModule dependencies initialized +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] HealthModule dependencies initialized +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] ExperimentsModule dependencies initialized +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] CatalogModule dependencies initialized +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] AuthModule dependencies initialized +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [InstanceLoader] IntakeModule dependencies initialized +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RoutesResolver] AuthController {/api/auth}: +9ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/auth/login, POST} route +5ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/auth/logout, POST} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/auth/me, GET} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/auth/password, POST} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RoutesResolver] IntakeController {/api/admin/items}: +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/items, POST} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/items, GET} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/items/:id, GET} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/items/:id/retry, POST} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/items/:id/reprocess, POST} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/items/:id/photos/:photoId/:variant, GET} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RoutesResolver] ExperimentsController {/api/admin/lab}: +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/lab/items, GET} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/lab/candidates, GET} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/lab/items, POST} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id, GET} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth, PUT} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/ground-truth/lock, POST} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/lab/items/:id/runs, POST} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/review, PUT} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/lab/runs/:id/evaluation, PUT} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RoutesResolver] StoreController {/api/store}: +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/store/products, GET} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/store/products/:id, GET} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/store/products/:id/photos/:photoId/:variant, GET} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RoutesResolver] AdminProductsController {/api/admin/products}: +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/products, GET} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/products/candidates, GET} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/products/:id, GET} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/products, POST} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/products/:id, PUT} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/admin/products/:id/status, PATCH} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RoutesResolver] HealthController {/api/health}: +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/health, GET} route +1ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [RouterExplorer] Mapped {/api/health/live, GET} route +0ms
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [StorageService] Upload storage ready at C:\Users\msmig\Projektai\bigsale\.tmp\api-test-uploads
+[Nest] 30864  - 2026-12-12 16:08:53     LOG [NestApplication] Nest application successfully started +1ms
+ ✓ test/auth.test.ts (13 tests) 2727ms
+ ✓ test/health.test.ts (4 tests) 367ms
+ ✓ test/media.test.ts (17 tests) 30ms
+ ✓ test/login-rate-limit.test.ts (6 tests) 8ms
+ ✓ test/zod-validation.pipe.test.ts (4 tests) 11ms
 
  Test Files  9 passed (9)
       Tests  105 passed (105)
-   Start at  15:43:36
-   Duration  35.59s (tests 70%, import 28%, transform 1%)
+   Start at  16:08:24
+   Duration  35.68s (tests 72%, import 27%, transform 1%)
 
 $ vitest run
 
  RUN  v5.1.2 C:/Users/msmig/Projektai/bigsale/apps/worker
 
-[Nest] 13592  - 2026-12-12 15:44:16     LOG [ExperimentProcessorService] experiment.run done runId=a290f92b-3f44-4e7d-bfc4-287e308aa6ab mode=C provider=mock costMicroUsd=0 requestId=request-1
-[Nest] 13592  - 2026-12-12 15:44:16     LOG [ExperimentProcessorService] experiment.run done runId=6338da93-1691-49e9-a9f9-2a4fed1bb15c mode=A provider=mock costMicroUsd=0 requestId=request-1
-[Nest] 13592  - 2026-12-12 15:44:16     LOG [ExperimentProcessorService] experiment.run already succeeded runId=6338da93-1691-49e9-a9f9-2a4fed1bb15c requestId=request-2
-[Nest] 13592  - 2026-12-12 15:44:16   ERROR [ExperimentProcessorService] experiment.run failed runId=c768eb37-8d47-4c88-962d-1e61be1ab877 requestId=request-1: INVALID_RUN_INPUT mode: Invalid option: expected one of "A"|"B"|"C"
-[Nest] 13592  - 2026-12-12 15:44:16     LOG [ExperimentProcessorService] experiment.run done runId=7b64d32a-661d-407d-aece-926e1508b748 mode=B provider=mock costMicroUsd=0 requestId=request-1
-[Nest] 13592  - 2026-12-12 15:44:16    WARN [ExperimentProcessorService] experiment.run run not found runId=00000000-0000-4000-8000-000000000000 requestId=request-1
-[Nest] 13592  - 2026-12-12 15:44:16     LOG [ExperimentProcessorService] experiment.run done runId=e5bd2a65-e969-4f4b-b430-8c3333fb2dac mode=A provider=mock costMicroUsd=0 requestId=request-1
-[Nest] 13592  - 2026-12-12 15:44:16   ERROR [ExperimentProcessorService] experiment.run failed runId=724dc12f-8ab5-456a-93b3-377d9e5c8ba2 requestId=request-1: AI_DISABLED
-[Nest] 13592  - 2026-12-12 15:44:16   ERROR [ExperimentProcessorService] experiment.run failed runId=bad11452-da9c-46c6-ae42-94c3d1a30b08 requestId=request-1: AI_NOT_CONFIGURED
-[Nest] 13592  - 2026-12-12 15:44:17   ERROR [ExperimentProcessorService] experiment.run failed runId=c892c23a-238e-4793-b2bf-a04d63b0a54c requestId=request-1: BUDGET_EXCEEDED committedMicroUsd=4900000 estimateMicroUsd=200000 ceilingMicroUsd=5000000
-[Nest] 13592  - 2026-12-12 15:44:17   ERROR [ExperimentProcessorService] experiment.run failed runId=9a737963-147d-4a55-bcd0-5aa620656b3f requestId=request-1: ITEM_BUDGET_EXCEEDED committedMicroUsd=400000 estimateMicroUsd=200000 ceilingMicroUsd=500000
-[Nest] 13592  - 2026-12-12 15:44:17   ERROR [ExperimentProcessorService] experiment.run failed runId=0ef586a0-a7e5-4551-86b3-0ee659d933fa requestId=request-1: ITEM_BUDGET_EXCEEDED estimateMicroUsd=600000 ceilingMicroUsd=500000
-[Nest] 13592  - 2026-12-12 15:44:17     LOG [ExperimentProcessorService] experiment.run done runId=d1afa0dc-d921-449d-89d9-5f64c33f2d89 mode=A provider=openai costMicroUsd=55000 requestId=request-1
-[Nest] 13592  - 2026-12-12 15:44:17     LOG [CatalogPublisherService] catalog publisher: product draft productId=9c13a47c-eed6-4423-a4e1-5c7799c5752c runId=d1afa0dc-d921-449d-89d9-5f64c33f2d89 issues=3 requestId=request-1
-[Nest] 13592  - 2026-12-12 15:44:17   ERROR [ExperimentProcessorService] experiment.run failed runId=54c3de2a-41e6-4be7-9c1e-54b261fdcb37 requestId=request-2: BUDGET_EXCEEDED committedMicroUsd=3000000 estimateMicroUsd=3000000 ceilingMicroUsd=5000000
-[Nest] 13592  - 2026-12-12 15:44:17     LOG [ExperimentProcessorService] experiment.run done runId=e7415834-b536-4f1e-af3d-c2cb508191d8 mode=A provider=openai costMicroUsd=3000000 requestId=request-1
-[Nest] 13592  - 2026-12-12 15:44:17     LOG [CatalogPublisherService] catalog publisher: product draft productId=c0d58cc1-9c30-48fb-a592-3ccb342694e9 runId=e7415834-b536-4f1e-af3d-c2cb508191d8 issues=3 requestId=request-1
-[Nest] 13592  - 2026-12-12 15:44:17   ERROR [ExperimentProcessorService] experiment.run failed runId=44b23ac2-8e19-4a5c-a701-00338ba9bb20 requestId=request-1: OPENAI_INVALID_MODEL_JSON
-[Nest] 13592  - 2026-12-12 15:44:17     LOG [ExperimentProcessorService] experiment.run already succeeded runId=3da50f01-e286-4bc1-a65f-9bdcc80802a0 requestId=request-1
-[Nest] 13592  - 2026-12-12 15:44:17    WARN [ExperimentProcessorService] experiment.run already running runId=3da50f01-e286-4bc1-a65f-9bdcc80802a0 requestId=request-2 – skipped to avoid a second paid call
- ✓ test/experiment-processor.test.ts (18 tests) 3374ms
-[Nest] 11376  - 2026-12-12 15:44:20     LOG [MediaProcessorService] media.process done itemId=c097e9d0-79cc-490a-ab47-20e4daa7db54 status=ready photos=1 failed=0 requestId=request-1
-[Nest] 11376  - 2026-12-12 15:44:20   ERROR [MediaProcessorService] media.process photo failed itemId=9dfb844e-6441-4dfd-9d49-66b6041f356e photoId=cef5ac7c-7d85-439f-9048-fea3ececc51e requestId=request-2: Input buffer contains unsupported image format
-[Nest] 11376  - 2026-12-12 15:44:20     LOG [MediaProcessorService] media.process done itemId=9dfb844e-6441-4dfd-9d49-66b6041f356e status=needs_attention photos=2 failed=1 requestId=request-2
-[Nest] 11376  - 2026-12-12 15:44:21     LOG [MediaProcessorService] media.process done itemId=e19276f9-43c7-4f60-9299-9e0e18003855 status=ready photos=1 failed=0 requestId=request-3
-[Nest] 11376  - 2026-12-12 15:44:21     LOG [MediaProcessorService] media.process done itemId=e19276f9-43c7-4f60-9299-9e0e18003855 status=ready photos=1 failed=0 requestId=request-3
-[Nest] 11376  - 2026-12-12 15:44:21   ERROR [MediaProcessorService] media.process photo failed itemId=de9d35eb-1432-4533-a3e3-4d1e7f44c579 photoId=c85c2b64-7816-4299-ba81-37a096c604b6 requestId=request-4: Input buffer contains unsupported image format
-[Nest] 11376  - 2026-12-12 15:44:21     LOG [MediaProcessorService] media.process done itemId=de9d35eb-1432-4533-a3e3-4d1e7f44c579 status=needs_attention photos=1 failed=1 requestId=request-4
-[Nest] 11376  - 2026-12-12 15:44:21     LOG [MediaProcessorService] media.process done itemId=de9d35eb-1432-4533-a3e3-4d1e7f44c579 status=ready photos=1 failed=0 requestId=request-5
-[Nest] 11376  - 2026-12-12 15:44:21    WARN [MediaProcessorService] media.process item not found itemId=00000000-0000-4000-8000-000000000000 requestId=request-6
-[Nest] 11376  - 2026-12-12 15:44:21   ERROR [MediaProcessorService] media.process photo failed itemId=43f4e546-fd16-47e0-b909-32d820161fee photoId=d3765d4e-d605-4034-ba88-424b05a59133 requestId=request-7: Path traversal is not allowed
-[Nest] 11376  - 2026-12-12 15:44:21     LOG [MediaProcessorService] media.process done itemId=43f4e546-fd16-47e0-b909-32d820161fee status=needs_attention photos=1 failed=1 requestId=request-7
- ✓ test/media-processor.test.ts (6 tests) 3046ms
-[Nest] 33084  - 2026-12-12 15:44:24     LOG [CatalogPublisherService] catalog publisher: product published productId=35017ca8-f568-4910-88d5-f7868e49dda5 runId=d472c823-ff76-4b6a-b259-026defb7e1d2 issues=0 requestId=request-1
-[Nest] 33084  - 2026-12-12 15:44:24     LOG [CatalogPublisherService] catalog publisher: product published productId=ae567c24-8aa1-497b-a0f3-eeaa1824310f runId=3df610e3-d930-43e8-97e9-96e5d7ba87eb issues=0 requestId=request-1
-[Nest] 33084  - 2026-12-12 15:44:24     LOG [CatalogPublisherService] catalog publisher: product draft productId=48c654f2-12fe-4701-b80f-285cc2adf184 runId=f106321c-ff7a-4a58-85eb-32da4bb29b22 issues=1 requestId=request-1
-[Nest] 33084  - 2026-12-12 15:44:24     LOG [CatalogPublisherService] catalog publisher: product published productId=87fcef80-3bc0-4e86-937b-6e958cd1c827 runId=fb8cb29e-ebfd-4e98-bab1-b50042e52ee2 issues=0 requestId=request-1
-[Nest] 33084  - 2026-12-12 15:44:24     LOG [CatalogPublisherService] catalog publisher: product already exists runId=fb8cb29e-ebfd-4e98-bab1-b50042e52ee2 productId=87fcef80-3bc0-4e86-937b-6e958cd1c827 status=published
-[Nest] 33084  - 2026-12-12 15:44:24     LOG [CatalogPublisherService] catalog publisher: product draft productId=c3f4a0ec-a5cc-465a-97f3-70ae0a280c79 runId=c091053f-dd38-4ed2-b7b2-ed22e5ed05e9 issues=1 requestId=request-1
-[Nest] 33084  - 2026-12-12 15:44:24     LOG [CatalogPublisherService] catalog publisher: product published productId=c3f4a0ec-a5cc-465a-97f3-70ae0a280c79 runId=00a37000-8070-49ac-88d4-c2ad68ab996f issues=0 requestId=request-2
-[Nest] 33084  - 2026-12-12 15:44:24     LOG [CatalogPublisherService] catalog publisher: product draft productId=0a5fcb35-cb00-4f60-934b-073f839fcb0c runId=42f7c95e-76c7-4b1a-8cdc-c1d5edffd72c issues=1 requestId=request-1
-[Nest] 33084  - 2026-12-12 15:44:24     LOG [CatalogPublisherService] catalog publisher: product already exists runId=03434a62-8348-4e2a-888d-fac79e904d7a productId=0a5fcb35-cb00-4f60-934b-073f839fcb0c status=draft
-[Nest] 33084  - 2026-12-12 15:44:24     LOG [CatalogPublisherService] catalog publisher: product draft productId=7effe809-6d80-4fb8-a33a-5b6cb7e42688 runId=8e608119-95c9-4a2a-b07c-237d7a72384b issues=1 requestId=request-1
- ✓ test/catalog-publisher.test.ts (8 tests) 2671ms
-[Nest] 18756  - 2026-12-12 15:44:27     LOG [AutoIntakeService] auto intake started itemId=4707fdc9-1cb7-4c58-8071-99ab1bdebe9d runId=8434ad2f-b05a-4115-ae6f-19368fe29b8e requestId=request-auto-1
-[Nest] 18756  - 2026-12-12 15:44:27     LOG [AutoIntakeService] auto intake started itemId=df2d9e24-61f4-446a-9114-2a5107b0ab7c runId=e22985f0-438c-40a2-83d7-28492896e150 requestId=request-auto-3
- ✓ test/auto-intake.test.ts (3 tests) 2258ms
- ✓ test/photo-processor.test.ts (7 tests) 902ms
-[Nest] 32796  - 2026-12-12 15:44:30     LOG [OpenAiAiAdapter] openai run done runId=run-1 model=gpt-6.2-sol inputTokens=12000 outputTokens=2000 searches=1 costMicroUsd=50200
-[Nest] 32796  - 2026-12-12 15:44:30     LOG [OpenAiAiAdapter] openai run done runId=run-1 model=gpt-6.2-sol inputTokens=12000 outputTokens=2000 searches=1 costMicroUsd=50200
-[Nest] 32796  - 2026-12-12 15:44:30     LOG [OpenAiAiAdapter] openai run done runId=run-1 model=gpt-6.2-sol inputTokens=12000 outputTokens=2000 searches=1 costMicroUsd=50200
- ✓ test/openai-adapter.test.ts (9 tests) 48ms
- ✓ test/ai-budget.test.ts (9 tests) 7ms
+[Nest] 30904  - 2026-12-12 16:09:03     LOG [ExperimentProcessorService] experiment.run done runId=8cecf07a-c7c8-46a4-9c3c-df2e09851ad6 mode=C provider=mock costMicroUsd=0 requestId=request-1
+[Nest] 30904  - 2026-12-12 16:09:04     LOG [ExperimentProcessorService] experiment.run done runId=4afc8db2-5c71-4d42-b8c8-d51f421aa074 mode=A provider=mock costMicroUsd=0 requestId=request-1
+[Nest] 30904  - 2026-12-12 16:09:04     LOG [ExperimentProcessorService] experiment.run already succeeded runId=4afc8db2-5c71-4d42-b8c8-d51f421aa074 requestId=request-2
+[Nest] 30904  - 2026-12-12 16:09:04   ERROR [ExperimentProcessorService] experiment.run failed runId=4a1292a4-4622-47e6-8789-880f13fd67c4 requestId=request-1: INVALID_RUN_INPUT mode: Invalid option: expected one of "A"|"B"|"C"
+[Nest] 30904  - 2026-12-12 16:09:04     LOG [ExperimentProcessorService] experiment.run done runId=1056ea6b-90d1-4657-b821-b8820d9cbbb7 mode=B provider=mock costMicroUsd=0 requestId=request-1
+[Nest] 30904  - 2026-12-12 16:09:04    WARN [ExperimentProcessorService] experiment.run run not found runId=00000000-0000-4000-8000-000000000000 requestId=request-1
+[Nest] 30904  - 2026-12-12 16:09:04     LOG [ExperimentProcessorService] experiment.run done runId=4b2d2b51-ba6e-4225-b076-55b987532af4 mode=A provider=mock costMicroUsd=0 requestId=request-1
+[Nest] 30904  - 2026-12-12 16:09:04   ERROR [ExperimentProcessorService] experiment.run failed runId=ba0b6f2b-9aa1-4867-bc19-4d4b36d8255d requestId=request-1: AI_DISABLED
+[Nest] 30904  - 2026-12-12 16:09:04   ERROR [ExperimentProcessorService] experiment.run failed runId=a2ffe1b7-1743-423a-bb6e-5f66e382a8f0 requestId=request-1: AI_NOT_CONFIGURED
+[Nest] 30904  - 2026-12-12 16:09:04   ERROR [ExperimentProcessorService] experiment.run failed runId=3a5fb21f-ec63-4fee-9cde-bcee936e0f63 requestId=request-1: BUDGET_EXCEEDED committedMicroUsd=4900000 estimateMicroUsd=200000 ceilingMicroUsd=5000000
+[Nest] 30904  - 2026-12-12 16:09:04   ERROR [ExperimentProcessorService] experiment.run failed runId=2fdfe2c0-5c17-4258-9627-719612340afe requestId=request-1: ITEM_BUDGET_EXCEEDED committedMicroUsd=400000 estimateMicroUsd=200000 ceilingMicroUsd=500000
+[Nest] 30904  - 2026-12-12 16:09:04   ERROR [ExperimentProcessorService] experiment.run failed runId=6bfc3d23-9aef-4de9-8b1a-17e4235778b0 requestId=request-1: ITEM_BUDGET_EXCEEDED estimateMicroUsd=600000 ceilingMicroUsd=500000
+[Nest] 30904  - 2026-12-12 16:09:04     LOG [ExperimentProcessorService] experiment.run done runId=1bf5b379-f228-4b16-87a8-f59ee42a41f6 mode=A provider=openai costMicroUsd=55000 requestId=request-1
+[Nest] 30904  - 2026-12-12 16:09:04     LOG [CatalogPublisherService] catalog publisher: product draft productId=eca2edb8-0e90-4f2c-b14f-2760fed91b89 runId=1bf5b379-f228-4b16-87a8-f59ee42a41f6 issues=2 requestId=request-1
+[Nest] 30904  - 2026-12-12 16:09:04   ERROR [ExperimentProcessorService] experiment.run failed runId=696cde1c-8e09-4191-8adf-8a711569f203 requestId=request-2: BUDGET_EXCEEDED committedMicroUsd=3000000 estimateMicroUsd=3000000 ceilingMicroUsd=5000000
+[Nest] 30904  - 2026-12-12 16:09:04     LOG [ExperimentProcessorService] experiment.run done runId=13808ebf-7f6c-465b-88c4-c8586b7ad919 mode=A provider=openai costMicroUsd=3000000 requestId=request-1
+[Nest] 30904  - 2026-12-12 16:09:04     LOG [CatalogPublisherService] catalog publisher: product draft productId=2cfe9a66-54e5-4ad3-9673-09e70ebe0db6 runId=13808ebf-7f6c-465b-88c4-c8586b7ad919 issues=2 requestId=request-1
+[Nest] 30904  - 2026-12-12 16:09:04   ERROR [ExperimentProcessorService] experiment.run failed runId=e82074e4-87ae-4b28-a3d3-1a0a74d415a9 requestId=request-1: OPENAI_INVALID_MODEL_JSON
+[Nest] 30904  - 2026-12-12 16:09:04     LOG [ExperimentProcessorService] experiment.run already succeeded runId=188f05eb-aa52-4113-92f8-cc51ceaec7f1 requestId=request-1
+[Nest] 30904  - 2026-12-12 16:09:04    WARN [ExperimentProcessorService] experiment.run already running runId=188f05eb-aa52-4113-92f8-cc51ceaec7f1 requestId=request-2 – skipped to avoid a second paid call
+ ✓ test/experiment-processor.test.ts (18 tests) 3294ms
+[Nest] 26716  - 2026-12-12 16:09:08     LOG [MediaProcessorService] media.process done itemId=d48c430c-111f-4fc2-a9c7-fa10829063ee status=ready photos=1 failed=0 requestId=request-1
+[Nest] 26716  - 2026-12-12 16:09:08   ERROR [MediaProcessorService] media.process photo failed itemId=580cced5-0e65-4154-8c3f-d4773e9d4793 photoId=59b32554-5ab8-4093-a33c-aeafe350002e requestId=request-2: Input buffer contains unsupported image format
+[Nest] 26716  - 2026-12-12 16:09:08     LOG [MediaProcessorService] media.process done itemId=580cced5-0e65-4154-8c3f-d4773e9d4793 status=needs_attention photos=2 failed=1 requestId=request-2
+[Nest] 26716  - 2026-12-12 16:09:08     LOG [MediaProcessorService] media.process done itemId=b0a9f5c9-2ac1-4328-9c1f-a2164a09607d status=ready photos=1 failed=0 requestId=request-3
+[Nest] 26716  - 2026-12-12 16:09:08     LOG [MediaProcessorService] media.process done itemId=b0a9f5c9-2ac1-4328-9c1f-a2164a09607d status=ready photos=1 failed=0 requestId=request-3
+[Nest] 26716  - 2026-12-12 16:09:08   ERROR [MediaProcessorService] media.process photo failed itemId=de5374bd-61fb-4dfb-99c7-bb89c9e485ac photoId=31a72196-09bd-46b0-941a-8554e4807b7f requestId=request-4: Input buffer contains unsupported image format
+[Nest] 26716  - 2026-12-12 16:09:08     LOG [MediaProcessorService] media.process done itemId=de5374bd-61fb-4dfb-99c7-bb89c9e485ac status=needs_attention photos=1 failed=1 requestId=request-4
+[Nest] 26716  - 2026-12-12 16:09:08     LOG [MediaProcessorService] media.process done itemId=de5374bd-61fb-4dfb-99c7-bb89c9e485ac status=ready photos=1 failed=0 requestId=request-5
+[Nest] 26716  - 2026-12-12 16:09:08    WARN [MediaProcessorService] media.process item not found itemId=00000000-0000-4000-8000-000000000000 requestId=request-6
+[Nest] 26716  - 2026-12-12 16:09:08   ERROR [MediaProcessorService] media.process photo failed itemId=77834296-3505-4ffb-9b71-29c50a9fd623 photoId=e2c16564-d584-448f-b568-8270785d4e12 requestId=request-7: Path traversal is not allowed
+[Nest] 26716  - 2026-12-12 16:09:08     LOG [MediaProcessorService] media.process done itemId=77834296-3505-4ffb-9b71-29c50a9fd623 status=needs_attention photos=1 failed=1 requestId=request-7
+ ✓ test/media-processor.test.ts (6 tests) 3050ms
+[Nest] 11860  - 2026-12-12 16:09:11     LOG [CatalogPublisherService] catalog publisher: product published productId=2c319e42-2f08-4d61-83fe-6a0dd83ab641 runId=aa5dc393-6b92-477a-992f-a315315380fa issues=0 requestId=request-1
+[Nest] 11860  - 2026-12-12 16:09:11     LOG [CatalogPublisherService] catalog publisher: product published productId=f0fc5bcb-0bfa-4883-bce8-25925fca6ed3 runId=b3bcb6f0-4574-4084-88a7-f02eedae21e9 issues=0 requestId=request-1
+[Nest] 11860  - 2026-12-12 16:09:11     LOG [CatalogPublisherService] catalog publisher: product draft productId=f977a741-44a6-4c9e-832b-a5ec3f6a8182 runId=29e159f3-8887-4e2b-9667-ee373c47ce33 issues=1 requestId=request-1
+[Nest] 11860  - 2026-12-12 16:09:12     LOG [CatalogPublisherService] catalog publisher: product published productId=ffe2db15-a315-4e06-87ee-bd64a751fe4e runId=d293584d-c727-4e57-ac17-c326febca048 issues=0 requestId=request-1
+[Nest] 11860  - 2026-12-12 16:09:12     LOG [CatalogPublisherService] catalog publisher: product already exists runId=d293584d-c727-4e57-ac17-c326febca048 productId=ffe2db15-a315-4e06-87ee-bd64a751fe4e status=published
+[Nest] 11860  - 2026-12-12 16:09:12     LOG [CatalogPublisherService] catalog publisher: product draft productId=1cf93fb4-0fa9-4024-a89e-2be5668bf025 runId=8c950ba6-a922-4bc2-9744-e8e7da37fba9 issues=1 requestId=request-1
+[Nest] 11860  - 2026-12-12 16:09:12     LOG [CatalogPublisherService] catalog publisher: product published productId=1cf93fb4-0fa9-4024-a89e-2be5668bf025 runId=35db1a81-59ec-4515-9769-b164e0643229 issues=0 requestId=request-2
+[Nest] 11860  - 2026-12-12 16:09:12     LOG [CatalogPublisherService] catalog publisher: product draft productId=2d20e1f8-8249-4b86-9e45-812abb23e68f runId=612eddd1-c6d3-4d04-9d46-f1a265144d11 issues=1 requestId=request-1
+[Nest] 11860  - 2026-12-12 16:09:12     LOG [CatalogPublisherService] catalog publisher: product already exists runId=f0d3ee3a-cb90-42d8-9b00-7e4c3d371e95 productId=2d20e1f8-8249-4b86-9e45-812abb23e68f status=draft
+[Nest] 11860  - 2026-12-12 16:09:12     LOG [CatalogPublisherService] catalog publisher: product draft productId=764028c3-7923-4bd8-9e09-86d22fb92d6d runId=3c1cee41-6f50-4ff9-b57c-dfd0427f4d4a issues=1 requestId=request-1
+ ✓ test/catalog-publisher.test.ts (8 tests) 2640ms
+[Nest] 20764  - 2026-12-12 16:09:15     LOG [AutoIntakeService] auto intake started itemId=be122004-06ed-4443-aa19-a61890d85985 runId=fdadf455-7697-49a8-94e1-324ceca90b6d requestId=request-auto-1
+[Nest] 20764  - 2026-12-12 16:09:15     LOG [AutoIntakeService] auto intake started itemId=e9a5bb06-41cb-4fbb-a3a7-fb4833748f75 runId=1712c31e-f62d-4264-82dc-574a6f468d30 requestId=request-auto-3
+ ✓ test/auto-intake.test.ts (3 tests) 2285ms
+ ✓ test/photo-processor.test.ts (7 tests) 937ms
+   ✓ processPhotoFile (6)
+     ✓ sumažina didelę nuotrauką iki 2048 px ilgosios pusės 338ms
+[Nest] 4556  - 2026-12-12 16:09:17     LOG [OpenAiAiAdapter] openai run done runId=run-1 model=gpt-6.2-sol inputTokens=12000 outputTokens=2000 searches=1 costMicroUsd=50200
+[Nest] 4556  - 2026-12-12 16:09:17     LOG [OpenAiAiAdapter] openai run done runId=run-1 model=gpt-6.2-sol inputTokens=12000 outputTokens=2000 searches=1 costMicroUsd=50200
+[Nest] 4556  - 2026-12-12 16:09:17     LOG [OpenAiAiAdapter] openai run done runId=run-1 model=gpt-6.2-sol inputTokens=12000 outputTokens=2000 searches=1 costMicroUsd=50200
+ ✓ test/openai-adapter.test.ts (9 tests) 51ms
+ ✓ test/ai-budget.test.ts (9 tests) 6ms
 
  Test Files  7 passed (7)
       Tests  60 passed (60)
-   Start at  15:44:13
-   Duration  17.25s (tests 78%, import 19%, transform 2%)
+   Start at  16:09:00
+   Duration  17.10s (tests 78%, import 19%, transform 2%)
 
-    Isolate  7 workers spawned · ~196ms startup each (spawn + environment, per file)
-             at least ~1.18s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  7 workers spawned · ~191ms startup each (spawn + environment, per file)
+             at least ~1.14s faster with isolate: false — reuses workers across files instead of one per file
 
 $ pnpm db:generate && pnpm -r --if-present build
 $ pnpm --filter @bigsale/db generate
 $ node --env-file-if-exists=../../.env ./node_modules/prisma/build/index.js generate
 Prisma schema loaded from prisma\schema.prisma
 
-✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 322ms
+✔ Generated Prisma Client (v6.19.3) to .\..\..\node_modules\.pnpm\@prisma+client@6.19.3_prism_1d040ab5215f59f0e27ddee7f0cf082e\node_modules\@prisma\client in 292ms
 
 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
 Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
 
 Scope: 7 of 8 workspace projects
-packages/config build$ tsc -p tsconfig.build.json
 packages/contracts build$ tsc -p tsconfig.build.json
+packages/config build$ tsc -p tsconfig.build.json
 packages/security build$ tsc -p tsconfig.build.json
 packages/security build: Done
 packages/db build$ tsc -p tsconfig.build.json
@@ -461,17 +463,17 @@ apps/web build$ next build
 packages/db build: Done
 apps/api build$ tsc -p tsconfig.build.json
 apps/worker build$ tsc -p tsconfig.build.json
+apps/web build: ▲ Next.js 16.5.1 (Turbopack)
+apps/web build: ✓ Running next.config.ts took 175ms
+apps/web build:   Creating an optimized production build ...
+apps/web build: ✓ Compiled successfully in 2.9s
+apps/web build:   Running TypeScript ...
 apps/worker build: Done
 apps/api build: Done
-apps/web build: ▲ Next.js 16.5.1 (Turbopack)
-apps/web build: ✓ Running next.config.ts took 927ms
-apps/web build:   Creating an optimized production build ...
-apps/web build: ✓ Compiled successfully in 8.0s
-apps/web build:   Running TypeScript ...
-apps/web build:   Finished TypeScript in 4.4s ...
+apps/web build:   Finished TypeScript in 5.0s ...
 apps/web build:   Collecting page data using 13 workers ...
 apps/web build:   Generating static pages using 13 workers (0/3) ...
-apps/web build: ✓ Generating static pages using 13 workers (3/3) in 304ms
+apps/web build: ✓ Generating static pages using 13 workers (3/3) in 271ms
 apps/web build:   Finalizing page optimization ...
 apps/web build: Route (app)
 apps/web build: ┌ ƒ /

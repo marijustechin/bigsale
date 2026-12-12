@@ -847,12 +847,10 @@ export interface ProductPublicationEvaluation {
   issues: string[];
 }
 
-/** Fields that are genuinely required before a buyer may see the product. */
-const REQUIRED_PUBLISH_FIELDS = new Set(['title', 'description', 'category', 'price', 'photos']);
-
 /**
  * Deterministic publication gate, shared by the worker (auto-publish) and the
- * API (manual publish of an existing run). Safety wins: any safety flag blocks.
+ * API (manual publish of an existing run). Only facts the buyer needs to see
+ * are required; the LLM's open questions do not duplicate those checks.
  */
 export function evaluateProductPublication(input: {
   output: AiRunOutput | null;
@@ -874,11 +872,8 @@ export function evaluateProductPublication(input: {
   if (!output?.description?.trim()) {
     issues.push('Trūksta aprašymo.');
   }
-  if (!output?.category?.trim()) {
-    issues.push('Trūksta kategorijos.');
-  }
   if (!output?.priceSuggestion || output.priceSuggestion.amountCents <= 0) {
-    issues.push('Trūksta kainos su rinkos šaltiniu.');
+    issues.push('Trūksta kainos.');
   }
   if (input.photoCount < 1) {
     issues.push('Trūksta nuotraukos.');
@@ -888,11 +883,6 @@ export function evaluateProductPublication(input: {
   }
   if (output?.blockingIssue?.trim()) {
     issues.push(`Prekė neparduodama: ${output.blockingIssue}`);
-  }
-  for (const missing of output?.missingInformation ?? []) {
-    if (REQUIRED_PUBLISH_FIELDS.has(missing.field.toLowerCase())) {
-      issues.push(`Trūksta būtino fakto (${missing.field}): ${missing.question}`);
-    }
   }
 
   return { publishable: issues.length === 0, issues };

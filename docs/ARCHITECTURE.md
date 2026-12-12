@@ -210,7 +210,7 @@ tests/e2e/                  # Playwright + axe
 
 **Taisyklės:**
 - Vienas `products` įrašas vienai `intake_items` prekei; pakartotinis AI apdorojimas neduoda dublikato.
-- Automatinis publikavimas tik praėjus `evaluateProductPublication`: pavadinimas, aprašymas, kategorija, kaina > 0, bent viena nuotrauka, būklė (AI arba žmogaus), nėra `blockingIssue`, nėra būtinų trūkstamų faktų. Įprasti `safetyFlags` neblokuoja.
+- Automatinis publikavimas tik praėjus `evaluateProductPublication`: pavadinimas, aprašymas, kaina > 0, bent viena nuotrauka, būklė (AI arba žmogaus), nėra `blockingIssue`. Kategorija – ne vartai (fallback „Kita“); `missingInformation` nedubliuoja laukų patikros; įprasti `safetyFlags` neblokuoja.
 - Administratorius gali koreguoti pirkėjo laukus ir slėpti / skelbti; blokuoja tik LLM `blockingIssue` (konkreti nesaugi / draudžiama prekė), ne įprasti įspėjimai.
 - Automatinis `draft` gali būti atnaujintas nauju AI bandymu (`POST /api/admin/items/:id/reprocess`) ir publikuojamas tik praėjęs vartus. `manually_edited_at` apsaugo administratoriaus korekcijas nuo perrašymo.
 - Viešas `/api/store/*` DTO **neapima** `internal_notes`, `sources`, `warnings`, `missingInformation`, `blockingIssue` ar kaštų; `safetyFlags` atskirai rodomi kaip `safetyWarnings`.
@@ -236,7 +236,7 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 3. **Retrieve** – OpenAI `web_search` (kai reikia specifikacijų / kainos), šaltiniai.
 4. **Extract** – struktūruoti atributai su šaltiniais ir pasitikėjimu.
 5. **Price** – pasiūlymas pagal kompus ir savininko politiką.
-6. **Validate** – vartai: identitetas, faktai, sauga, kaina, kategorija, nuotraukos.
+6. **Validate** – vartai: pavadinimas, aprašymas, kaina, būklė, nuotraukos, `blockingIssue`; kategorija – fallback, `missingInformation` – ne vartai.
 7. **Publish** – BS-006: automatiškai su vartais (D-043 / D-045); būtino fakto trūkumas arba LLM `blockingIssue` palieka `draft`; įprasti saugos įspėjimai neblokuoja.
 
 ### 7.1 OpenAI adapteris

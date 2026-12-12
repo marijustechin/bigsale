@@ -92,24 +92,17 @@ describe('evaluateProductPublication', () => {
     expect(evaluation.issues.join(' ')).toContain('Prekė neparduodama');
   });
 
-  it('būtinas trūkstamas faktas blokuoja, neesminis – ne', () => {
-    const required = evaluateProductPublication({
+  it('neesminiai trūkstami faktai ir kategorija neblokuoja', () => {
+    const evaluation = evaluateProductPublication({
       output: output({
+        category: null,
         missingInformation: [{ field: 'price', question: 'Kokia kaina?' }],
       }),
       photoCount: 1,
       intakeCondition: 'good',
     });
-    expect(required.publishable).toBe(false);
-
-    const optional = evaluateProductPublication({
-      output: output({
-        missingInformation: [{ field: 'identification.model', question: 'Modelis?' }],
-      }),
-      photoCount: 1,
-      intakeCondition: 'good',
-    });
-    expect(optional.publishable).toBe(true);
+    expect(evaluation.publishable).toBe(true);
+    expect(evaluation.issues).toEqual([]);
   });
 
   it('mock rezultatas nepublikuojamas', () => {
@@ -145,6 +138,17 @@ describe('buildProductFromRun', () => {
     expect(built.internalNotes.costMicroUsd).toBe(27579);
     expect(built.internalNotes.priceSourceUrl).toContain('arneclo.com');
     expect(built.publicationIssues).toEqual([]);
+  });
+
+  it('kategorija null naudoja „Kita“ ir neblokuoja', () => {
+    const built = buildProductFromRun({
+      output: output({ category: null }),
+      intakeCondition: 'good',
+      photoCount: 1,
+      run,
+    });
+    expect(built.status).toBe('published');
+    expect(built.category).toBe('Kita');
   });
 
   it('saugo įspėjimus pirkėjui, bet jie neblokuoja', () => {

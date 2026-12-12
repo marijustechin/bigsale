@@ -1,0 +1,37 @@
+# BS-006 · Publikavimo vartų auditas (2026-12-12)
+
+## Kas pašalinta
+
+| Taisyklė | Kodėl buvo beprasmė | Sprendimas |
+|---|---|---|
+| Bet koks netuščias `safetyFlags` blokuoja | Įprastas gaminio įspėjimas (LEGO „10+, smulkios detalės“) nėra draudimas parduoti | D-045 / v9: rodoma pirkėjui, neblokuoja |
+| `category` privaloma publikuoti | Kategorija – organizacinė, ne pardavimo sąlyga; AI gali negrąžinti | D-046: fallback „Kita“ |
+| `missingInformation` dubliuoja laukų patikrą | Jei `title`, `description`, `price` ir nuotrauka yra, AI atviras klausimas neturi blokuoti | D-046: ne vartai |
+| Klaidinanti „kaina su rinkos šaltiniu“ formuluotė | Šaltinis nebuvo tikrinamas, o tekstas skambėjo kaip papildomas vartas | D-046: „Trūksta kainos“ |
+
+## Kas liko (7 automatiniai vartai)
+
+| # | Vartas | Kodėl lieka |
+|---|---|---|
+| 1 | Yra realus AI rezultatas, ne mock | Mock rezultatas – ne produkcijos duomenys |
+| 2 | `title` | Be pavadinimo pirkėjas nežino, ką perka |
+| 3 | `description` | PDP be aprašymo neatitinka sutartos prekės kortelės |
+| 4 | `priceCents > 0` | Kaina būtina parduoti |
+| 5 | Bent viena `ready` nuotrauka | Prekė parduodama iš nuotraukų |
+| 6 | `condition` (AI arba žmogaus) | Sąžininga būklė – BigSale pasitikėjimo pagrindas |
+| 7 | Nėra LLM `blockingIssue` | Konkreti nesaugi / draudžiama / reikalavimų neatitinkanti prekė |
+
+**Admin rankinis publikavimas** papildomai reikalauja `category`, nes katalogo įrašas be jos negali būti rodomas; automatinis kelias naudoja „Kita“.
+
+## Techniniai limitai (ne AI saugos taisyklės)
+
+- 1–8 nuotraukos; iki 10 MB failui; iki 60 MB užklausai.
+- JPEG / PNG / WebP; trumpesnė pusė ≥ 320 px; ≤ 40 MP.
+- `AI_ENABLED=true`; biudžetas $0,50 prekei / $5 eksperimentui.
+- Tik `published` produktai patenka į vitriną.
+
+Šie limitai gali blokuoti įkėlimą (ypač HEIC iš iPhone), bet tai techninės sąlygos, ne „saugos vartai“. Jei reikia, HEIC konversija ir limitų didinimas – atskiras darbas (T-012).
+
+## Išvada
+
+Aiškiai beprasmių publikavimo vartų **nebeliko**. Liko 7 vartai, kurių 5 būtini parduoti, o 2 (aprašymas, būklė) – sąmoningi kokybės reikalavimai, atitinkantys PDP ir „sąžiningos būklės“ pažadą. Jei Marijus nuspręs, kad ir šie du turi būti tik įspėjimai, tai galima padaryti atskiru sprendimu.
