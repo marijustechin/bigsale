@@ -1,11 +1,21 @@
 # BigSale PILOT diegimas sdr-node (Sakrui Admin)
 
-> **Statusas:** diegimo reikalavimai / runbook. PILOT aplinka paruošta ir naudojama praktiniam testavimui (2026-12-11); serverio konfigūraciją tvarko Sakras Admin.
-> **Data:** 2026-12-11
+> **Statusas:** veikianti PILOT aplinka. 2026-12-14 atnaujinta iki `01ad3ba` (BS-004–BS-007): realus OpenAI, AI atmintis, katalogas ir vitrina. Serverio konfigūraciją tvarko Sakras Admin.
+> **Data:** 2026-12-14
 > **Aplinka:** PILOT testavimui ir demonstravimui Eimantui, ne produkcija.
 > **Adresai:** `https://bigsale.alfasis.lt/` · `https://bigsale.alfasis.lt/admin`
-> **Apimtis:** izoliuota BigSale aplinka, HTTPS, prieiga vietiniame tinkle, DB ir nuotraukų išlikimas, saugūs prisijungimo duomenys, veikianti admin sąsaja, „Mano paskyra“ su slaptažodžio keitimu, `AI_ENABLED=false`.
-> **Ne apimtis:** atsarginių kopijų automatizavimas, offsite saugykla, atkūrimo testai, produkcinis hardening (2FA, CSP nonce), AI, mokėjimai, viešas prekių publikavimas.
+> **Apimtis:** izoliuota BigSale aplinka, HTTPS, prieiga vietiniame tinkle, DB ir nuotraukų išlikimas, saugūs prisijungimo duomenys, veikianti admin sąsaja, katalogas, vitrina, realus OpenAI (worker’yje) ir AI atmintis.
+> **Ne apimtis:** atsarginių kopijų automatizavimas, offsite saugykla, atkūrimo testai, produkcinis hardening (2FA, CSP nonce), mokėjimai, pirkėjų paskyros.
+
+**2026-12-14 diegimo faktai (sdr-node):**
+- Commit `01ad3ba6562fb53d29412490cd494497ed6d7290`; image `bigsale-app:01ad3ba6562fb53d29412490cd494497ed6d7290`.
+- Release: `/srv/bigsale/releases/01ad3ba6562fb53d29412490cd494497ed6d7290`; `current` → šis katalogas.
+- Compose projektas: `bigsale` (ne `bigsale-pilot`); override `/etc/bigsale/compose.override.yml`; pass secrets `/var/lib/bigsale/secrets/bigsale.env`.
+- Web: `127.0.0.1:3030`; reverse proxy `bigsale.alfasis.lt` → šis portas.
+- AI: `AI_ENABLED=true`, `OPENAI_API_KEY` tik worker’yje, `LLM_MODEL=gpt-6.2-sol`.
+- Biudžetas: `AI_ITEM_BUDGET_USD=0.50`, laikinai `AI_TOTAL_BUDGET_USD=30.00` (galutinį derina Marijus).
+- Admin: `marijus@alfasis.lt`; **seed neleistas, slaptažodis nekeistas**.
+- Atsarginė kopija prieš diegimą: `/var/backups/bigsale/20261214-125000/` (DB, uploads, env, override, SHA256SUM).
 
 Šis dokumentas – **Sakrui Admin skirta užduotis**. Serverio konfigūracijos (DNS, reverse proxy, firewall, TLS) nekeičiame iš repo; jas tvarko Sakras atskiru darbu. Šis runbook numato, ką BigSale pusė turi paruošti ir kaip patikrinti rezultatą. Prisijungęs admin slaptažodį gali pasikeisti `/admin/account` (bent 8 simboliai; kitos sesijos atjungiamos).
 
@@ -16,13 +26,13 @@
 | Vaidmuo | Atsakomybė |
 |---|---|
 | Marijus | Sprendimas dėl PILOT aplinkos ir galutinis priėmimas |
-| Sakras Admin | Serverio paruošimas, DNS/TLS/reverse proxy, `.env` sukūrimas, diegimas, patikros |
+| Sakras Admin | Serverio paruošimas, DNS/TLS/reverse proxy, secrets, diegimas, patikros |
 | BigSale repo | Docker Compose, migracijos, seed įrankiai, healthcheck'ai, šis runbook |
 | Eimantas | Fizinis telefono testas per HTTPS (`/admin`) |
 
 **Privaloma:** PILOT aplinka izoliuota nuo kitų sdr-node projektų. BigSale neturi naudoti jų tinklų, volume'ų ar DB. Esamos sdr-node atsarginių kopijų infrastruktūros neliečiame.
 
-**Draudžiama:** keisti sdr-node globalią konfigūraciją, atidaryti API ar PostgreSQL į internetą, naudoti demonstracinius admin duomenis, naudoti `SESSION_SECRET` placeholderį, įjungti `AI_ENABLED=true`, publikuoti prekes į storefront.
+**Draudžiama:** keisti sdr-node globalią konfigūraciją, atidaryti API ar PostgreSQL į internetą, naudoti demonstracinius admin duomenis, naudoti `SESSION_SECRET` placeholderį, keisti admin slaptažodį be Marijaus sutikimo. AI ir storefront yra įjungti pagal 2026-12-14 užduotį.
 
 ---
 
@@ -45,41 +55,37 @@
 
 ## 3. Izoliacija ir katalogai
 
-- Atskiras katalogas: `/opt/bigsale`.
-- Atskiras Compose projektas: **`bigsale-pilot`** (visi `docker compose` kvietimai su `-p bigsale-pilot`).
-- Atskiri volume'ai: `bigsale-pilot_bigsale-pgdata`, `bigsale-pilot_bigsale-uploads`.
-- Atskiras tinklas: `bigsale-pilot_default`.
+- Atskiras katalogas: `/srv/bigsale`; aktyvus release – `/srv/bigsale/current` (symlink).
+- Atskiras Compose projektas: **`bigsale`** (visi `docker compose` kvietimai su `-p bigsale`).
+- Atskiri volume'ai: `bigsale_bigsale-pgdata`, `bigsale_bigsale-uploads`.
+- Atskiras tinklas: `bigsale_default`.
+- Secrets: `/var/lib/bigsale/secrets/bigsale.env` (root:root 600); state/logs – `/var/lib/bigsale/state`.
 
 Repo klonavimas (jei dar nėra):
 
-```bash
-sudo install -d -o "$USER" -g "$USER" /opt/bigsale
-cd /opt/bigsale
-git clone https://github.com/marijustechin/bigsale.git .
-```
-
-Jei repo privatus – naudoti read-only deploy raktą arba GitHub token'ą, neįrašytą į shell istoriją ar repo. Po checkout:
+Serverio `repo.git` yra bare atspindys; release kuriamas iš konkretaus commit:
 
 ```bash
-git status --porcelain   # turi būti tuščia
-git rev-parse HEAD       # diegiamas commit
+sudo git --git-dir=/srv/bigsale/repo.git fetch origin main:refs/heads/main
+sudo git clone --no-checkout /srv/bigsale/repo.git /srv/bigsale/releases/<sha>
+sudo git -C /srv/bigsale/releases/<sha> checkout <sha>
 ```
 
 Visose žemiau esančiose komandose naudojamas sutrumpinimas:
 
 ```bash
-export DC="docker compose -p bigsale-pilot -f docker-compose.yml -f docker-compose.pilot.yml"
+export DC="docker compose -p bigsale --env-file /var/lib/bigsale/secrets/bigsale.env -f /srv/bigsale/current/docker-compose.yml -f /etc/bigsale/compose.override.yml"
 ```
 
 ---
 
 ## 4. DNS, HTTPS ir reverse proxy
 
-BigSale `web` klauso **tik `127.0.0.1:3000`**. Išorinis HTTPS – per esamą sdr-node reverse proxy.
+BigSale `web` klauso **tik `127.0.0.1:3030`**. Išorinis HTTPS – per esamą sdr-node reverse proxy.
 
 Reikalavimai reverse proxy:
 
-1. `https://bigsale.alfasis.lt/` → `http://127.0.0.1:3000`.
+1. `https://bigsale.alfasis.lt/` → `http://127.0.0.1:3030`.
 2. **Visas** kelias, įskaitant `/api/*`, eina į `web` (ne tiesiogiai į API). Next.js same-origin proxy pats nukreipia į API.
 3. Išsaugoti `Host`, perduoti `X-Forwarded-Proto: https`, `X-Forwarded-For`.
 4. `client_max_body_size` **≥ 70 MiB** (60 MiB failų limitas + multipart overhead).
@@ -98,7 +104,7 @@ server {
     client_max_body_size 70m;
 
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:3030;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -110,7 +116,7 @@ server {
 }
 ```
 
-Caddy atveju pakanka `reverse_proxy 127.0.0.1:3000` su galiojančiu `bigsale.alfasis.lt` sertifikatu.
+Caddy atveju pakanka `reverse_proxy 127.0.0.1:3030` su galiojančiu `bigsale.alfasis.lt` sertifikatu.
 
 Jei reverse proxy veikia **kitame konteineryje**, jis negali tiesiogiai pasiekti host `127.0.0.1`. Tokiu atveju Sakras turi užtikrinti pasiekiamumą per host tinklą (pvz., `network_mode: host`) arba `host.docker.internal`; tai derinama atskirai ir nekeičia BigSale compose failų.
 
@@ -120,50 +126,30 @@ Jei reverse proxy veikia **kitame konteineryje**, jis negali tiesiogiai pasiekti
 
 ## 5. Aplinkos konfigūracija
 
-Sukurti `/opt/bigsale/.env`, teisės `600`:
+Saugyklos failas: `/var/lib/bigsale/secrets/bigsale.env` (root:root, `600`). Release kataloge `.env` nėra; Compose jį gauna su `--env-file`. Secrets nekopijuoti į repo, chatą ar shell istoriją.
 
-```bash
-cd /opt/bigsale
-install -m 600 /dev/null .env
-```
-
-Sugeneruoti reikšmes (ne demo, ne placeholder):
-
-```bash
-openssl rand -base64 48    # SESSION_SECRET (≥32 simboliai)
-openssl rand -hex 24       # POSTGRES_PASSWORD (URL-safe)
-openssl rand -base64 24    # pirmo admin slaptažodis (≥12 simbolių)
-```
-
-`.env` turinys (reikšmes įrašyti savo sugeneruotas):
+Turinys (reikšmės neviešinamos):
 
 ```dotenv
-APP_ENV=production
-APP_VERSION=<git describe --tags --always>
-LOG_LEVEL=info
-
-# Privaloma: bent 32 simboliai, jokio placeholderio
-SESSION_SECRET=<sugeneruota>
-
-# Tikslus browserio origin, be trailing slash
-ALLOWED_ORIGINS=https://bigsale.alfasis.lt
-
-# PILOT DB slaptažodis; naudojamas tik per docker-compose.pilot.yml
-POSTGRES_PASSWORD=<sugeneruota hex>
-
-# PILOT: jokių mokamų AI kvietimų
-AI_ENABLED=false
+AI_ENABLED=true
 LLM_MODEL=gpt-6.2-sol
+BIGSALE_RELEASE_SHA=<release sha>
+BIGSALE_APP_VERSION=0.1.0+<short sha>
+ALLOWED_ORIGINS=https://bigsale.alfasis.lt
+BIGSALE_DB_PASSWORD=<hex>
+SESSION_SECRET=<≥32 simboliai>
+OPENAI_API_KEY=<realus raktas, tik worker'is>
+AI_ITEM_BUDGET_USD=0.50
+AI_TOTAL_BUDGET_USD=30.00
 ```
 
 Pastabos:
 
-- `NODE_ENV` nerašyti – Compose nustato `production`.
-- `DATABASE_URL` nerašyti – pilot overlay'is suformuoja vidinį `postgresql://bigsale:<POSTGRES_PASSWORD>@db:5432/bigsale`.
-- `POSTGRES_PASSWORD` keisti tik pirmo diegimo metu. Jei DB volume jau inicializuotas, slaptažodis keičiamas `ALTER USER` arba atkuriant iš snapshot'o.
-- `SESSION_SECRET` keitimas invaliduoja visas sesijas (reikia prisijungti iš naujo).
-- `.env` niekada necommit'inamas; nekopijuoti į repo ar čatą.
-- `AI_ENABLED=false` – privaloma PILOT sąlyga. Jokių OpenAI raktų `.env` faile.
+- `NODE_ENV`, `APP_ENV` ir `DATABASE_URL` neįrašomi – juos nustato Compose / override.
+- `SESSION_SECRET` keitimas invaliduoja visas sesijas (reikia prisijungti iš naujo). Nekeičiama be reikalo.
+- `OPENAI_API_KEY` į override perduodamas **tik worker'ui**; API/web jo negauna.
+- `AI_TOTAL_BUDGET_USD=30.00` – laikinas eksploatacinis pajėgumas, kol Marijus patvirtins galutinį skaičių. `AI_ITEM_BUDGET_USD=0.50` paliktas.
+- Biudžeto limitas skaičiuojamas iš `exp_runs`; senas eksperimentų limitas nebeturi būti kasdienio testavimo kliūtis.
 
 Patikrinti Compose konfigūraciją prieš paleidimą:
 
@@ -176,13 +162,13 @@ $DC config --quiet
 ## 6. Pirmas diegimas ir migracijos
 
 ```bash
-cd /opt/bigsale
+cd /srv/bigsale
 $DC up -d --build
 ```
 
 Kas įvyksta:
 
-1. `db` paleidžiamas su `POSTGRES_PASSWORD` ir nauju volume'u.
+1. `db` paleidžiamas su `BIGSALE_DB_PASSWORD` ir esamu volume'u.
 2. `migrate` paleidžia `prisma migrate deploy` (į priekį, be `migrate dev`).
 3. `api` ir `worker` startuoja tik po sėkmingo `migrate`.
 4. `web` startuoja po `api` healthcheck'o.
@@ -197,42 +183,22 @@ $DC logs migrate | tail -20
 # turi būti "All migrations have been successfully applied."
 
 $DC exec -T db psql -U bigsale -d bigsale -tAc \
-  "select value from app_meta where key='schema_version';"
-# 2
+  "select count(*) from _prisma_migrations where finished_at is not null;"
+# 6
 
 $DC exec -T db psql -U bigsale -d bigsale -c "\dt"
-# admin_users, admin_sessions, intake_items, intake_photos, audit_log, app_meta
+# admin_users, admin_sessions, intake_items, intake_photos, audit_log, app_meta, exp_*, products
 ```
 
 **Draudžiama PILOT aplinkoje:** `prisma migrate dev`, `prisma db push`, `docker compose down -v`.
 
 ---
 
-## 7. Pirmas administratorius
+## 7. Administratorius
 
-Naudoti **realų** admin el. paštą ir sugeneruotą slaptažodį. Jokių `admin@bigsale.local`, `bigsale-demo-admin-2026` ar kitų demo reikšmių.
+Administratorius jau sukurtas: `marijus@alfasis.lt`. **Nepaleisti `seed:admin`** ir nekeisti slaptažodžio be Marijaus sutikimo: seed yra upsert ir invaliduotų esamas sesijas.
 
-```bash
-cd /opt/bigsale
-read -rsp 'Admin password: ' ADMIN_PASSWORD; echo
-
-$DC run --rm \
-  -e NODE_ENV=development \
-  -e APP_ENV=development \
-  -e SEED_ADMIN_EMAIL='admin@bigsale.alfasis.lt' \
-  -e SEED_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
-  migrate pnpm --filter @bigsale/db seed:admin
-
-unset ADMIN_PASSWORD
-```
-
-Paaiškinimai:
-
-- `NODE_ENV=development` / `APP_ENV=development` reikalingi **tik seed komandai** – seed sąmoningai atsisako produkcijoje. Tai nekeičia runtime: API/web/worker ir toliau veikia su `production`.
-- Slaptažodis ≥12 simbolių, ne silpnas, ne placeholderis. Saugoti slaptažodžių tvarkyklėje.
-- Seed'as yra upsert: pakartotinis paleidimas atnaujina slaptažodį ir **invaliduoja visas esamas sesijas**. Nenaudoti kasdien.
-- `SEED_ADMIN_*` nepalikti `.env` faile po seed'o.
-- Pirmas slaptažodis gali būti ilgas ir sudėtingas – jį galima pasikeisti prisijungus: `https://bigsale.alfasis.lt/admin/account` → „Mano paskyra“. Naujas slaptažodis – bent 8 simboliai, be kompozicijos reikalavimų; pakeitus kitos aktyvios sesijos atjungiamos, dabartinė lieka. Slaptažodį saugoti slaptažodžių tvarkyklėje.
+Slaptažodį galima keisti tik prisijungus per `https://bigsale.alfasis.lt/admin/account` → „Mano paskyra“ (bent 8 simboliai; kitos sesijos atjungiamos). Jei slaptažodis pamirštas – atskiras Mariaus sprendimas, ne automatinis deploy žingsnis.
 
 Patikra:
 
@@ -280,9 +246,10 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://bigsale.alfasis
 ### 8.3 Saugumo ir konfigūracijos patikra
 
 ```bash
-# AI išjungtas
-$DC exec -T api printenv AI_ENABLED       # false
-$DC exec -T worker printenv AI_ENABLED    # false
+# AI įjungtas; raktas tik worker'yje (reikšmės nespausdinti)
+$DC exec -T api printenv AI_ENABLED       # true
+$DC exec -T worker printenv AI_ENABLED    # true
+$DC exec -T worker sh -c 'test -n "$OPENAI_API_KEY" && echo set'   # set
 
 # Produkcinis režimas
 $DC exec -T api printenv APP_ENV          # production
@@ -293,8 +260,8 @@ test -n "$($DC exec -T api printenv SESSION_SECRET)" && echo 'SESSION_SECRET: se
 # API ir DB nepublikuoti
 $DC port api 3001        # tuščia
 $DC port db 5432         # tuščia
-ss -ltnp | grep -E ':(3000|3001|5432)' || true
-# turi būti tik 127.0.0.1:3000 (jei web loopback) ir jokio 3001/5432
+ss -ltnp | grep -E ':(3030|3001|5432)' || true
+# turi būti tik 127.0.0.1:3030 ir jokio 3001/5432
 ```
 
 ### 8.4 Funkcinis smoke testas
@@ -320,8 +287,8 @@ ss -ltnp | grep -E ':(3000|3001|5432)' || true
 
 ### 9.1 Išlikimas
 
-- DB: volume `bigsale-pilot_bigsale-pgdata` → `/var/lib/postgresql`.
-- Nuotraukos: volume `bigsale-pilot_bigsale-uploads` → `/data/uploads` (api + worker).
+- DB: volume `bigsale_bigsale-pgdata` → `/var/lib/postgresql`.
+- Nuotraukos: volume `bigsale_bigsale-uploads` → `/data/uploads` (api + worker).
 - `docker compose restart`, `up -d --build`, `down` (be `-v`) duomenų neturi prarasti.
 - **Niekada nenaudoti `docker compose down -v`** ir `docker system prune --volumes` šiame projekte.
 
@@ -367,38 +334,39 @@ Atkūrimo procedūra turi būti formaliai išbandyta atskiroje užduotyje prieš
 ### 10.1 Versijos identifikavimas prieš diegimą
 
 ```bash
-cd /opt/bigsale
-git fetch --tags --prune
-git checkout <naujas-commit-arba-tagas>
-test -z "$(git status --porcelain)" && echo 'clean tree'
-git rev-parse HEAD | tee DEPLOYED_COMMIT
-git describe --tags --always
+OLD=$(readlink -f /srv/bigsale/current | xargs basename)
+NEW=<pilnas-commit-sha>
+sudo git --git-dir=/srv/bigsale/repo.git fetch origin main:refs/heads/main
+sudo git clone --no-checkout /srv/bigsale/repo.git /srv/bigsale/releases/$NEW
+sudo git -C /srv/bigsale/releases/$NEW checkout $NEW
+sudo docker build --target runtime -t bigsale-app:$NEW /srv/bigsale/releases/$NEW
 ```
 
 - Deployinti **tik konkretų commit/tag**, ne `main` be fiksavimo.
-- `APP_VERSION` `.env` faile nustatyti iš `git describe --tags --always`.
-- Įrašyti į `/opt/bigsale/deployments.log`: data, operatorius, commit SHA, image ID, pastabos.
-- Image ID: `docker image inspect bigsale-app:local --format '{{.Id}}'`.
-- Veikiančio `web` image: `$DC ps -q web | xargs docker inspect --format '{{.Image}}'`.
+- Secrets faile atnaujinti `BIGSALE_RELEASE_SHA=$NEW` ir `BIGSALE_APP_VERSION=0.1.0+<short>`. `OPENAI_API_KEY` keisti tik jei pasikeitė raktas.
+- Įrašyti į `/var/lib/bigsale/state/deployments.log`: data, operatorius, senas/naujas SHA, image ID, pastabos.
+- Image ID: `sudo docker image inspect bigsale-app:$NEW --format '{{.Id}}'`.
+- Veikiančio `web` image: `$DC ps -q web | xargs sudo docker inspect --format '{{.Image}}'`.
 
 ### 10.2 Atnaujinimo seka
 
 ```bash
-cd /opt/bigsale
-
 # 1. Rankinė DB + uploads kopija (žr. §9.2)
 # 2. Dabartinio image'o išsaugojimas rollback'ui
-OLD_SHA=$(git rev-parse --short HEAD)
-docker tag bigsale-app:local "bigsale-app:rollback-$OLD_SHA"
+OLD=$(readlink -f /srv/bigsale/current | xargs basename)
+sudo docker tag bigsale-app:$OLD bigsale-app:rollback-$OLD
 
 # 3. Naujas commit
-git fetch --tags --prune
-git checkout <naujas-commit-arba-tagas>
-test -z "$(git status --porcelain)"
-git rev-parse HEAD | tee DEPLOYED_COMMIT
+NEW=<pilnas-commit-sha>
+sudo git --git-dir=/srv/bigsale/repo.git fetch origin main:refs/heads/main
+sudo git clone --no-checkout /srv/bigsale/repo.git /srv/bigsale/releases/$NEW
+sudo git -C /srv/bigsale/releases/$NEW checkout $NEW
+sudo docker build --target runtime -t bigsale-app:$NEW /srv/bigsale/releases/$NEW
+# Atnaujinti secrets SHA/app version ir /srv/bigsale/current symlink
 
 # 4. Persistatymas; migrate paleidžiamas automatiškai
-$DC up -d --build
+sudo ln -sfn /srv/bigsale/releases/$NEW /srv/bigsale/current
+$DC up -d --no-build
 
 # 5. Patikros
 $DC ps
@@ -413,60 +381,63 @@ Sėkmės kriterijai: `migrate` Exited (0), `db`/`api`/`web` healthy, `/api/healt
 **Kodo rollback be DB atkūrimo** (jei nauja migracija suderinama atgal):
 
 ```bash
-cd /opt/bigsale
-git checkout <ankstesnis-commit>
-$DC up -d --build
+sudo ln -sfn /srv/bigsale/releases/<ankstesnis-sha> /srv/bigsale/current
+# Secrets: BIGSALE_RELEASE_SHA=<ankstesnis-sha>, BIGSALE_APP_VERSION=0.1.0+<short>
+$DC up -d --no-build
 ```
 
 **Greitas rollback su išsaugotu image'u:**
 
 ```bash
-docker tag "bigsale-app:rollback-<old-sha>" bigsale-app:local
+OLD=<ankstesnis-sha>
+sudo ln -sfn /srv/bigsale/releases/$OLD /srv/bigsale/current
+# Secrets: BIGSALE_RELEASE_SHA=$OLD, BIGSALE_APP_VERSION=0.1.0+<short>
 $DC up -d --no-build
 ```
 
 **DB rollback:** migracijos – tik į priekį, automatinio `down` nėra. Jei nauja migracija nesuderinama su senu kodu:
 1. Sustabdyti `api`/`worker`.
-2. Atkurti DB iš prieš atnaujinimą darytos kopijos (§9.3).
-3. Grąžinti kodą į ankstesnį commit ir paleisti `$DC up -d --build`.
+2. Atkurti DB iš `/var/backups/bigsale/<stamp>/db.dump` (§9.3).
+3. Grąžinti `current` ir secrets į ankstesnį SHA; paleisti `$DC up -d --no-build`.
 4. Patikrinti health ir prekių sąrašą.
 
 Po rollback įrašyti priežastį ir commit'ą į `deployments.log`.
 
 ---
 
-## 11. AI ir publikavimo draudimai
+## 11. AI ir publikavimas
 
-- `AI_ENABLED=false` visuose procesuose; jokių OpenAI raktų `.env`.
-- BS-003 neturi AI adapterio, `web_search`, biudžeto ar publikavimo endpoint'o.
-- `prototype/` į šį serverį nededamas; `https://bigsale.alfasis.lt/` rodo „Sistema ruošiama“ puslapį, ne katalogą.
-- Jokių prekių publikavimo į storefront, užsakymų, mokėjimų ar pristatymo.
-- BS-004 neprasideda, kol neįvykdytas fizinis BS-003 testas.
+- `AI_ENABLED=true` nuo 2026-12-14; OpenAI raktas yra tik worker'yje.
+- Modelis `gpt-6.2-sol`; promptas `openai-intake-v9`; AI atmintis – `app_meta.ai_memory`.
+- `AI_ITEM_BUDGET_USD=0.50`; laikinas bendras `AI_TOTAL_BUDGET_USD=30.00`. Galutinį bendrą biudžetą derina Marijus.
+- Realus AI apdoroja įkeltas prekes ir, praėjus publikavimo vartams, automatiškai publikuoja į vitriną.
+- `prototype/` nededamas; vitrina – Next.js `/`, `/prekes`, `/prekes/[id]`.
+- Nėra krepšelio, mokėjimų, pristatymų ar pirkėjų paskyrų.
 
 ---
 
 ## 12. Sakro Admin priėmimo checklist
 
-- [ ] `/opt/bigsale` atskirtas katalogas; Compose projektas `bigsale-pilot`.
-- [ ] Docker Compose ≥ 2.24; `config --quiet` praeina.
-- [ ] `.env` `600`, sugeneruoti `SESSION_SECRET`, `POSTGRES_PASSWORD`, admin slaptažodis; jokių demo reikšmių.
-- [ ] `APP_ENV=production`, `ALLOWED_ORIGINS=https://bigsale.alfasis.lt`.
-- [ ] Reverse proxy: galiojantis TLS, `/` ir `/api/*` → `127.0.0.1:3000`, body ≥70 MiB, timeout ≥300 s.
-- [ ] `up -d --build`; `migrate` Exited (0); `app_meta.schema_version=2`.
-- [ ] Admin sukurtas su realiu el. paštu ir stipriu slaptažodžiu; demo `admin@bigsale.local` nenaudotas.
-- [ ] `/admin/account` veikia: slaptažodžio keitimas su dabartinio patikra, min 8, kitų sesijų atjungimas.
-- [ ] `https://bigsale.alfasis.lt/api/health` → `db:ok`; `/admin/login` → 200; `/admin` → 307 į login.
-- [ ] `AI_ENABLED=false` API ir worker procesuose.
-- [ ] API/DB nepublikuoti; tik 443/80 ir `127.0.0.1:3000`.
-- [ ] Įkelta testinė prekė → `Paruošta`; nuotrauka atsidaro; `restart api worker` duomenų nepraranda.
-- [ ] Commit SHA ir image ID įrašyti `DEPLOYED_COMMIT` / `deployments.log`.
-- [ ] Esama sdr-node backup infrastruktūra nepaliesta; jokių cron/offsite BigSale.
+- [x] `/srv/bigsale` atskirtas katalogas; Compose projektas `bigsale`.
+- [x] Secrets `/var/lib/bigsale/secrets/bigsale.env` (600); override `/etc/bigsale/compose.override.yml`.
+- [x] `APP_ENV=production`, `ALLOWED_ORIGINS=https://bigsale.alfasis.lt`.
+- [x] Reverse proxy: galiojantis TLS, `/` ir `/api/*` → `127.0.0.1:3030`.
+- [x] `up -d --no-build`; `migrate` Exited (0); 6 migracijos.
+- [x] Admin `marijus@alfasis.lt`; seed nepaleistas, slaptažodis nekeistas.
+- [x] `https://bigsale.alfasis.lt/api/health` → `db:ok`; `/admin/login` → 200; `/admin` → 307.
+- [x] `AI_ENABLED=true`; `OPENAI_API_KEY` set worker'yje; OpenAI `/v1/models` → 200.
+- [x] Prieiga iš LAN: `https://bigsale.alfasis.lt/` ir `/admin` pasiekiami.
+- [x] API/DB nepublikuoti; tik 443/80 ir `127.0.0.1:3030`.
+- [x] Duomenys: 7 intake įrašai, 11 nuotraukų, 1 admin; DB/upload atsarginė kopija.
+- [x] Commit SHA, image ID, data ir operatorius įrašyti `/var/lib/bigsale/state/deployments.log`.
+- [x] Kitų sdr-node sistemų neliesta; BigSale atskiras Compose projektas.
 
 ---
 
 ## 13. Nuorodos
 
 - [BS-003 užduotis ir įrodymai](../tasks/BS-003-ADMIN-INTAKE.md)
+- [PILOT 2026-12-14 diegimo įrodymai](../evidence/PILOT-2026-12-14.md)
 - [ARCHITECTURE.md](../ARCHITECTURE.md) – moduliai, portai, saugykla
 - [QUALITY.md](../QUALITY.md) – kokybės vartai
 - [`docker-compose.yml`](../../docker-compose.yml) ir [`docker-compose.pilot.yml`](../../docker-compose.pilot.yml)

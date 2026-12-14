@@ -1,7 +1,7 @@
 # DECISIONS.md
 
 > **Sprendimų žurnalas.** Fiksuoja, ką nusprendėme ir kodėl. Neužgožia `PRODUCT.md`.
-> **Versija:** 3.2 · **Data:** 2026-12-14
+> **Versija:** 3.3 · **Data:** 2026-12-14
 
 ---
 
@@ -69,6 +69,7 @@ Formatai: **Priimta** · **Pasiūlyta** · **Atidėta** · **Atmesta** · **Pake
 | D-046 | **Publikavimo vartai tikrina tik realius pirkėjo laukus.** Pašalinti du mūsų sugalvoti blokai: (1) `category` nebereikalaujama – jei AI negrąžina kategorijos, naudojamas „Kita“; (2) `missingInformation` nebedubliuoja laukų patikros – jei `title`, `description`, `price` ir nuotrauka yra, AI atviras klausimas neblokuoja. Lieka: AI rezultatas (ne mock), pavadinimas, aprašymas, kaina > 0, nuotrauka, būklė ir konkretus `blockingIssue`. Admin korekcija išlieka | Priimta (Marijus / Današas, 2026-12-12) | Mažiau dirbtinių sustojimų; kategorija – organizacinis, ne pardavimo blokas; AI klausimai lieka adminui, bet ne vartais |
 | D-047 | **BS-007 – AI atmintis: vienas admin tekstas, jokios papildomos infrastruktūros.** `app_meta.ai_memory` (TEXT) saugomas PostgreSQL; `/admin/settings` vienas laukas; `GET/PUT /api/admin/settings/ai-memory`. Worker'is prieš kiekvieną prekės AI kvietimą perskaito reikšmę ir prideda prie `instructions`, todėl pakeitimai įsigalioja iš karto. Nėra vektorių, embeddingų, RAG, istorijos ar kelių atminties lygių. 20 000 simbolių riba – techninė, ne turinio taisyklė; turinys įskaičiuojamas į kašto sąmatą | Priimta (Marijus, 2026-12-14) | Vienas paprastas laukas, kurį Marijus gali keisti be kodo; visas AI elgesys keičiamas vienu tekstu; audituojamas tik ilgis, ne turinys |
 | D-048 | **Po sėkmingo login – pilna dokumento navigacija, ne Next client Router Cache.** `router.replace()` + `router.refresh()` galėjo parodyti tuščią admin apvalkalą iki rankinio refresh. Login forma dabar daro `window.location.replace(returnUrl)`; serveris iš karto gauna naują sesijos cookie ir surenderina apsaugotą layout'ą. Autentifikacijos mechanizmas (DB sesijos, Argon2id, CSRF) nesikeičia | Priimta (Marijus, 2026-12-14) | Vienas patikimas post-login perėjimas; jokių router cache race; returnUrl lieka sanitizuotas |
+| D-049 | **PILOT 2026-12-14: BigSale atnaujintas iki `01ad3ba`, įjungtas realus OpenAI.** Išsaugoti 7 intake įrašai, 11 nuotraukų, admin `marijus@alfasis.lt` ir jo slaptažodis; seed nepaleistas. OpenAI raktas perduodamas tik worker'ui, modelis `gpt-6.2-sol`, promptas `openai-intake-v9`, AI atmintis – `app_meta.ai_memory`. `AI_ITEM_BUDGET_USD=0.50`; bendras laikinai `30.00 USD`, kol Marijus patvirtins galutinį. Web lieka `127.0.0.1:3030` už esamo reverse proxy, prieiga iš LAN išlaikyta; kitos sdr-node sistemos neliestos | Priimta (Marijus, 2026-12-14) | Serverio duomenys ir prisijungimas nepakeisti; Marijus gali iš karto testuoti sandėlyje; biudžeto klausimas lieka atviras atskiru susitarimu |
 
 ## 3. Pakeisti / atšaukti sprendimai
 

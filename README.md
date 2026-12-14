@@ -4,6 +4,8 @@ Vieno pardavėjo nebrangių prekių parduotuvė su AI administravimu: darbuotoja
 
 **Būsena (2026-12-14):** **BS-002 DONE · HUMAN_APPROVED**. **BS-003 DONE · HUMAN_APPROVED** (Marijus, 2026-12-11): admin auth su DB sesijomis, mobilus prekės įvedimas, 1–8 nuotraukų įkėlimas, idempotencija, `media.process` worker su EXIF/GPS šalinimu, būsenos ir retry, „Mano paskyra“ ir slaptažodžio keitimas. **BS-004 realizuota** (laboratorija su mock AI). Po realaus Mariaus testo **privalomas laboratorinis procesas atmestas (D-040)**. **BS-005 BAIGTA** (D-042): OpenAI `gpt-6.2-sol` adapteris, biudžeto rezervacija, realus ARNE paleidimas su `openai-intake-v7`; promptas užšaldytas `docs/tasks/BS-005-PROMPT-v7.md`. **BS-006 DONE · HUMAN_APPROVED (Marijus, 2026-12-14)** (D-043 / D-044 / D-045 / D-046): `products` katalogas, automatinis AI po įkėlimo, publikavimo vartai, Modern Pop v2 vitrina `/`, `/prekes`, `/prekes/[id]`, admin `/admin/products`; `openai-intake-v9` atskiria įprastus saugos įspėjimus (rodomi pirkėjui, neblokuoja) nuo konkretaus `blockingIssue`; automatinį juodraštį galima atnaujinti `reprocess` keliu. **BS-007 DONE · HUMAN_APPROVED (Marijus, 2026-12-14)** (D-047): admin `/admin/settings` vienas „AI atmintis“ tekstas PostgreSQL, automatiškai pridedamas prie kiekvienos prekės AI užklausos. `pnpm check` ir `pnpm test:e2e` žali.
 
+**PILOT (2026-12-14):** `https://bigsale.alfasis.lt/` atnaujintas iki `01ad3ba`; AI įjungta worker’yje, bendras biudžetas laikinai `30.00 USD`, serverio duomenys ir admin išsaugoti. Žr. [`docs/deploy/PILOT-DEPLOYMENT.md`](docs/deploy/PILOT-DEPLOYMENT.md).
+
 ## Reikalavimai
 
 - Node.js ≥ 22.12 (patikrinta su 24.20)
