@@ -71,6 +71,13 @@ test('mano paskyros puslapis neturi serious/critical pažeidimų', async ({ page
   await expectNoBlockingA11y(page);
 });
 
+test('nustatymų puslapis neturi serious/critical pažeidimų', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin/settings');
+  await expect(page.getByRole('heading', { name: 'Nustatymai' })).toBeVisible();
+  await expectNoBlockingA11y(page);
+});
+
 test('prekės detalė neturi serious/critical pažeidimų', async ({ page }) => {
   await login(page);
   const id = await createItemThroughApi(page);

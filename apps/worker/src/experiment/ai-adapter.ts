@@ -7,6 +7,8 @@ export interface ExperimentRunInput {
   mode: ExperimentMode;
   promptVersion: string;
   snapshot: ExperimentInputSnapshot;
+  /** Current admin "AI atmintis"; empty when the field has never been set. */
+  aiMemory?: string;
 }
 
 /** Token usage and money for one call. Money is integer micro-USD (1 USD = 1e6). */

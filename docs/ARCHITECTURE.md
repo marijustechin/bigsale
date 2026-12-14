@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 4.7 · **Data:** 2026-12-12 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota; BS-005 BAIGTA; BS-006 įgyvendinta ir taisyta (v9, workflow, reprocess, safety warnings), laukia žmogaus peržiūros
+> **Versija:** 4.8 · **Data:** 2026-12-14 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota; BS-005 BAIGTA; BS-006 DONE · HUMAN_APPROVED; BS-007 įgyvendinta (AI atmintis)
 
 ---
 
@@ -50,7 +50,7 @@ Darbuotojas (telefonas)                       Pirkėjas
                        │ DEV: http://<LAN-IP>:3000 · PROD: https://bigsale.lt
                 Next.js web (App Router)
                 ├─ / (vitrina), /prekes, /prekes/[id]   (BS-006)
-                ├─ /admin/login, /admin, /admin/items/*, /admin/products/*
+                ├─ /admin/login, /admin, /admin/items/*, /admin/products/*, /admin/settings
                 ├─ /api/[...path] same-origin proxy (streaming)
                 └─ proxy.ts – pigus /admin cookie gate
                        │ API_URL (vidinis tinklas)
@@ -174,7 +174,7 @@ tests/e2e/                  # Playwright + axe
 | `intake_items` | Darbuotojo prekė: `created_by`, `client_request_id` (idempotencija), būsena, optional barkodas/būklė/pastaba/savikaina; **be pavadinimo, kategorijos, pardavimo kainos** |
 | `intake_photos` | Originalas → `main` / `thumb`; MIME, matmenys, SHA-256, `sort_order`, būsena, klaidos kodas |
 | `audit_log` | Veiksmas, entity, `request_id`, metadata; be slaptažodžių/tokenų/raw IP/UA |
-| `app_meta` | Schemos versija (`schema_version=3`) / seed žymė |
+| `app_meta` | Schemos versija (`schema_version=3`) / seed žymė / **`ai_memory` – vienas admin AI atminties tekstas (BS-007)** |
 
 **Taisyklės:**
 - `intake_items` unikalus (`created_by`, `client_request_id`); pakartotinis įkėlimas grąžina tą patį įrašą.
@@ -244,6 +244,7 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 - Modelis: **`gpt-6.2-sol`** (`LLM_MODEL`); `AI_ENABLED=true` parenka `OpenAiAiAdapter`, `false` – mock. Kito pasirinkimo nėra.
 - Responses API (`POST {OPENAI_BASE_URL}/responses`): `input_text` + `input_image` (`detail: high`), `store: false`.
 - `text.format` – `json_schema` su `strict: true`; schema atitinka `AiRunOutputSchema` (`packages/contracts`). Promptas `openai-intake-v9`: kai prekė matoma, `condition` privalo būti vizualaus vertinimo tekstas; schema neleidžia `null`. `safetyFlags` – pirkėjo įspėjimai, ne vartai; blokuoja tik LLM `blockingIssue`. Paslėpti defektai – atskiras `missingInformation` klausimas.
+- **AI atmintis (BS-007):** worker'is prieš kiekvieną kvietimą perskaito `app_meta.ai_memory` ir prideda prie `instructions`. Reikšmė nekešuojama, todėl admin pakeitimas galioja kitam run'ui iš karto. Turinys įskaičiuojamas į prompt'o kašto sąmatą; jokio vektorinio indekso.
 - `web_search` įrankis; `searchCalls` skaičiuojamas iš `web_search_call` elementų, šaltiniai – iš `url_citation` annotacijų.
 - `max_output_tokens` ir `reasoning.effort` – konfigūruojami; jie yra kietosios kašto ribos.
 - Rakto ir modelio nustatymai – tik worker'yje (`WorkerEnv`); API ir web jų negauna.
@@ -306,6 +307,7 @@ Laboratorija (`/admin/lab`) lieka AI rezultatų peržiūrai ir neprivalomam etal
 - `POST /api/admin/products` – idempotentiškas produkto sukūrimas iš naujausio sėkmingo AI run'o (naudojamas ir ARNE backfill'ui).
 - `POST /api/admin/items/:id/reprocess` – naujas AI bandymas tam pačiam intake įrašui (202, `runId`), be rankinio publikavimo.
 - `PUT /api/admin/products/:id` – kortelės korekcija; `PATCH /api/admin/products/:id/status` – `published` / `hidden` / `draft`.
+- `/admin/settings` – „AI atmintis“; `GET/PUT /api/admin/settings/ai-memory` (admin sesija, CSRF, auditas; `app_meta.ai_memory`).
 - Visi mutacijų keliai – su admin sesija, CSRF ir auditu.
 
 ## 9. Saugumas

@@ -32,6 +32,12 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
             Pridėti prekę
           </Link>
           <Link
+            href="/admin/settings"
+            className="inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4"
+          >
+            Nustatymai
+          </Link>
+          <Link
             href="/admin/account"
             className="inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4"
           >

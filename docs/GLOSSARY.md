@@ -1,7 +1,7 @@
 # GLOSSARY.md
 
 > **Terminai ir pavadinimų konvencijos.** Kad dokumentai, kodas ir UI reikštų tą patį.
-> **Versija:** 2.5 · **Data:** 2026-12-12
+> **Versija:** 2.6 · **Data:** 2026-12-14
 
 ---
 
@@ -53,6 +53,7 @@
 | Vidinės AI pastabos | `internal_notes` | Šaltiniai, warnings, missingInformation, `blockingIssue`, kainos pagrindimas; **tik adminui** |
 | Saugos įspėjimas | `safetyFlags` | Įprastas pirkėjui rodomas gaminio įspėjimas (smulkios detalės, 10+); neblokuoja publikavimo |
 | Draudimo priežastis | `blockingIssue` | Konkretus LLM nustatytas pagrindas neparduoti (nesaugu / draudžiama / neatitinka reikalavimų); blokuoja publikavimą |
+| AI atmintis | `app_meta.ai_memory` | Vienas admin tekstas, pridedamas prie kiekvienos prekės AI užklausos; keičiamas `/admin/settings` |
 | Laboratorija | `lab` | Atskira BS-001 eksperimentų zona (`/admin/lab`), ne darbuotojo intake |
 | Mock AI | `mock adapter` | Deterministinis AI adapteris be tinklo ir mokamų kvietimų |
 | Etalonas | `ground_truth` | Nepriklausomas žmogaus atsakymas; **neprivaloma** priemonė (D-040), ne vartai |

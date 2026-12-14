@@ -1,0 +1,23 @@
+BS-007 – AI atmintis
+====================
+
+Saugykla: PostgreSQL app_meta, raktas ai_memory (TEXT). Jokios naujos lentelės.
+
+Admin:
+- /admin/settings, vienas laukas "AI atmintis", max 20 000 simbolių.
+- GET/PUT /api/admin/settings/ai-memory (admin sesija, CSRF).
+- Pakeitimas audituojamas kaip settings.ai_memory_updated, metadata tik {length}.
+
+Worker:
+- Prieš kiekvieną run'ą perskaito app_meta.ai_memory.
+- prideda prie OpenAI instructions: "ADMINISTRATORIAUS AI ATMINTIS:\n<tekstas>".
+- įskaičiuoja į promptChars kašto sąmatą.
+- jokio cache, todėl pakeitimas galioja kitam kvietimui iš karto.
+
+Testai:
+- apps/api/test/settings.test.ts (4): 401, tuščia reikšmė, išsaugojimas + auditas, per ilgas tekstas.
+- apps/worker/test/openai-adapter.test.ts: instructions turi atmintį.
+- apps/worker/test/experiment-processor.test.ts: processor perduoda aiMemory adapteriui.
+- tests/e2e/settings.spec.ts: įrašymas, išsaugojimas, išlikimas po reload.
+- pnpm check: API 109 / worker 61 / contracts 49; pnpm test:e2e: 26 passed.
+

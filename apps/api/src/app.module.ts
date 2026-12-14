@@ -10,6 +10,7 @@ import { CatalogModule } from './catalog/catalog.module';
 import { ExperimentsModule } from './experiments/experiments.module';
 import { IntakeModule } from './intake/intake.module';
 import { HealthModule } from './modules/health/health.module';
+import { SettingsModule } from './settings/settings.module';
 
 export interface AppModuleOptions {
   queueOverride?: AppQueue;
@@ -29,6 +30,7 @@ export class AppModule {
         IntakeModule,
         ExperimentsModule,
         CatalogModule,
+        SettingsModule,
         HealthModule,
       ],
     };

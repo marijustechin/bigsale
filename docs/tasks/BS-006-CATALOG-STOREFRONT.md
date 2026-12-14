@@ -1,7 +1,7 @@
 # BS-006 · Nuo nuotraukos iki prekės parduotuvėje
 
 > **Užduotis:** įkeltos nuotraukos + trumpa pastaba → AI kortelė → prekė kataloge → reali prekė BigSale vitrinoje. Jei trūksta būtinos informacijos arba LLM nurodo konkretų `blockingIssue` – prekė lieka juodraštyje. Įprasti saugos įspėjimai rodomi pirkėjui ir neblokuoja.
-> **Statusas:** **taisyta 2026-12-12; laukia žmogaus peržiūros.** Pirmas realus bandymas (pilkas džemperis) atskleidė `condition = null` problemą – ji išspręsta promptu `openai-intake-v8` ir `reprocess` keliu. Antras realus bandymas (LEGO) atskleidė, kad bet koks `safetyFlags` sąrašas neteisėtai blokavo publikavimą – tai išspręsta `openai-intake-v9`: įprasti saugos įspėjimai rodomi pirkėjui, o blokuoja tik konkretus LLM `blockingIssue`. Džemperis ir LEGO paskelbti automatiškai, be rankinio publikavimo. `pnpm check` ir `pnpm test:e2e` žali.
+> **Statusas:** **HUMAN_APPROVED (Marijus, 2026-12-14).** Pirmas realus bandymas (pilkas džemperis) atskleidė `condition = null` problemą – ji išspręsta promptu `openai-intake-v8` ir `reprocess` keliu. Antras realus bandymas (LEGO) atskleidė, kad bet koks `safetyFlags` sąrašas neteisėtai blokavo publikavimą – tai išspręsta `openai-intake-v9`: įprasti saugos įspėjimai rodomi pirkėjui, o blokuoja tik konkretus LLM `blockingIssue`. Džemperis ir LEGO paskelbti automatiškai, be rankinio publikavimo. `pnpm check` ir `pnpm test:e2e` žali. **Užduotis baigta.**
 > **Priklauso nuo:** BS-003 intake, BS-005 OpenAI adapteris (v7 istorinis; galioja v9), patvirtintas Modern Pop v2 prototipas.
 > **Nekuriame:** krepšelio, mokėjimų, pristatymo, klientų paskyrų, akcijų, kolekcijų, paieškos indekso, antros laboratorijos, naujų AI eksperimentų.
 

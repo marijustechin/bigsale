@@ -52,6 +52,7 @@ const runInput: ExperimentRunInput = {
   expItemId: 'item-1',
   mode: 'C',
   promptVersion: 'openai-intake-v1',
+  aiMemory: 'Visada rašyk trumpai ir pirkėjui suprantamai.',
   snapshot: {
     mode: 'C',
     promptVersion: 'openai-intake-v1',
@@ -185,6 +186,7 @@ describe('OpenAiAiAdapter', () => {
     const text = body.text as { format: { type: string; strict: boolean; schema: unknown } };
     expect(text.format.type).toBe('json_schema');
     expect(text.format.strict).toBe(true);
+    expect(body.instructions).toContain('Visada rašyk trumpai ir pirkėjui suprantamai.');
 
     const input = body.input as { role: string; content: { type: string; text?: string }[] }[];
     const content = input[0]?.content ?? [];

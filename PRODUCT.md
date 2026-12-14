@@ -167,6 +167,14 @@ Metrikos skaičiuojamos atskirai. Kritinių klaidų tikslas – **0 tolerancijos
 - Prekė su galimu saugos defektu – nurašoma arba utilizuojama, ne „dalims“.
 - Politika peržiūrima su teisininku prieš paleidžiant.
 
+### 7.9 AI atmintis
+
+✅ Administratorius turi vieną lauką „AI atmintis“, kuriame gali įrašyti nuolatinius nurodymus AI (tonas, frazės, ką pabrėžti). Tekstas saugomas PostgreSQL ir pridedamas prie kiekvienos prekės AI užklausos; pakeitimai įsigalioja iš karto.
+
+- Tai vienas tekstas, ne atskira žinių bazė, ne vektoriai ir ne RAG.
+- Atmintis yra administratoriaus atsakomybė; ji negali panaikinti publikavimo vartų ar saugos reikalavimų.
+- Turinys nepatenka į pirkėjo kortelę.
+
 ## 8. Katalogas ir duomenų modelis (konceptualus)
 
 ### 8.1 Keturi įrašų tipai

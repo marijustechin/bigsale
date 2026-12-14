@@ -41,6 +41,7 @@
 | B-030 | Nuotraukų rikiavimo UX horizontalioje peržiūroje | P3 | „Aukštyn/Žemyn“ nelogiški horizontaliame tinklelyje; ateityje drag & drop arba pagrindinės nuotraukos pasirinkimas. Užregistruota 2026-12-11, dabar netaisoma. |
 | B-031 | Prekių katalogas ir vitrina | P0 | Realizuota BS-006: `products`, automatinis AI po įkėlimo, publikavimo vartai, `/`, `/prekes`, `/prekes/[id]` |
 | B-032 | Admin katalogo korekcija ir slėpimas | P0 | Realizuota BS-006: `/admin/products`, `/admin/products/[id]`, `PUT` / `PATCH status` |
+| B-033 | AI atmintis | P0 | Realizuota BS-007: `/admin/settings`, `app_meta.ai_memory`, pridedama prie kiekvienos prekės AI užklausos |
 
 P0 – pagrindas ir pirmi bandymai. P1 – komerciniam paleidimui. P2 – augimas. P3 – vėliau.
 

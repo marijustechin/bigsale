@@ -22,6 +22,9 @@ import type {
 /** Minimum length for a password chosen while logged in (no composition rules). */
 export const ADMIN_PASSWORD_CHANGE_MIN_LENGTH = 8;
 
+/** Keep in sync with `AI_MEMORY_MAX_LENGTH` in `index.ts`. */
+export const AI_MEMORY_MAX_LENGTH = 20_000;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

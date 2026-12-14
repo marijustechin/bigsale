@@ -104,6 +104,15 @@ export const AdminSessionResponseSchema = z.object({
 
 export type AdminSessionResponse = z.infer<typeof AdminSessionResponseSchema>;
 
+/** One editable free-text field; it is appended to every product AI call. */
+export const AI_MEMORY_MAX_LENGTH = 20_000;
+
+export const AiMemorySchema = z.object({
+  aiMemory: z.string().max(AI_MEMORY_MAX_LENGTH),
+});
+
+export type AiMemory = z.infer<typeof AiMemorySchema>;
+
 /** Produkto būklės; UI rodo lietuviškas etiketes. */
 export const ItemConditionSchema = z.enum([
   'new',

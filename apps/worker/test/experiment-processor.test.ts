@@ -304,6 +304,28 @@ describe('experiment.run apdorojimas (mock)', () => {
     expect(second.finishedAt?.toISOString()).toBe(first.finishedAt?.toISOString());
   });
 
+  it('perduoda administravimo AI atmintį adapteriui', async () => {
+    await context.prisma.appMeta.upsert({
+      where: { key: 'ai_memory' },
+      create: { key: 'ai_memory', value: 'Visada rašyk trumpai.' },
+      update: { value: 'Visada rašyk trumpai.' },
+    });
+    const fixture = await createLabFixture({ mode: 'A' });
+    let received = '';
+    const processor = processorWith(
+      new FakeAdapter({
+        provider: 'mock',
+        onRun: async (input) => {
+          received = input.aiMemory ?? '';
+        },
+      }),
+    );
+
+    await processor.processRun(fixture.runId, 'request-1');
+
+    expect(received).toBe('Visada rašyk trumpai.');
+  });
+
   it('klaida pažymi failed ir nepaliečia kito run\'o', async () => {
     const broken = await createLabFixture({ snapshotOverride: { mode: 'X' } });
     const healthy = await createLabFixture({ mode: 'B' });

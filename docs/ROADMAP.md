@@ -59,9 +59,10 @@ Fazė 0C: minimali reali sistema   ─┘
 | **BS-004** | BS-001 laboratorija: mock AI, run'ai, šaltiniai, kaštai (etalonas ir A/B/C – neprivalomi, D-040) | BS-003 |
 | **BS-005** | OpenAI SOL adapteris + `web_search` + biudžeto guard + prekės kortelė + priėmimas / pastaba | BS-004 |
 | **BS-006** | Katalogas `products`, automatinis AI po įkėlimo, publikavimo vartai, Modern Pop v2 vitrina ir PDP, admin korekcija / slėpimas | BS-005 |
+| **BS-007** | Vienas admin „AI atmintis“ tekstas PostgreSQL, automatiškai pridedamas prie kiekvienos prekės AI užklausos | BS-006 |
 | **BS-001 2A** | 3–5 realios prekės, paleidimas, rezultatai | BS-005 + Marijaus biudžetas |
 
-**Būsena 2026-12-12:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED**. BS-004 **realizuota**, bet **privalomas laboratorinis procesas atmestas** (D-040). BS-005 **BAIGTA** (D-042): realus ARNE paleidimas su `openai-intake-v7`, promptas užšaldytas. BS-006 **įgyvendinta ir taisyta po realių bandymų** (D-043 / D-044 / D-045): `openai-intake-v9`, admin workflow būsena, `reprocess`, saugos įspėjimai rodomi bet neblokuoja; pilkas džemperis, LEGO ir testinis šalikas automatiškai paskelbti, ARNE – pirma prekė. Laukia žmogaus peržiūros.
+**Būsena 2026-12-14:** BS-002 **DONE · HUMAN_APPROVED**; BS-003 **DONE · HUMAN_APPROVED**. BS-004 **realizuota**, bet **privalomas laboratorinis procesas atmestas** (D-040). BS-005 **BAIGTA** (D-042): realus ARNE paleidimas su `openai-intake-v7`, promptas užšaldytas. BS-006 **DONE · HUMAN_APPROVED (Marijus, 2026-12-14)** (D-043 / D-044 / D-045 / D-046): `openai-intake-v9`, admin workflow būsena, `reprocess`, saugos įspėjimai rodomi bet neblokuoja; pilkas džemperis, LEGO ir testinis šalikas automatiškai paskelbti, ARNE – pirma prekė. **BS-007 įgyvendinta** (D-047): admin „AI atmintis“ PostgreSQL, pridedama prie kiekvienos prekės AI užklausos.
 
 **Kryptis:** [`docs/tasks/BS-006-CATALOG-STOREFRONT.md`](tasks/BS-006-CATALOG-STOREFRONT.md) – nuo nuotraukos iki prekės parduotuvėje. Laboratorijos dokumentas (`BS-004-EXPERIMENT-WORKBENCH.md`) ir BS-005 promptas – istorija ir neprivalomos priemonės, ne privalomas kelias.
 

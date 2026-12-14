@@ -99,12 +99,17 @@ export class ExperimentProcessorService {
       if (!snapshot.success) {
         throw new Error(`INVALID_RUN_INPUT ${describeIssues(snapshot.error)}`);
       }
+      const aiMemory = await this.prisma.appMeta.findUnique({
+        where: { key: 'ai_memory' },
+        select: { value: true },
+      });
       const input = {
         runId: run.id,
         expItemId: run.expItemId,
         mode: run.mode,
         promptVersion: run.promptVersion,
         snapshot: snapshot.data,
+        aiMemory: aiMemory?.value ?? '',
       };
 
       const isMock = this.adapter.provider === 'mock';
