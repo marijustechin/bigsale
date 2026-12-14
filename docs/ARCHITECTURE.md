@@ -1,7 +1,7 @@
 # ARCHITECTURE.md
 
 > **Techninė tiesa.** Produkto sprendimai – `PRODUCT.md`; sprendimų istorija – `DECISIONS.md`.
-> **Versija:** 4.8 · **Data:** 2026-12-14 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota; BS-005 BAIGTA; BS-006 DONE · HUMAN_APPROVED; BS-007 įgyvendinta (AI atmintis)
+> **Versija:** 4.9 · **Data:** 2026-12-14 · **Būsena:** BS-002/BS-003 DONE · HUMAN_APPROVED; BS-004 realizuota; BS-005 BAIGTA; BS-006 DONE · HUMAN_APPROVED; BS-007 DONE · HUMAN_APPROVED (AI atmintis)
 
 ---
 
@@ -273,7 +273,7 @@ Capture → Classify → Retrieve → Extract → Price → Validate → Publish
 ### 8.1 BS-003 prekės įvedimas
 
 1. Darbuotojas atidaro `http://<LAN-IP>:3000/admin`; be sesijos `proxy.ts` nukreipia į `/admin/login?returnUrl=...`.
-2. Prisijungia (Argon2id, DB sesija); patenka į `/admin`, mato „Pridėti prekę“ ir naujausias prekes.
+2. Prisijungia (Argon2id, DB sesija); po sėkmingo login daroma pilna navigacija į `returnUrl` (D-048), kad serveris iš karto surenderintų admin turinį su nauja cookie; mato „Pridėti prekę“ ir naujausias prekes.
 3. `/admin/account`: „Mano paskyra“ – gali pasikeisti slaptažodį (dabartinis patikrinamas, naujas ≥8; kitos sesijos atjungiamos).
 4. `/admin/items/new`: standartiniai `<input type="file">` su `capture="environment"` ir galerija (multiple). Jokios nuosavos kameros sąsajos.
 5. Pasirenka 1–8 nuotraukas, mato peržiūrą, gali pašalinti ir perrikiuoti; optional laukai – barkodas, būklė, fizinio patikrinimo pastaba, savikaina.

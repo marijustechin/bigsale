@@ -1,11 +1,9 @@
 'use client';
 
 import { readErrorResponse } from '@bigsale/contracts/client';
-import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
 export function LoginForm({ returnUrl, notice }: { returnUrl: string; notice?: string | null }) {
-  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -27,8 +25,11 @@ export function LoginForm({ returnUrl, notice }: { returnUrl: string; notice?: s
       });
 
       if (response.status === 200) {
-        router.replace(returnUrl);
-        router.refresh();
+        // The browser now has the session cookie. A full document navigation
+        // makes the server render the protected layout with that cookie instead
+        // of reusing the pre-login client Router Cache (which can leave an empty
+        // admin shell until a manual refresh).
+        window.location.replace(returnUrl);
         return;
       }
 

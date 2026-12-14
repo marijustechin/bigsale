@@ -7,6 +7,8 @@
 > **Priklauso nuo:** BS-002 **DONE · HUMAN_APPROVED**
 
 > **2026-12-14 pataisa:** neteisingi prisijungimo duomenys dabar grąžina `401` su `Neteisingas el. paštas arba slaptažodis.` (ne bendrą „Reikia prisijungti“). Pasibaigus sesijai slaptažodžio keitimo forma nukreipia į login su `reason=session-expired` ir parodo „Sesija baigėsi. Prisijunkite iš naujo.“ Slaptažodis nekeičiamas ir seed nepasileidžia be Mariaus sutikimo.
+>
+> **2026-12-14 papildymas:** po sėkmingo login forma daro pilną `window.location.replace(returnUrl)` navigaciją, kad serveris iš karto surenderintų admin turinį su nauja sesijos cookie. Anksčiau `router.replace()` + `router.refresh()` galėjo grąžinti tuščią admin apvalkalą iki rankinio refresh (D-048).
 > **Biudžetas:** $0 (jokių AI kvietimų)
 > **Audito pastabos:** įtrauktos – portų apribojimas, SESSION_SECRET, same-origin API; Prisma versija ir Docker image optimizavimas nekeičiami.
 

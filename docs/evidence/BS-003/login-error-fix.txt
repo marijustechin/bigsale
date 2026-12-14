@@ -12,3 +12,14 @@ Slaptažodžio keitimo srautas:
 - Pasibaigus sesijai forma nukreipia į /admin/login?returnUrl=/admin/account&reason=session-expired ir rodo "Sesija baigėsi. Prisijunkite iš naujo."
 - Joks seed nebuvo paleistas ir esamas admin slaptažodis nekeičiamas.
 
+
+2026-12-14 post-login fix
+=========================
+
+Po sėkmingo login forma daro pilną window.location.replace(returnUrl), o ne router.replace()+router.refresh().
+Tikslas: serveris iš karto gauna naują sesijos cookie ir surenderina apsaugotą admin layout'ą be tuščio apvalkalo.
+
+E2E:
+- "prisijungia, mato administravimą ir atsijungia" – po login iš karto matomas "BigSale administravimas", "Pridėti prekę" ir "Naujausios prekės", be rankinio reload.
+- "prisijungimas saugo sesiją ir grįžta į returnUrl" – po login iškart matomas "Nauja prekė".
+- 26 passed, axe serious/critical = 0.

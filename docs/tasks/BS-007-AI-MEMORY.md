@@ -1,7 +1,7 @@
 # BS-007 – AI atmintis
 
 > **Užduotis:** vienas redaguojamas tekstinis laukas administravimo nustatymuose „AI atmintis“, saugomas PostgreSQL. Jo turinys automatiškai pridedamas prie kiekvienos prekės AI apdorojimo užklausos. Pakeitimai įsigalioja iš karto.
-> **Statusas:** **įgyvendinta 2026-12-14; laukia Mariaus peržiūros.**
+> **Statusas:** **HUMAN_APPROVED (Marijus, 2026-12-14).** Laukas veikia, pirmasis BigSale atminties tekstas išsaugotas.
 > **Priklauso nuo:** BS-006 (HUMAN_APPROVED).
 > **Nekuriame:** vektorinės atminties, embeddingų, per-prekinės atminties, istorijos, šablonų bibliotekos, atskiro memory serviso.
 
@@ -48,4 +48,3 @@
 - API testai: `apps/api/test/settings.test.ts`.
 - Worker testai: `apps/worker/test/openai-adapter.test.ts`, `experiment-processor.test.ts`.
 - E2E: `tests/e2e/settings.spec.ts`.
-
