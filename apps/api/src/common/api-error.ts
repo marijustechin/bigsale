@@ -31,6 +31,12 @@ export class ApiHttpError extends HttpException {
 export const apiErrors = {
   unauthorized: (): ApiHttpError =>
     new ApiHttpError(401, ERROR_CODES.UNAUTHORIZED, 'Reikia prisijungti.'),
+  invalidCredentials: (): ApiHttpError =>
+    new ApiHttpError(
+      401,
+      ERROR_CODES.UNAUTHORIZED,
+      'Neteisingas el. paštas arba slaptažodis.',
+    ),
   csrfRejected: (): ApiHttpError =>
     new ApiHttpError(403, ERROR_CODES.CSRF_REJECTED, 'Užklausa atmesta dėl saugumo.'),
   rateLimited: (retryAfterSeconds: number): ApiHttpError =>

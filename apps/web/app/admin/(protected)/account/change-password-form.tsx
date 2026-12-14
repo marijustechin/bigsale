@@ -151,7 +151,9 @@ export function ChangePasswordForm() {
       });
 
       if (response.status === 401) {
-        window.location.assign('/admin/login?returnUrl=/admin/account');
+        window.location.assign(
+          '/admin/login?returnUrl=/admin/account&reason=session-expired',
+        );
         return;
       }
 

@@ -1,0 +1,14 @@
+2026-12-14 auth UX fix
+=====================
+
+POST /api/auth/login su neteisingu slaptažodžiu:
+HTTP 401
+{"error":{"code":"UNAUTHORIZED","message":"Neteisingas el. paštas arba slaptažodis.","requestId":"..."}}
+
+Prisijungimo forma rodo tą patį tekstą (žr. login-error.png).
+
+Slaptažodžio keitimo srautas:
+- pnpm test:e2e: 26 passed, įskaitant "pakeičia slaptažodį, atjungia kitą sesiją ir leidžia prisijungti iš naujo".
+- Pasibaigus sesijai forma nukreipia į /admin/login?returnUrl=/admin/account&reason=session-expired ir rodo "Sesija baigėsi. Prisijunkite iš naujo."
+- Joks seed nebuvo paleistas ir esamas admin slaptažodis nekeičiamas.
+

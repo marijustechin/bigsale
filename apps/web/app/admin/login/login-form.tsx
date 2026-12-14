@@ -4,7 +4,7 @@ import { readErrorResponse } from '@bigsale/contracts/client';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
-export function LoginForm({ returnUrl }: { returnUrl: string }) {
+export function LoginForm({ returnUrl, notice }: { returnUrl: string; notice?: string | null }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -91,6 +91,11 @@ export function LoginForm({ returnUrl }: { returnUrl: string }) {
       </div>
 
       <div aria-live="polite">
+        {notice && !error ? (
+          <p role="status" className="mb-3 rounded-xl border border-pop-blue/40 bg-paper p-3 text-sm font-semibold">
+            {notice}
+          </p>
+        ) : null}
         {error ? (
           <p role="alert" className="rounded-xl bg-pop-magenta/10 p-3 text-sm font-semibold">
             {error}

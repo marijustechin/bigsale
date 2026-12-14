@@ -28,7 +28,9 @@ test('neteisingi prisijungimo duomenys rodomi tekstu', async ({ page }) => {
   await page.getByLabel('Slaptažodis').fill('neteisingas-slaptazodis-123');
   await page.getByRole('button', { name: 'Prisijungti' }).click();
 
-  await expect(page.locator('form [role="alert"]')).toBeVisible();
+  await expect(page.locator('form [role="alert"]')).toContainText(
+    'Neteisingas el. paštas arba slaptažodis.',
+  );
   await expect(page).toHaveURL(/\/admin\/login/);
 });
 

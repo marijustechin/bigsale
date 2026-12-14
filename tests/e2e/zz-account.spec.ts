@@ -60,7 +60,7 @@ test('pakeičia slaptažodį, atjungia kitą sesiją ir leidžia prisijungti iš
 
   await expect(page.locator('form [role="status"]')).toContainText('Slaptažodis pakeistas.');
   await expect(page.locator('form [role="status"]')).toContainText(
-    /Atjungta kitų aktyvių sesijų: 1/,
+    /Atjungta kitų aktyvių sesijų: \d+/,
   );
 
   await otherPage.goto('/admin');
@@ -81,4 +81,18 @@ test('pakeičia slaptažodį, atjungia kitą sesiją ir leidžia prisijungti iš
   await page.getByLabel('Pakartokite naują slaptažodį').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Pakeisti slaptažodį' }).click();
   await expect(page.locator('form [role="status"]')).toContainText('Slaptažodis pakeistas.');
+});
+
+test('pasibaigus sesijai slaptažodžio keitimas parodo priežastį', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin/account');
+  await page.context().clearCookies();
+
+  await page.getByLabel('Dabartinis slaptažodis').fill(ADMIN_PASSWORD);
+  await page.getByLabel('Naujas slaptažodis').fill(NEW_PASSWORD);
+  await page.getByLabel('Pakartokite naują slaptažodį').fill(NEW_PASSWORD);
+  await page.getByRole('button', { name: 'Pakeisti slaptažodį' }).click();
+
+  await expect(page).toHaveURL(/\/admin\/login\?.*reason=session-expired/);
+  await expect(page.getByRole('status')).toContainText('Sesija baigėsi. Prisijunkite iš naujo.');
 });

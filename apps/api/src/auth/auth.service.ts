@@ -57,7 +57,7 @@ export class AuthService {
       if (retryAfter !== null) {
         throw apiErrors.rateLimited(retryAfter);
       }
-      throw apiErrors.unauthorized();
+      throw apiErrors.invalidCredentials();
     }
 
     this.rateLimit.clear(rateKey);

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function AdminLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ returnUrl?: string | string[] }>;
+  searchParams: Promise<{ returnUrl?: string | string[]; reason?: string | string[] }>;
 }) {
   const session = await getAdminSession();
   if (session) {
@@ -25,6 +25,11 @@ export default async function AdminLoginPage({
     ? params.returnUrl[0]
     : params.returnUrl;
   const returnUrl = sanitizeAdminReturnUrl(rawReturnUrl);
+  const rawReason = Array.isArray(params.reason) ? params.reason[0] : params.reason;
+  const notice =
+    rawReason === 'session-expired'
+      ? 'Sesija baigėsi. Prisijunkite iš naujo.'
+      : null;
 
   return (
     <main id="turinys" className="mx-auto w-full max-w-lg px-4 py-8 sm:py-14">
@@ -41,7 +46,7 @@ export default async function AdminLoginPage({
         <p className="mt-3 text-base text-ink/70">
           Prisijunkite, kad galėtumėte fotografuoti ir įkelti prekes.
         </p>
-        <LoginForm returnUrl={returnUrl} />
+        <LoginForm returnUrl={returnUrl} notice={notice} />
       </section>
     </main>
   );

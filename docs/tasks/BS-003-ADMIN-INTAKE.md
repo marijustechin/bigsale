@@ -5,6 +5,8 @@
 > **Peržiūra:** Današas 2026-12-11 rekomendavo priimti; Marijus 2026-12-11 patvirtino. 2026-12-11 papildytas „Mano paskyra“ ir slaptažodžio keitimas
 > **Data:** 2026-12-10 (papildyta 2026-12-11)
 > **Priklauso nuo:** BS-002 **DONE · HUMAN_APPROVED**
+
+> **2026-12-14 pataisa:** neteisingi prisijungimo duomenys dabar grąžina `401` su `Neteisingas el. paštas arba slaptažodis.` (ne bendrą „Reikia prisijungti“). Pasibaigus sesijai slaptažodžio keitimo forma nukreipia į login su `reason=session-expired` ir parodo „Sesija baigėsi. Prisijunkite iš naujo.“ Slaptažodis nekeičiamas ir seed nepasileidžia be Mariaus sutikimo.
 > **Biudžetas:** $0 (jokių AI kvietimų)
 > **Audito pastabos:** įtrauktos – portų apribojimas, SESSION_SECRET, same-origin API; Prisma versija ir Docker image optimizavimas nekeičiami.
 
@@ -155,6 +157,8 @@ Visi keliai po `/api`; autentifikuoti admin keliai reikalauja galiojančios sesi
 | `POST` | `/api/auth/logout` | → 204, sesija DB ištrinama, cookie išvalomas |
 | `GET` | `/api/auth/me` | → 200 `{ email }` arba 401 |
 | `POST` | `/api/auth/password` | `{ currentPassword, newPassword }` → 200 `{ changed: true, sessionsRevoked }`; kitos sesijos ištrinamos |
+
+`POST /api/auth/login` neteisingi duomenys → 401 `UNAUTHORIZED` su `Neteisingas el. paštas arba slaptažodis.`
 
 `POST /api/auth/password` klaidos: neteisingas dabartinis → 400 `fields.currentPassword`; naujas < 8 arba toks pat → 400 `fields.newPassword`; be sesijos → 401; be leidžiamo `Origin` → 403.
 
@@ -485,4 +489,3 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 - Prisma 6.19 ir Docker image strategija nekeista (pagal audito pastabą); `pnpm check` naudoja atskirą testinę DB, E2E – papildomas vartas.
 
 **PILOT diegimas:** [`docs/deploy/PILOT-DEPLOYMENT.md`](../deploy/PILOT-DEPLOYMENT.md) – sdr-node `https://bigsale.alfasis.lt/` reikalavimai Sakrui Admin (HTTPS, izoliuotas compose projektas, `.env`, migracijos, pirmas admin, healthcheck, išlikimas, atnaujinimas/rollback, commit identifikavimas). PILOT aplinka naudojama praktiniam testavimui; serverio konfigūraciją tvarko Sakras Admin.
-

@@ -46,7 +46,7 @@ describe('POST /api/auth/login', () => {
     expect(response.body).not.toContain('token');
   });
 
-  it('neteisingi duomenys → 401 be užuominų', async () => {
+  it('neteisingi duomenys → 401 su aiškia priežastimi', async () => {
     const response = await context.app.inject({
       method: 'POST',
       url: '/api/auth/login',
@@ -57,7 +57,7 @@ describe('POST /api/auth/login', () => {
     expect(response.statusCode).toBe(401);
     const body = ErrorResponseSchema.parse(response.json());
     expect(body.error.code).toBe('UNAUTHORIZED');
-    expect(body.error.message).not.toContain('slaptažod');
+    expect(body.error.message).toBe('Neteisingas el. paštas arba slaptažodis.');
   });
 
   it('neteisingas el. paštas → 400 VALIDATION_ERROR', async () => {
