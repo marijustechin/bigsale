@@ -28,12 +28,12 @@ pnpm dev
 - Web: <http://localhost:3000> (admin – <http://localhost:3000/admin>)
 - API: <http://localhost:3001/api/health>
 - PostgreSQL: `localhost:5432`
-- Demo admin (tik DEV, iš `.env`): `admin@bigsale.local` / `bigsale-dev-2026`. Po prisijungimo slaptažodį galima pasikeisti `/admin/account`.
+- Admin (DEV ir PILOT): `marijus@alfasis.lt`. Slaptažodis – savininko pasirinktas; neskelbiamas kode ar README. Slaptažodį keičia pats savininkas per `/admin/account`; aplinkos naudoja tą pačią tapatybę (D-050).
 - Prisijungimo blokavimo **DEV / TEST nėra** (D-039): kiekvienas bandymas tik audituojamas, bet niekas neužrakinama. PILOT / produkcijoje – tik konkrečios paskyros throttle (10 / 5 min.), be globalaus bloko.
 
 `pnpm dev` paleidžia `web`, `api` ir `worker` procesus. API ir worker `.env` nuskaito per Node `--env-file-if-exists`; web nereikia DB prieigos. `UPLOAD_DIR=../../uploads` yra bendras abiem procesams (jų cwd – atitinkamai `apps/api` ir `apps/worker`).
 
-`pnpm db:seed:admin` atsisako `NODE_ENV=production` / `APP_ENV=production`, silpnų slaptažodžių ir placeholderių. Jokio numatyto slaptažodžio kode nėra – demo reikšmė yra tik `.env.example` DEV patogumui.
+`pnpm db:seed:admin` atsisako `NODE_ENV=production` / `APP_ENV=production`, silpnų slaptažodžių ir placeholderių. Jis skirtas **tik naujai tuščiai aplinkai**; esamo savininko `marijus@alfasis.lt` slaptažodžiui keisti nenaudojamas (D-050).
 
 Jei 3000 / 5432 užimti kitų projektų, naudokite necommit'inamą `docker-compose.override.yml` (šioje mašinoje – 3100 / 5435) ir atitinkamai pakoreguokite `.env` `DATABASE_URL`, `TEST_DATABASE_URL` bei `ALLOWED_ORIGINS`.
 

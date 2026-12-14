@@ -200,6 +200,8 @@ Administratorius jau sukurtas: `marijus@alfasis.lt`. **Nepaleisti `seed:admin`**
 
 Slaptažodį galima keisti tik prisijungus per `https://bigsale.alfasis.lt/admin/account` → „Mano paskyra“ (bent 8 simboliai; kitos sesijos atjungiamos). Jei slaptažodis pamirštas – atskiras Mariaus sprendimas, ne automatinis deploy žingsnis.
 
+**DEV ir PILOT tapatybė:** abi aplinkos naudoja `marijus@alfasis.lt` ir tą patį Argon2 slaptažodžio hash. Jei savininkas pasikeičia slaptažodį vienoje aplinkoje, į kitą perkeliamas tik hash (ne slaptažodis ir ne seed); prieš tai padaroma DB kopija, o `admin_sessions` ir duomenys nekeičiami.
+
 Patikra:
 
 ```bash
@@ -438,6 +440,7 @@ Po rollback įrašyti priežastį ir commit'ą į `deployments.log`.
 
 - [BS-003 užduotis ir įrodymai](../tasks/BS-003-ADMIN-INTAKE.md)
 - [PILOT 2026-12-14 diegimo įrodymai](../evidence/PILOT-2026-12-14.md)
+- [Admin tapatybės suvienodinimas 2026-12-14](../evidence/ADMIN-IDENTITY-2026-12-14.md)
 - [ARCHITECTURE.md](../ARCHITECTURE.md) – moduliai, portai, saugykla
 - [QUALITY.md](../QUALITY.md) – kokybės vartai
 - [`docker-compose.yml`](../../docker-compose.yml) ir [`docker-compose.pilot.yml`](../../docker-compose.pilot.yml)

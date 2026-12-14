@@ -9,6 +9,8 @@
 > **2026-12-14 pataisa:** neteisingi prisijungimo duomenys dabar grąžina `401` su `Neteisingas el. paštas arba slaptažodis.` (ne bendrą „Reikia prisijungti“). Pasibaigus sesijai slaptažodžio keitimo forma nukreipia į login su `reason=session-expired` ir parodo „Sesija baigėsi. Prisijunkite iš naujo.“ Slaptažodis nekeičiamas ir seed nepasileidžia be Mariaus sutikimo.
 >
 > **2026-12-14 papildymas:** po sėkmingo login forma daro pilną `window.location.replace(returnUrl)` navigaciją, kad serveris iš karto surenderintų admin turinį su nauja sesijos cookie. Anksčiau `router.replace()` + `router.refresh()` galėjo grąžinti tuščią admin apvalkalą iki rankinio refresh (D-048).
+>
+> **2026-12-14 tapatybė:** DEV ir PILOT administratorius suvienodintas į `marijus@alfasis.lt`; abiejose aplinkose tas pats Mariaus pasirinktas slaptažodžio hash. `seed:admin` nenaudotas, esamos paskyros ir duomenys išsaugoti (D-050).
 > **Biudžetas:** $0 (jokių AI kvietimų)
 > **Audito pastabos:** įtrauktos – portų apribojimas, SESSION_SECRET, same-origin API; Prisma versija ir Docker image optimizavimas nekeičiami.
 
@@ -486,7 +488,7 @@ Prielaidos: įjungtas Docker, `docker compose up -d db`, užpildytas `.env` (`DA
 - CSP su nonce dar neįgyvendinta (žinomas trūkumas prieš produkciją). Kitos antraštės (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) įjungtos.
 - Login rate limit – atmintyje, vienam API procesui. Bendra saugykla (DB/Redis) – kai atsiras antras API procesas.
 - **Slaptažodžio atkūrimo el. paštu ir 2FA nėra** (pagal šios iteracijos apimtį); 2FA – prieš produkciją.
-- Demo admin duomenys yra tik `.env.example` / lokaliame `.env`; seed atsisako produkcijoje. Produkcijai reikia realaus `SESSION_SECRET` ir `APP_ENV=production`.
+- `.env.example` seed reikšmės skirtos tik naujai tuščiai aplinkai; esamo savininko `marijus@alfasis.lt` slaptažodžiui keisti nenaudojamos (D-050). Produkcijai reikia realaus `SESSION_SECRET` ir `APP_ENV=production`.
 - Lighthouse matavimuose buvo 1,52–2,20 s LCP išsibarstymas dėl host apkrovos; pateikta 3 bandymų medianos (1,56–1,67 s). Visi bandymai CLS ≤ 0,001.
 - Prisma 6.19 ir Docker image strategija nekeista (pagal audito pastabą); `pnpm check` naudoja atskirą testinę DB, E2E – papildomas vartas.
 

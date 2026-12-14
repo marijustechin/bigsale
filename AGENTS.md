@@ -32,6 +32,8 @@ Sprendimas, kurio nėra dokumentuose, nėra „laisvas“ – jis fiksuojamas `D
 4. **Trūkstamas faktas – klausimas, ne spėjimas.** AI įvardija konkretų trūkstamą faktą; fiziniai testai nedeklaruojami neatlikus patikrinimo.
 5. **AI nepublikuoja apeidamas vartus.** Tik `evaluateProductPublication` praėjęs rezultatas tampa `published`; įprasti saugos įspėjimai neblokuoja, o konkretus LLM `blockingIssue` – blokuoja.
 
+**Savininko tapatybė (D-050):** DEV, TEST, PILOT ir produkcija naudoja tą patį administratoriaus el. paštą `marijus@alfasis.lt`. Skirtingos aplinkos nėra pagrindas kurti skirtingas administratoriaus tapatybes. Diegimai neturi keisti savininko prisijungimo duomenų. Slaptažodį keičia tik savininkas per `/admin/account` arba sąmoningai suderintas to paties Argon2 hash kopijavimas tarp aplinkų; `seed:admin` nenaudojamas esamo savininko slaptažodžiui keisti.
+
 ## 2. Vaidmenys
 
 - **Marijus** – savininkas, galutinis sprendimų priėmėjas.
